@@ -165,7 +165,7 @@ export function AppDemo() {
             />
           ))}
         </div>
-        <img className="cc-imac-bezel" src={`${IMG}/device-imac-set.webp`} alt="" width={2000} height={1529} />
+        <img className="cc-imac-bezel" src={`${IMG}/device-imac-desk-set.webp`} alt="" width={1800} height={1740} />
       </div>
       <div className="cc-app-caption" aria-live="polite">
         <h3>{s.title}</h3>

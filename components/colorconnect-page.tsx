@@ -60,8 +60,8 @@ function fmt(t: number) {
 
 function SecureLock() {
   // The brushed-steel safe (FX, 30 Nov 2026: a safe rather than a padlock). Its wheel turns while the safe
-  // travels up to the middle of the screen, it locks with a short snap and a light sweep, then the call to
-  // action appears under it.
+  // travels up the lower part of the screen, it locks with a short snap and a light sweep before it reaches
+  // the middle, and the call to action appears under it right away (Hugues, 1 Dec 2026).
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;
@@ -77,7 +77,7 @@ function SecureLock() {
       const r = (el.firstElementChild as HTMLElement).getBoundingClientRect();
       const vh = window.innerHeight;
       const center = r.top + r.height / 2;
-      const p = Math.min(1, Math.max(0, (vh * 0.82 - center) / (vh * 0.4)));
+      const p = Math.min(1, Math.max(0, (vh * 0.95 - center) / (vh * 0.33)));
       el.style.setProperty('--open', String(Math.pow(1 - p, 3)));
       el.classList.toggle('is-locked', p >= 1);
     };
@@ -217,7 +217,7 @@ export function ColorConnectPage() {
                 <source src={`${IMG}/demo-loop-v3.mp4`} type="video/mp4" />
               </video>
             </div>
-            <img className="cc-imac-bezel" src={`${IMG}/device-imac-set.webp`} alt="" width={2000} height={1529} />
+            <img className="cc-imac-bezel" src={`${IMG}/device-imac-desk-set.webp`} alt="" width={1800} height={1740} />
           </div>
         </div>
       </section>

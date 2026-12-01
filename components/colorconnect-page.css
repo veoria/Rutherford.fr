@@ -616,8 +616,21 @@
   will-change: transform;
 }
 
+/* A light contact shadow at the base, and a wide, soft shadow that fades out downward (Hugues, 1 Dec 2026). */
 .cc-lock-body {
-  filter: drop-shadow(0 40px 50px rgba(0, 0, 0, 0.18));
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.09));
+}
+
+.cc-lock::before {
+  content: '';
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  top: 77%;
+  height: 34%;
+  pointer-events: none;
+  background: radial-gradient(ellipse 50% 100% at 50% 0%, rgba(0, 0, 0, 0.16) 0%, rgba(0, 0, 0, 0.07) 38%, rgba(0, 0, 0, 0.02) 68%, transparent 100%);
+  filter: blur(12px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -674,8 +687,8 @@
 .cc-lock-sheen { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.75) 50%, transparent 65%) no-repeat; background-size: 250% 100%; background-position: 130% 0; -webkit-mask: url('/images/colorconnect/safe-body-cc.webp') center / 100% 100% no-repeat; mask: url('/images/colorconnect/safe-body-cc.webp') center / 100% 100% no-repeat; }
 .cc-lockwrap.is-locked .cc-lock-sheen { animation: cc-lock-sheen 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both; }
 @keyframes cc-lock-sheen { 0% { opacity: 1; background-position: 130% 0; } 100% { opacity: 1; background-position: -30% 0; } }
-.cc-lock-cta { opacity: 0; transform: translateY(14px); pointer-events: none; transition: opacity 0.45s ease 0.35s, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.35s; }
-.cc-lockwrap.is-locked .cc-lock-cta { opacity: 1; transform: none; pointer-events: auto; animation: cc-cta-press 0.42s cubic-bezier(0.3, 0.7, 0.4, 1) 0.75s both; }
+.cc-lock-cta { opacity: 0; transform: translateY(14px); pointer-events: none; transition: opacity 0.4s ease 0.08s, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.08s; }
+.cc-lockwrap.is-locked .cc-lock-cta { opacity: 1; transform: none; pointer-events: auto; animation: cc-cta-press 0.42s cubic-bezier(0.3, 0.7, 0.4, 1) 0.4s both; }
 @keyframes cc-cta-press { 0% { scale: 1; } 40% { scale: 0.95; } 100% { scale: 1; } }
 @media (prefers-reduced-motion: reduce) {
   .cc-lockwrap.is-locked .cc-safe-wheel, .cc-lockwrap.is-locked .cc-lock-sheen, .cc-lockwrap.is-locked .cc-lock-cta { animation: none; }
@@ -877,7 +890,7 @@
 
 /* Click-through demo in the iMac: screens swap at once, no transition */
 .cc-demo { max-width: 1100px; margin: 0 auto; text-align: center; }
-.cc-demo { --imac-w: min(100%, calc(60vh * 2000 / 1529)); }
+.cc-demo { --imac-w: min(100%, calc(58vh * 1800 / 1740)); }
 .cc-demo .cc-imac.cc-imac-tour { width: var(--imac-w); }
 .cc-demo-screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; visibility: hidden; }
 .cc-demo-screen img.is-on { visibility: visible; }
@@ -974,25 +987,22 @@
   outline-offset: 3px;
 }
 
-/* iMac 24 with its Magic Keyboard and Magic Mouse: a real photo (Adobe Stock 509051654, free licence,
-   cut out), replacing Apple's bare bezel and the drawn keyboard (Hugues, 1 Dec 2026). The image is
-   2000 x 1529 with the iMac centred; its screen is a transparent 16:9 window. */
+/* Blue iMac 24 (Apple's own bezel) with its Magic Keyboard centred under the screen and the Magic Mouse
+   on the right (rendered to match the bezel's camera, Hugues, 1 Dec 2026). The image is 1800 x 1740:
+   the bezel keeps its 1800 x 1532 top, so the screen keeps Apple's mask, rescaled to the taller frame. */
 .cc-imac {
-  aspect-ratio: 2000 / 1529;
+  aspect-ratio: 1800 / 1740;
 }
 
 .cc-imac .cc-imac-screen {
-  left: 10.572%;
-  top: 3.538%;
-  width: 78.923%;
-  height: 58.012%;
-  -webkit-mask: none;
-  mask: none;
-  background: #fff;
+  left: 2.941%;
+  top: 3.261%;
+  width: 94.118%;
+  height: 54.784%;
 }
 
 .cc-devices .cc-imac {
-  width: 100%;
+  width: 86%;
 }
 
 .cc-screen-next {
@@ -1024,4 +1034,11 @@
 
 .cc-demo .cc-app-caption {
   margin-top: 14px;
+}
+
+/* FAQ: questions and answers read from the left, also when a question wraps on a phone
+   (the narrow column is centred, so a two-line question was centred and a one-line one was not). */
+.cc .o360-faq-item summary,
+.cc .o360-faq-item p {
+  text-align: left;
 }
