@@ -2,7 +2,7 @@
 
 // A click-through ColorConnect inside the iMac. Real screens from the demo recording (demo data only);
 // invisible buttons sit on the real menu items, job cards and arrows, so the visitor moves around the app
-// with the mouse. Screens swap instantly, with no transition. The TV view sits in a wall display, not the iMac. Positions are in % of the 1600 x 900 screen.
+// with the mouse. Screens swap instantly, with no transition. Positions are in % of the 1600 x 900 screen.
 
 import { useEffect, useState } from 'react';
 
@@ -130,9 +130,8 @@ export function AppDemo() {
 
   return (
     <div className="cc-demo">
-      {/* The shop-floor TV view shows on a wall display, the rest on the iMac (FX, 30 Nov 2026). The screen keeps
-          its place, only the frame around it changes, so "Exit TV" visibly leaves the TV. */}
-      <div className={`cc-imac cc-imac-tour${cur === 'floor' ? ' is-tv' : ''}`}>
+      {/* Every view, the shop-floor TV view included, stays in the same iMac (Hugues, 1 Dec 2026). */}
+      <div className="cc-imac cc-imac-tour">
         <div className="cc-imac-screen cc-demo-screen">
           {ORDER.map((k) => (
             <img
@@ -146,6 +145,14 @@ export function AppDemo() {
               decoding="async"
             />
           ))}
+          {/* A click anywhere else on the screen moves on to the next view, so the screen always answers
+              (Hugues, 1 Dec 2026: "when you click on the screen it doesn't seem to work"). */}
+          <button
+            type="button"
+            className="cc-screen-next"
+            aria-label="Next screen"
+            onClick={() => go(ORDER[(ORDER.indexOf(cur) + 1) % ORDER.length])}
+          />
           {s.spots.map((sp) => (
             <button
               key={`${cur}-${sp.label}`}
@@ -158,9 +165,8 @@ export function AppDemo() {
             />
           ))}
         </div>
-        <img className="cc-imac-bezel" src={`${IMG}/device-imac-blue-bezel.webp`} alt="" width={1800} height={1532} />
+        <img className="cc-imac-bezel" src={`${IMG}/device-imac-set.webp`} alt="" width={2000} height={1529} />
       </div>
-      <img className="cc-imac-desk" src={`${IMG}/device-imac-desk.webp`} alt="" width={1800} height={200} />
       <div className="cc-app-caption" aria-live="polite">
         <h3>{s.title}</h3>
         <p>{s.body}</p>

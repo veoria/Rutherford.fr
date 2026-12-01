@@ -4,7 +4,7 @@ import '@/app/offset360/offset360.css';
 import './colorconnect-page.css';
 import { ColorConnectDiagram } from './colorconnect-diagram';
 import { AppDemo } from './colorconnect-appdemo';
-import { PH } from './colorconnect-phosphor';
+import { MS } from './colorconnect-symbols';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteNav } from '@/components/site-nav';
@@ -202,7 +202,7 @@ export function ColorConnectPage() {
             <a className="o360-btn o360-btn-ghost" href="#film">Watch the pitch</a>
           </div>
         </div>
-        <div className="cc-devices" aria-label="ColorConnect running on an iMac">
+        <div className="cc-devices" aria-label="ColorConnect running on an iMac, with its keyboard and mouse">
           <div className="cc-imac">
             <div className="cc-imac-screen">
               <video
@@ -217,9 +217,8 @@ export function ColorConnectPage() {
                 <source src={`${IMG}/demo-loop-v3.mp4`} type="video/mp4" />
               </video>
             </div>
-            <img className="cc-imac-bezel" src={`${IMG}/device-imac-blue-bezel.webp`} alt="" width={1800} height={1532} />
+            <img className="cc-imac-bezel" src={`${IMG}/device-imac-set.webp`} alt="" width={2000} height={1529} />
           </div>
-          <img className="cc-imac-desk" src={`${IMG}/device-imac-desk.webp`} alt="" width={1800} height={200} />
         </div>
       </section>
 
@@ -320,7 +319,9 @@ export function ColorConnectPage() {
           <ul className="cc-essentials">
             {ESSENTIALS.map((e) => (
               <li key={e.title}>
-                <svg className="cc-ess-ico" viewBox="0 0 256 256" aria-hidden="true" dangerouslySetInnerHTML={{ __html: PH[e.icon] }} />
+                <svg className="cc-ess-ico" viewBox="0 -960 960 960" aria-hidden="true">
+                  <path d={MS[e.icon]} />
+                </svg>
                 <h3>{e.title}</h3>
                 <p>{e.body}</p>
               </li>

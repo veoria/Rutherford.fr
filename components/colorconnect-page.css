@@ -877,7 +877,7 @@
 
 /* Click-through demo in the iMac: screens swap at once, no transition */
 .cc-demo { max-width: 1100px; margin: 0 auto; text-align: center; }
-.cc-demo { --imac-w: min(100%, calc(58vh * 1800 / 1532)); }
+.cc-demo { --imac-w: min(100%, calc(60vh * 2000 / 1529)); }
 .cc-demo .cc-imac.cc-imac-tour { width: var(--imac-w); }
 .cc-demo-screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; visibility: hidden; }
 .cc-demo-screen img.is-on { visibility: visible; }
@@ -908,7 +908,7 @@
 @media (prefers-reduced-motion: reduce) { .cc-spot.is-hint::after { animation: none; } }
 
 /* Essentials: one Phosphor light icon above each title */
-.cc-essentials .cc-ess-ico { display: block; width: 44px; height: 44px; margin: 0 0 18px; fill: #1d1d1f; stroke: none; }
+.cc-essentials .cc-ess-ico { display: block; width: 52px; height: 52px; margin: 0 0 20px; fill: #0071e3; stroke: none; }
 .ccd svg .pr-spin { fill: none; stroke: #1d1d1f; stroke-width: 1.25; stroke-linecap: round; }
 .ccd svg .pr-label { fill: #fff; stroke: #1d1d1f; stroke-width: 1; }
 
@@ -974,43 +974,54 @@
   outline-offset: 3px;
 }
 
-/* Click-through demo: the shop-floor TV view on a wall display (thin black bezel, no chin, no stand) */
-.cc-imac.is-tv .cc-imac-bezel {
-  visibility: hidden;
+/* iMac 24 with its Magic Keyboard and Magic Mouse: a real photo (Adobe Stock 509051654, free licence,
+   cut out), replacing Apple's bare bezel and the drawn keyboard (Hugues, 1 Dec 2026). The image is
+   2000 x 1529 with the iMac centred; its screen is a transparent 16:9 window. */
+.cc-imac {
+  aspect-ratio: 2000 / 1529;
 }
 
-.cc-imac.is-tv .cc-imac-screen {
-  /* centred in the room the iMac, its stand and the keyboard take, so the caption below does not move */
-  top: 24%;
+.cc-imac .cc-imac-screen {
+  left: 10.572%;
+  top: 3.538%;
+  width: 78.923%;
+  height: 58.012%;
   -webkit-mask: none;
   mask: none;
-  border-radius: 4px;
-  overflow: visible;
-  background: #0b0d14;
-  box-shadow:
-    0 0 0 clamp(6px, 0.9vw, 11px) #141416,
-    0 0 0 calc(clamp(6px, 0.9vw, 11px) + 1px) #3a3a3d,
-    0 46px 80px -40px rgba(0, 0, 0, 0.55);
+  background: #fff;
 }
 
-.cc-imac.is-tv .cc-demo-screen img {
-  border-radius: 2px;
+.cc-devices .cc-imac {
+  width: 100%;
 }
 
-/* Keyboard and mouse in front of the iMac, so it reads as a real desk and not a mockup (FX, 30 Nov 2026).
-   The strip is drawn on the iMac's 1800 px grid; its first 12 px tuck under the stand. */
-.cc-devices { --imac-w: 86%; }
-.cc-imac-desk {
-  display: block;
-  width: var(--imac-w);
-  height: auto;
-  margin: calc(var(--imac-w) * -12 / 1800) auto 0;
-  pointer-events: none;
-  user-select: none;
+.cc-screen-next {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
 }
 
-.cc-devices .cc-imac { width: var(--imac-w); }
+.cc-screen-next:focus-visible {
+  outline: 3px solid #0071e3;
+  outline-offset: -3px;
+}
 
-.cc-imac.is-tv + .cc-imac-desk {
-  visibility: hidden;
+/* Click-through demo: less air above and below, so the heading, the whole iMac and its caption fit on
+   one laptop screen (Hugues, 1 Dec 2026: "too much space at the top and bottom"). */
+.cc-tour-section.o360-section {
+  padding-top: clamp(72px, 8vw, 104px);
+  padding-bottom: clamp(72px, 8vw, 104px);
+}
+
+.cc-tour-section .o360-narrow {
+  margin-bottom: 20px !important;
+}
+
+.cc-demo .cc-app-caption {
+  margin-top: 14px;
 }
