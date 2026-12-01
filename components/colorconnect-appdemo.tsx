@@ -2,7 +2,7 @@
 
 // A click-through ColorConnect inside the iMac. Real screens from the demo recording (demo data only);
 // invisible buttons sit on the real menu items, job cards and arrows, so the visitor moves around the app
-// with the mouse. Screens swap instantly, with no transition. Positions are in % of the 1600 x 900 screen.
+// with the mouse. Screens swap instantly, with no transition. The TV view sits in a wall display, not the iMac. Positions are in % of the 1600 x 900 screen.
 
 import { useEffect, useState } from 'react';
 
@@ -130,7 +130,9 @@ export function AppDemo() {
 
   return (
     <div className="cc-demo">
-      <div className="cc-imac cc-imac-tour">
+      {/* The shop-floor TV view shows on a wall display, the rest on the iMac (FX, 30 Nov 2026). The screen keeps
+          its place, only the frame around it changes, so "Exit TV" visibly leaves the TV. */}
+      <div className={`cc-imac cc-imac-tour${cur === 'floor' ? ' is-tv' : ''}`}>
         <div className="cc-imac-screen cc-demo-screen">
           {ORDER.map((k) => (
             <img
@@ -158,6 +160,7 @@ export function AppDemo() {
         </div>
         <img className="cc-imac-bezel" src={`${IMG}/device-imac-blue-bezel.webp`} alt="" width={1800} height={1532} />
       </div>
+      <img className="cc-imac-desk" src={`${IMG}/device-imac-desk.webp`} alt="" width={1800} height={200} />
       <div className="cc-app-caption" aria-live="polite">
         <h3>{s.title}</h3>
         <p>{s.body}</p>

@@ -5,7 +5,7 @@ import './colorconnect-page.css';
 import { ColorConnectDiagram } from './colorconnect-diagram';
 import { AppDemo } from './colorconnect-appdemo';
 import { PH } from './colorconnect-phosphor';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteNav } from '@/components/site-nav';
 
@@ -59,8 +59,9 @@ function fmt(t: number) {
 }
 
 function SecureLock() {
-  // The brushed-metal padlock: the shackle drops in while the padlock travels up to the middle of the
-  // screen, it locks with a short snap and a light sweep, then the call to action appears under it.
+  // The brushed-steel safe (FX, 30 Nov 2026: a safe rather than a padlock). Its wheel turns while the safe
+  // travels up to the middle of the screen, it locks with a short snap and a light sweep, then the call to
+  // action appears under it.
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;
@@ -95,11 +96,43 @@ function SecureLock() {
   return (
     <div className="cc-lockwrap" ref={ref}>
       <div className="cc-lock" aria-hidden="true">
-        <img className="cc-lock-shackle" src="/images/security/padlock-shackle.webp" alt="" width={1000} height={1000} loading="lazy" />
-        <img className="cc-lock-body" src="/images/colorconnect/padlock-body-cc.webp" alt="" width={1000} height={1000} loading="lazy" />
+        <img className="cc-lock-body" src="/images/colorconnect/safe-body-cc.webp" alt="" width={1000} height={1000} loading="lazy" />
+        <img className="cc-safe-wheel" src="/images/colorconnect/safe-wheel-cc.webp" alt="" width={1000} height={1000} loading="lazy" />
         <span className="cc-lock-sheen" />
       </div>
       <a className="o360-btn o360-btn-primary cc-lock-cta" href={DEMO_URL} target="_blank" rel="noreferrer">Book a demo</a>
+    </div>
+  );
+}
+
+function Film({ src, poster, label, videoRef }: { src: string; poster: string; label: string; videoRef?: RefObject<HTMLVideoElement> }) {
+  // The browser's own play button lands in the middle of the frame, on FX's face. Until the film starts,
+  // the whole thumbnail plays it, with a round play mark bottom left under its title; the native controls are off.
+  const ownRef = useRef<HTMLVideoElement>(null);
+  const ref = videoRef ?? ownRef;
+  const [started, setStarted] = useState(false);
+  return (
+    <div className={`o360-video-wrap cc-video${started ? ' is-started' : ''}`}>
+      <video
+        ref={ref}
+        controls={started}
+        playsInline
+        preload="metadata"
+        poster={poster}
+        aria-label={label}
+        onPlay={() => setStarted(true)}
+      >
+        <source src={src} type="video/mp4" />
+      </video>
+      {!started && (
+        <button type="button" className="cc-play" aria-label={`Play: ${label}`} onClick={() => ref.current?.play().catch(() => {})}>
+          <span className="cc-play-dot">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.4-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6Z" />
+            </svg>
+          </span>
+        </button>
+      )}
     </div>
   );
 }
@@ -133,9 +166,12 @@ type PortalVariant = 'diagram' | 'ui' | 'photos' | 'renders';
 export function ColorConnectPage() {
   const tutoRef = useRef<HTMLVideoElement>(null);
   const [portal, setPortal] = useState<PortalVariant>('diagram');
+  const [erp, setErp] = useState(false);
   useEffect(() => {
-    const v = new URLSearchParams(window.location.search).get('portal');
+    const q = new URLSearchParams(window.location.search);
+    const v = q.get('portal');
     if (v === 'ui' || v === 'photos' || v === 'renders') setPortal(v);
+    if (q.get('diagram') === 'erp') setErp(true);
   }, []);
 
 
@@ -183,6 +219,7 @@ export function ColorConnectPage() {
             </div>
             <img className="cc-imac-bezel" src={`${IMG}/device-imac-blue-bezel.webp`} alt="" width={1800} height={1532} />
           </div>
+          <img className="cc-imac-desk" src={`${IMG}/device-imac-desk.webp`} alt="" width={1800} height={200} />
         </div>
       </section>
 
@@ -195,20 +232,17 @@ export function ColorConnectPage() {
           </p>
         </div>
         <div className="o360-container">
-          <div className="o360-video-wrap cc-video">
-            <video controls playsInline preload="metadata" poster={`${IMG}/poster-pitch-v4.webp`} aria-label="François-Xavier David presents ColorConnect, one minute">
-              <source src={`${MEDIA}/colorconnect-pitch-fx-en-3.mp4`} type="video/mp4" />
-            </video>
-          </div>
+          <Film src={`${MEDIA}/colorconnect-pitch-fx-en-3.mp4`} poster={`${IMG}/poster-pitch-v4.webp`} label="François-Xavier David presents ColorConnect, one minute" />
         </div>
       </section>
 
-      {/* One portal, three steps. Proposals: diagram (default), ?portal=ui, ?portal=photos, ?portal=renders */}
+      {/* One portal, three steps. Proposals: diagram (default), ?portal=ui, ?portal=photos, ?portal=renders.
+          ?diagram=erp adds the ERP, ink kitchen and stock above the display (FX's question, not yet decided). */}
       <section className="o360-section cc-portal">
         <div className="o360-narrow">
           <h2 className="o360-h2">One portal between prepress, presses and people.</h2>
         </div>
-        {portal === 'diagram' && <ColorConnectDiagram />}
+        {portal === 'diagram' && <ColorConnectDiagram erp={erp} />}
         {portal !== 'diagram' && (
         <ol className={`cc-steps3 cc-steps3-${portal}`}>
           {PORTAL.map((step) => (
@@ -232,7 +266,7 @@ export function ColorConnectPage() {
         )}
       </section>
 
-      {/* Security: the padlock closes on scroll */}
+      {/* Security: the safe locks on scroll */}
       <section className="o360-section cc-secure">
         <div className="cc-secure-grid">
           <SecureLock />
@@ -264,11 +298,7 @@ export function ColorConnectPage() {
           <p className="o360-lede">Eight minutes in front of the press floor screen. Pick a chapter.</p>
         </div>
         <div className="o360-container cc-tour">
-          <div className="o360-video-wrap cc-video">
-            <video ref={tutoRef} controls playsInline preload="none" poster={`${IMG}/poster-tour-v2.webp`} aria-label="ColorConnect tour by François-Xavier David, 8 minutes 35">
-              <source src={`${MEDIA}/colorconnect-tutorial-fx.mp4`} type="video/mp4" />
-            </video>
-          </div>
+          <Film videoRef={tutoRef} src={`${MEDIA}/colorconnect-tutorial-fx.mp4`} poster={`${IMG}/poster-tour-v2.webp`} label="ColorConnect tour by François-Xavier David, 8 minutes 35" />
           <nav className="cc-chapters" aria-label="Chapters">
             <ol>
               {CHAPTERS.map((c) => (

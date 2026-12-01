@@ -608,8 +608,11 @@
   display: block;
 }
 
-.cc-lock-shackle {
-  transform: translateY(calc(var(--open) * -12%));
+/* The safe's wheel turns two thirds of a turn while the section comes up (its three spokes land where they
+   started), then snaps shut. Centre of the wheel in the 1000 px picture: 49.97 %, 51.5 %. */
+.cc-safe-wheel {
+  transform-origin: 49.97% 51.5%;
+  transform: rotate(calc(var(--open) * -240deg));
   will-change: transform;
 }
 
@@ -663,19 +666,19 @@
   }
 }
 
-/* Padlock + call to action: locks at the upper middle of the screen, then "Book a demo" appears */
+/* Safe + call to action: locks at the upper middle of the screen, then "Book a demo" appears */
 .cc-lockwrap { --open: 1; display: flex; flex-direction: column; align-items: center; gap: clamp(20px, 2.4vw, 32px); }
 .cc-lockwrap .cc-lock { --open: inherit; }
-.cc-lockwrap.is-locked .cc-lock-shackle, .cc-lockwrap.is-locked .cc-lock-body { animation: cc-lock-click 0.34s cubic-bezier(0.3, 0.7, 0.4, 1) both; }
-@keyframes cc-lock-click { 0% { translate: 0 0; } 35% { translate: 0 1.6%; } 100% { translate: 0 0; } }
-.cc-lock-sheen { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.75) 50%, transparent 65%) no-repeat; background-size: 250% 100%; background-position: 130% 0; -webkit-mask: url('/images/colorconnect/padlock-body-cc.webp') center / 100% 100% no-repeat; mask: url('/images/colorconnect/padlock-body-cc.webp') center / 100% 100% no-repeat; }
+.cc-lockwrap.is-locked .cc-safe-wheel { animation: cc-safe-click 0.38s cubic-bezier(0.3, 0.7, 0.4, 1) both; }
+@keyframes cc-safe-click { 0% { rotate: 0deg; } 35% { rotate: 7deg; } 100% { rotate: 0deg; } }
+.cc-lock-sheen { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.75) 50%, transparent 65%) no-repeat; background-size: 250% 100%; background-position: 130% 0; -webkit-mask: url('/images/colorconnect/safe-body-cc.webp') center / 100% 100% no-repeat; mask: url('/images/colorconnect/safe-body-cc.webp') center / 100% 100% no-repeat; }
 .cc-lockwrap.is-locked .cc-lock-sheen { animation: cc-lock-sheen 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both; }
 @keyframes cc-lock-sheen { 0% { opacity: 1; background-position: 130% 0; } 100% { opacity: 1; background-position: -30% 0; } }
 .cc-lock-cta { opacity: 0; transform: translateY(14px); pointer-events: none; transition: opacity 0.45s ease 0.35s, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.35s; }
 .cc-lockwrap.is-locked .cc-lock-cta { opacity: 1; transform: none; pointer-events: auto; animation: cc-cta-press 0.42s cubic-bezier(0.3, 0.7, 0.4, 1) 0.75s both; }
 @keyframes cc-cta-press { 0% { scale: 1; } 40% { scale: 0.95; } 100% { scale: 1; } }
 @media (prefers-reduced-motion: reduce) {
-  .cc-lockwrap.is-locked .cc-lock-shackle, .cc-lockwrap.is-locked .cc-lock-body, .cc-lockwrap.is-locked .cc-lock-sheen, .cc-lockwrap.is-locked .cc-lock-cta { animation: none; }
+  .cc-lockwrap.is-locked .cc-safe-wheel, .cc-lockwrap.is-locked .cc-lock-sheen, .cc-lockwrap.is-locked .cc-lock-cta { animation: none; }
   .cc-lock-cta { opacity: 1; transform: none; pointer-events: auto; transition: none; }
 }
 
@@ -874,7 +877,8 @@
 
 /* Click-through demo in the iMac: screens swap at once, no transition */
 .cc-demo { max-width: 1100px; margin: 0 auto; text-align: center; }
-.cc-demo .cc-imac.cc-imac-tour { width: min(100%, calc(64vh * 1800 / 1532)); }
+.cc-demo { --imac-w: min(100%, calc(58vh * 1800 / 1532)); }
+.cc-demo .cc-imac.cc-imac-tour { width: var(--imac-w); }
 .cc-demo-screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; visibility: hidden; }
 .cc-demo-screen img.is-on { visibility: visible; }
 .cc-spot {
@@ -894,7 +898,7 @@
 .cc-app-caption p { margin: 0; font-size: 1.05rem; line-height: 1.55; color: var(--o360-mute, #6e6e73); text-wrap: balance; }
 .cc-demo-chips { display: none; }
 @media (max-width: 760px) {
-  .cc-demo .cc-imac.cc-imac-tour { width: 100%; }
+  .cc-demo { --imac-w: 100%; }
   .cc-demo-chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 8px; margin-top: 8px; scrollbar-width: none; justify-content: flex-start; }
   .cc-demo-chips::-webkit-scrollbar { display: none; }
   .cc-demo-chips button { flex: none; border: 1px solid #d2d2d7; background: #fff; color: #1d1d1f; border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 0.9rem; white-space: nowrap; }
@@ -907,3 +911,106 @@
 .cc-essentials .cc-ess-ico { display: block; width: 44px; height: 44px; margin: 0 0 18px; fill: #1d1d1f; stroke: none; }
 .ccd svg .pr-spin { fill: none; stroke: #1d1d1f; stroke-width: 1.25; stroke-linecap: round; }
 .ccd svg .pr-label { fill: #fff; stroke: #1d1d1f; stroke-width: 1; }
+
+/* Film play button (FX, 30 Nov 2026: the browser's button landed on his face). The whole thumbnail is the
+   button; the round play mark sits bottom left, between the thumbnail title and the Veoria signature. */
+.cc-play {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.cc-play-dot {
+  position: absolute;
+  left: 6.2%;
+  bottom: 10.6%;
+  width: clamp(34px, 5.4%, 64px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.95);
+  color: #1d1d1f;
+  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.45);
+  transition: transform 0.2s cubic-bezier(0.23, 1, 0.32, 1), background-color 0.2s ease;
+}
+
+@media (max-width: 600px) {
+  /* the gap between the thumbnail title and the signature is about 30 px on a phone */
+  .cc-play-dot {
+    width: 21px;
+    bottom: 10.8%;
+  }
+}
+
+.cc-play-dot svg {
+  width: 44%;
+  height: 44%;
+  margin-left: 8%;
+  fill: currentColor;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cc-play:hover .cc-play-dot {
+    background: #fff;
+    transform: scale(1.08);
+  }
+}
+
+.cc-play:active .cc-play-dot {
+  transform: scale(0.95);
+}
+
+.cc-play:focus-visible {
+  outline: none;
+}
+
+.cc-play:focus-visible .cc-play-dot {
+  outline: 3px solid var(--o360-accent);
+  outline-offset: 3px;
+}
+
+/* Click-through demo: the shop-floor TV view on a wall display (thin black bezel, no chin, no stand) */
+.cc-imac.is-tv .cc-imac-bezel {
+  visibility: hidden;
+}
+
+.cc-imac.is-tv .cc-imac-screen {
+  /* centred in the room the iMac, its stand and the keyboard take, so the caption below does not move */
+  top: 24%;
+  -webkit-mask: none;
+  mask: none;
+  border-radius: 4px;
+  overflow: visible;
+  background: #0b0d14;
+  box-shadow:
+    0 0 0 clamp(6px, 0.9vw, 11px) #141416,
+    0 0 0 calc(clamp(6px, 0.9vw, 11px) + 1px) #3a3a3d,
+    0 46px 80px -40px rgba(0, 0, 0, 0.55);
+}
+
+.cc-imac.is-tv .cc-demo-screen img {
+  border-radius: 2px;
+}
+
+/* Keyboard and mouse in front of the iMac, so it reads as a real desk and not a mockup (FX, 30 Nov 2026).
+   The strip is drawn on the iMac's 1800 px grid; its first 12 px tuck under the stand. */
+.cc-devices { --imac-w: 86%; }
+.cc-imac-desk {
+  display: block;
+  width: var(--imac-w);
+  height: auto;
+  margin: calc(var(--imac-w) * -12 / 1800) auto 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.cc-devices .cc-imac { width: var(--imac-w); }
+
+.cc-imac.is-tv + .cc-imac-desk {
+  visibility: hidden;
+}

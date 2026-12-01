@@ -52,9 +52,11 @@ function OffsetUnit({ x, ink }: { x: number; ink: string }) {
       <circle cx={cx - 6} cy={163} r={16} className="pr-fill" style={line} />
       <circle cx={cx + 4} cy={203} r={20} className="pr-fill" style={line} />
       <circle cx={cx + 4} cy={203} r={3} className="pr-dot" />
-      <Spin cx={cx + 6} cy={131} r={16} dur={2} />
-      <Spin cx={cx - 6} cy={163} r={16} dur={2} reverse />
-      <Spin cx={cx + 4} cy={203} r={20} dur={2.4} />
+      {/* sheets run right to left over the impression cylinder: it turns anticlockwise, the blanket
+          clockwise and the plate anticlockwise */}
+      <Spin cx={cx + 6} cy={131} r={16} dur={2} reverse />
+      <Spin cx={cx - 6} cy={163} r={16} dur={2} />
+      <Spin cx={cx + 4} cy={203} r={20} dur={2.4} reverse />
     </g>
   );
 }
@@ -154,7 +156,8 @@ export function FlexoSchematic({ x, y, w, id }: P) {
       <circle cx={64} cy={140} r={46} className="pr-paper" style={line} />
       <circle cx={64} cy={140} r={30} className="pr-thin" style={line} />
       <circle cx={64} cy={140} r={10} className="pr-fill" style={line} />
-      <Spin cx={64} cy={140} r={44} dur={7} />
+      {/* the web leaves under the roll towards the right, so the roll turns anticlockwise */}
+      <Spin cx={64} cy={140} r={44} dur={7} reverse />
       <path d="M64 186 C84 186 96 176 120 176" className="pr-web" style={line} />
       <circle cx={132} cy={184} r={6} className="pr-fill" style={line} />
       {/* seven print stations */}
@@ -172,7 +175,8 @@ export function FlexoSchematic({ x, y, w, id }: P) {
       <path d="M866 150L846 248M866 150L886 248" className="pr-stroke" style={line} />
       <circle cx={866} cy={140} r={30} className="pr-paper" style={line} />
       <circle cx={866} cy={140} r={9} className="pr-fill" style={line} />
-      <Spin cx={866} cy={140} r={28} dur={5} />
+      {/* the web winds on under the roll, coming from the left: anticlockwise too */}
+      <Spin cx={866} cy={140} r={28} dur={5} reverse />
       {/* the web, moving left to right */}
       <path d={web} className="pr-web" style={line} />
       <path d="M846 176 C856 176 860 170 866 170" className="pr-web" style={line} />
