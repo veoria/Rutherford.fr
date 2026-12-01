@@ -35,6 +35,33 @@ const ESSENTIALS = [
   { icon: 'translate', title: 'In 8 languages', body: 'English, French, German, Spanish, Portuguese, Italian, Chinese and Thai.' },
 ];
 
+// The group's products, run from ColorConnect (Hugues, 1 Dec 2026). ColorLoop and DeltaOne already report to
+// ColorConnect (they are in the diagram). PPWR Connect is the group's packaging compliance platform; nothing links
+// it to ColorConnect yet, so its card says "Coming soon" and points to its own site.
+const GROUP = [
+  {
+    name: 'ColorLoop',
+    logo: { src: '/images/colorloop-logo-black.png', w: 1207, h: 268 },
+    by: 'Rutherford.fr',
+    body: 'Closed-loop color control for offset presses. It presets the ink keys and corrects them at the console.',
+    link: { href: '/colorloop', label: 'Discover ColorLoop' },
+  },
+  {
+    name: 'DeltaOne',
+    by: 'Veoria',
+    body: 'Inline color control for label and flexo presses. It measures every ink without stopping the press.',
+    link: { href: 'https://veoria.com/product', label: 'Discover DeltaOne' },
+  },
+  {
+    name: 'PPWR Connect',
+    logo: { src: '/images/colorconnect/ppwr-connect-logo.png', w: 640, h: 239 },
+    by: 'Veoria',
+    body: 'Packaging compliance with the EU PPWR. One record per packaging item, through to EPR.',
+    soon: 'Coming soon to ColorConnect',
+    link: { href: 'https://ppwrconnect.com', label: 'Visit PPWR Connect' },
+  },
+];
+
 const FAQ = [
   {
     q: 'Does ColorConnect measure or correct color?',
@@ -324,6 +351,35 @@ export function ColorConnectPage() {
                 </svg>
                 <h3>{e.title}</h3>
                 <p>{e.body}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* The group's products, run from ColorConnect */}
+      <section id="group" className="o360-section cc-group-section">
+        <div className="o360-narrow" style={{ marginBottom: 48 }}>
+          <h2 className="o360-h2">Three products, one&nbsp;screen.</h2>
+          <p className="o360-lede">ColorLoop and DeltaOne today. PPWR&nbsp;Connect&nbsp;next.</p>
+        </div>
+        <div className="o360-container">
+          <ul className="cc-group">
+            {GROUP.map((g) => (
+              <li key={g.name}>
+                <div className="cc-group-logo">
+                  {g.logo ? (
+                    <img src={g.logo.src} alt={g.name} width={g.logo.w} height={g.logo.h} loading="lazy" className={g.name === 'PPWR Connect' ? 'is-ppwr' : undefined} />
+                  ) : (
+                    <span className="cc-group-word">{g.name}</span>
+                  )}
+                </div>
+                <p className="cc-group-by">by {g.by}</p>
+                <p className="cc-group-body">{g.body}</p>
+                {g.soon && <p className="cc-group-soon">{g.soon}</p>}
+                <a className="cc-group-link" href={g.link.href} {...(g.link.href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}>
+                  {g.link.label} <span aria-hidden="true">›</span>
+                </a>
               </li>
             ))}
           </ul>
