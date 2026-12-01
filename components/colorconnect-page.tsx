@@ -314,7 +314,7 @@ export function ColorConnectPage() {
       </section>
 
       {/* Essentials */}
-      <section className="o360-section o360-quiet">
+      <section id="essentials" className="o360-section o360-quiet">
         <div className="o360-container">
           <ul className="cc-essentials">
             {ESSENTIALS.map((e) => (
