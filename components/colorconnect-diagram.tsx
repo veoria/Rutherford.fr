@@ -95,6 +95,11 @@ function Flow({ d, id, back, dur = 2.8 }: { d: string; id: string; back?: boolea
   );
 }
 
+// A link that does not exist yet: dashed, grey, nothing travels on it.
+function SoonLink({ d }: { d: string }) {
+  return <path d={d} className="ccd-line-soon" />;
+}
+
 function Label({ x, y, text, back, anchor = 'middle' }: { x: number; y: number; text: string; back?: boolean; anchor?: 'start' | 'middle' | 'end' }) {
   return (
     <text x={x} y={y} textAnchor={anchor} className={back ? 'ccd-flow-label ccd-flow-back' : 'ccd-flow-label'}>
@@ -108,20 +113,32 @@ const T = {
   off: { title: 'Offset presses', lines: ['ColorLoop at the console measures', 'the sheets and corrects the ink keys.'] },
   flx: { title: 'Flexo and label presses', lines: ['DeltaOne measures every ink', 'inline, without stopping the press.'] },
   ppl: { title: 'Your team and customers', lines: ['Every job live on any screen,', 'with PPWR evidence per job.'] },
-  erp: { title: 'ERP, ink kitchen and stock', lines: ['Orders come in, the ink and', 'paper used go back.'] },
 };
 
-// ERP, ink kitchen and stock above the display (FX, 30 Nov 2026, confirmed by Hugues on 1 Dec). Worded as data
-// that flows, without naming a connector or a module, since none of the three is in the ColorConnect menu yet.
+// ERP, ink kitchen and stock above the display (FX, 30 Nov 2026). These links do not work yet (Hugues, 1 Dec 2026):
+// the block is shown greyed out as "Coming soon", on a dashed link with nothing moving on it.
 const ERP_H = 170;
 
 const TITLE_WIDE =
   'How ColorConnect works: ColorConnect runs on your own server and shows the live press floor. Prepress files become jobs, presets go to offset presses with ColorLoop and to flexo presses with DeltaOne, live data comes back, and your team and customers follow every job.';
-const TITLE_ERP = ' Orders come in from your ERP, and the ink and paper used go back to the ink kitchen and the stock.';
+const TITLE_ERP = ' Coming soon: links to your ERP, ink kitchen and stock.';
+
+function SoonCaption({ cx, y }: { cx: number; y: number }) {
+  return (
+    <g>
+      <text x={cx} y={y} textAnchor="middle" className="ccd-title ccd-soon-title">
+        ERP, ink kitchen and stock
+      </text>
+      <text x={cx} y={y + 23} textAnchor="middle" className="ccd-soon-tag">
+        Coming soon
+      </text>
+    </g>
+  );
+}
 
 function ErpGroup({ cx, cy, r, size, gap }: { cx: number; cy: number; r: number; size: number; gap: number }) {
   return (
-    <g>
+    <g className="ccd-soon">
       <Icon name="database" cx={cx - gap} cy={cy} r={r} size={size} />
       <Icon name="drop" cx={cx} cy={cy} r={r} size={size} />
       <Icon name="package" cx={cx + gap} cy={cy} r={r} size={size} />
@@ -139,10 +156,8 @@ export function ColorConnectDiagram({ erp = true }: { erp?: boolean }) {
         {erp && (
           <g>
             <ErpGroup cx={630} cy={58} r={36} size={40} gap={88} />
-            <Caption cx={630} y={130} {...T.erp} />
-            <Flow id="ccd-w-erp" d={`M630 186 V${170 + dy}`} back dur={1.8} />
-            <Label x={646} y={214} text="orders" anchor="start" />
-            <Label x={646} y={232} text="ink and paper used" back anchor="start" />
+            <SoonCaption cx={630} y={130} />
+            <SoonLink d={`M630 170 V${170 + dy}`} />
           </g>
         )}
         <g transform={`translate(0 ${dy})`}>
@@ -175,12 +190,12 @@ export function ColorConnectDiagram({ erp = true }: { erp?: boolean }) {
 
       {/* vertical layout for phones */}
       <svg className="ccd-tall" viewBox={`0 0 360 ${1290 + dy}`} role="img" aria-labelledby="ccd-title-tall">
-        <title id="ccd-title-tall">{`How ColorConnect works, from prepress to the presses and back to your people.${erp ? ' With your ERP, ink kitchen and stock.' : ''}`}</title>
+        <title id="ccd-title-tall">{`How ColorConnect works, from prepress to the presses and back to your people.${erp ? ' Coming soon: links to your ERP, ink kitchen and stock.' : ''}`}</title>
         {erp && (
           <g>
             <ErpGroup cx={180} cy={50} r={34} size={38} gap={80} />
-            <Caption cx={180} y={118} {...T.erp} />
-            <Flow id="ccd-t-erp" d={`M282 72 C344 120 344 ${380} 300 ${262 + dy}`} back dur={2.4} />
+            <SoonCaption cx={180} y={118} />
+            <SoonLink d={`M282 72 C344 120 344 ${380} 300 ${262 + dy}`} />
           </g>
         )}
         <g transform={`translate(0 ${dy})`}>

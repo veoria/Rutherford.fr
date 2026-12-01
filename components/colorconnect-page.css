@@ -1043,3 +1043,9 @@
 .cc .o360-faq-item p {
   text-align: left;
 }
+
+/* ERP, ink kitchen and stock: not live yet (Hugues, 1 Dec 2026). Greyed out, a dashed link, nothing moving. */
+.ccd svg .ccd-soon { opacity: 0.45; }
+.ccd svg .ccd-soon-title { fill: #8e8e93; }
+.ccd svg .ccd-soon-tag { font-size: 12.5px; font-weight: 500; letter-spacing: 0.04em; fill: #8e8e93; }
+.ccd svg .ccd-line-soon { fill: none; stroke: #c7c7cc; stroke-width: 1.5; stroke-dasharray: 4 6; stroke-linecap: round; }

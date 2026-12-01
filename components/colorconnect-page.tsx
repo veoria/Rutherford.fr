@@ -236,7 +236,7 @@ export function ColorConnectPage() {
       </section>
 
       {/* One portal, three steps. Proposals: diagram (default), ?portal=ui, ?portal=photos, ?portal=renders.
-          The ERP, ink kitchen and stock sit above the display (FX, 30 Nov 2026); ?diagram=classic shows the diagram without them. */}
+          The ERP, ink kitchen and stock sit above the display as "Coming soon" (FX, 30 Nov; not live yet, Hugues 1 Dec 2026); ?diagram=classic hides them. */}
       <section id="portal" className="o360-section cc-portal">
         <div className="o360-narrow">
           <h2 className="o360-h2">One portal between prepress, presses and people.</h2>
