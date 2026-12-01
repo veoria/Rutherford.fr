@@ -1,0 +1,102 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;background:transparent;}
+:root{--mm:3.26px;}
+#stage{position:relative;width:1800px;height:1740px;perspective:var(--persp,3200px);perspective-origin:900px var(--py,700px);overflow:hidden;}
+.obj{position:absolute;transform-style:preserve-3d;}
+/* keyboard, top view in mm */
+#kb{left:calc(900px - 139.45*var(--mm));top:var(--kbtop);width:calc(278.9*var(--mm));height:calc(114.9*var(--mm));
+  transform-origin:50% 100%;transform:rotateX(var(--tilt));}
+.plate{position:absolute;inset:0;border-radius:calc(6.2*var(--mm));
+  background:linear-gradient(180deg,#c3d0e8 0%,#bccbe6 55%,#b4c4e2 100%);
+  box-shadow:inset 0 0 0 calc(.35*var(--mm)) rgba(255,255,255,.55), inset 0 0 0 calc(.8*var(--mm)) rgba(120,145,190,.25);}
+.front{position:absolute;left:calc(1.2*var(--mm));right:calc(1.2*var(--mm));top:calc(100% - 1px);height:calc(4.3*var(--mm));
+  transform-origin:50% 0;transform:rotateX(-90deg);
+  border-radius:0 0 calc(5*var(--mm)) calc(5*var(--mm)) / 0 0 calc(3*var(--mm)) calc(3*var(--mm));
+  background:linear-gradient(180deg,#aebfde 0%,#9db0d4 45%,#8fa3ca 100%);}
+.side{position:absolute;top:calc(6*var(--mm));bottom:calc(1*var(--mm));width:calc(5*var(--mm));}
+.kshadow{position:absolute;left:-2%;right:-2%;top:6%;bottom:-14%;border-radius:40px;background:rgba(20,30,50,.30);filter:blur(28px);transform:translateZ(-2px);}
+.key{position:absolute;border-radius:calc(1.9*var(--mm));
+  background:linear-gradient(180deg,#ffffff 0%,#fbfbfc 60%,#f3f4f6 100%);
+  box-shadow:0 calc(.9*var(--mm)) 0 0 #cfd5e0, 0 calc(1.2*var(--mm)) calc(.9*var(--mm)) rgba(40,60,100,.28);
+  font-family:-apple-system,"SF Pro Text","Helvetica Neue",sans-serif;color:#6b6f78;}
+.key span{position:absolute;font-size:calc(2.5*var(--mm));line-height:1;letter-spacing:.01em;}
+.key .c{left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-size:calc(3.1*var(--mm));}
+.key .t{left:0;right:0;top:22%;text-align:center;}
+.key .b{left:0;right:0;bottom:22%;text-align:center;}
+.key .bl{left:12%;bottom:16%;}
+.key .br{right:12%;bottom:16%;}
+.key .fn{left:0;right:0;bottom:14%;text-align:center;font-size:calc(1.9*var(--mm));}
+.touchid{background:linear-gradient(180deg,#f8f9fb,#eceff4);}
+.touchid i{position:absolute;left:50%;top:50%;width:calc(6.6*var(--mm));height:calc(6.6*var(--mm));margin:calc(-3.3*var(--mm)) 0 0 calc(-3.3*var(--mm));border-radius:50%;box-shadow:inset 0 0 0 calc(.45*var(--mm)) #c4c9d3;}
+/* mouse */
+#mouse{left:var(--mx);top:var(--mtop);width:calc(57.1*var(--mm));height:calc(113.5*var(--mm));transform-origin:50% 100%;transform:rotateX(var(--tilt));}
+.slice{position:absolute;left:50%;top:50%;border-radius:46% 46% 44% 44% / 30% 30% 26% 26%;}
+.mshadow{position:absolute;left:-6%;right:-6%;top:6%;bottom:-8%;border-radius:50%;background:rgba(20,30,50,.30);filter:blur(22px);transform:translateZ(-2px);}
+</style></head>
+<body>
+<div id="stage">
+  <div class="obj" id="kb"><div class="kshadow"></div><div class="plate"></div><div class="front"></div></div>
+  <div class="obj" id="mouse"><div class="mshadow"></div></div>
+</div>
+<script>
+const P=new URLSearchParams(location.search);
+const st=document.documentElement.style;
+st.setProperty('--persp',(P.get('persp')||'3200')+'px');st.setProperty('--py',(P.get('py')||'700')+'px');st.setProperty('--tilt',(P.get('tilt')||'66')+'deg');
+st.setProperty('--kbtop',(P.get('kbtop')||'1330')+'px');
+st.setProperty('--mtop',(P.get('mtop')||'1330')+'px');
+st.setProperty('--mx',(P.get('mx')||'1440')+'px');
+const mm=3.26, u=18.6, gap=2.9, mx=(278.9-14.5*u)/2, my=(114.9-5.55*u)/2;
+const kb=document.getElementById('kb');
+function key(x,y,w,h,html,cls){const k=document.createElement('div');k.className='key '+(cls||'');
+  k.style.left=((mx+x*u+gap/2)*mm)+'px';k.style.top=((my+y*u+gap/2)*mm)+'px';
+  k.style.width=((w*u-gap)*mm)+'px';k.style.height=((h*u-gap)*mm)+'px';k.innerHTML=html||'';kb.appendChild(k);}
+// function row (0.55u tall)
+const fh=0.55;
+key(0,0,1.5,fh,'<span class="bl">esc</span>');
+for(let i=1;i<=12;i++) key(1.5+(i-1),0,1,fh,'<span class="fn">F'+i+'</span>');
+key(13.5,0,1,fh,'<i></i>','touchid');
+let y=fh;
+const r1=[['~','`'],['!','1'],['@','2'],['#','3'],['$','4'],['%','5'],['^','6'],['&amp;','7'],['*','8'],['(','9'],[')','0'],['_','–'],['+','=']];
+r1.forEach((k,i)=>key(i,y,1,1,'<span class="t">'+k[0]+'</span><span class="b">'+k[1]+'</span>'));
+key(13,y,1.5,1,'<span class="br">delete</span>'); y+=1;
+key(0,y,1.5,1,'<span class="bl">tab</span>');
+'QWERTYUIOP'.split('').forEach((c,i)=>key(1.5+i,y,1,1,'<span class="c">'+c+'</span>'));
+[['{','['],['}',']'],['|','\\']].forEach((k,i)=>key(11.5+i,y,1,1,'<span class="t">'+k[0]+'</span><span class="b">'+k[1]+'</span>')); y+=1;
+key(0,y,1.75,1,'<span class="bl">caps lock</span>');
+'ASDFGHJKL'.split('').forEach((c,i)=>key(1.75+i,y,1,1,'<span class="c">'+c+'</span>'));
+[[':',';'],['"',"'"]].forEach((k,i)=>key(10.75+i,y,1,1,'<span class="t">'+k[0]+'</span><span class="b">'+k[1]+'</span>'));
+key(12.75,y,1.75,1,'<span class="br">return</span>'); y+=1;
+key(0,y,2.25,1,'<span class="bl">shift</span>');
+'ZXCVBNM'.split('').forEach((c,i)=>key(2.25+i,y,1,1,'<span class="c">'+c+'</span>'));
+[['&lt;',','],['&gt;','.'],['?','/']].forEach((k,i)=>key(9.25+i,y,1,1,'<span class="t">'+k[0]+'</span><span class="b">'+k[1]+'</span>'));
+key(12.25,y,2.25,1,'<span class="br">shift</span>'); y+=1;
+key(0,y,1,1,'<span class="bl">fn</span>');
+key(1,y,1,1,'<span class="t">⌃</span><span class="b">control</span>');
+key(2,y,1,1,'<span class="t">⌥</span><span class="b">option</span>');
+key(3,y,1.25,1,'<span class="t">⌘</span><span class="b">command</span>');
+key(4.25,y,5,1,'');
+key(9.25,y,1.25,1,'<span class="t">⌘</span><span class="b">command</span>');
+key(10.5,y,1,1,'<span class="t">⌥</span><span class="b">option</span>');
+key(11.5,y+0.5,1,0.5,'<span class="c" style="font-size:calc(2.2*var(--mm))">◀</span>');
+key(12.5,y,1,0.5,'<span class="c" style="font-size:calc(2.2*var(--mm))">▲</span>');
+key(12.5,y+0.5,1,0.5,'<span class="c" style="font-size:calc(2.2*var(--mm))">▼</span>');
+key(13.5,y+0.5,1,0.5,'<span class="c" style="font-size:calc(2.2*var(--mm))">▶</span>');
+// mouse: stacked slices; a thin blue base, then one continuous white shell (no visible step between side and top)
+const m=document.getElementById('mouse');const W=57.1*mm,H=113.5*mm,HT=(+P.get('mh')||19)*mm,N=140;
+for(let i=0;i<=N;i++){const t=i/N;const z=t*HT;const base=0.07;
+  let sw,sh;
+  if(t<base){sw=0.95+0.05*(t/base);sh=0.97+0.03*(t/base);}
+  else{const q=(t-base)/(1-base);sw=1-0.34*Math.pow(q,2.0);sh=1-0.20*Math.pow(q,1.8);}
+  const w=W*sw,h=H*sh;
+  const d=document.createElement('div');d.className='slice';
+  d.style.width=w+'px';d.style.height=h+'px';d.style.marginLeft=(-w/2)+'px';d.style.marginTop=(-h/2)+'px';
+  d.style.transform='translateZ('+z.toFixed(2)+'px)';
+  if(t<base){d.style.background='linear-gradient(180deg,#a3b6d8,#8ea3ca)';}
+  else{const q=(t-base)/(1-base);const k=0.86+0.14*Math.pow(q,0.7);
+    const c=(v)=>Math.min(255,Math.round(v*k));
+    d.style.background='radial-gradient(110% 80% at 44% 24%,rgb('+c(262)+','+c(263)+','+c(266)+') 0%,rgb('+c(252)+','+c(253)+','+c(256)+') 50%,rgb('+c(238)+','+c(241)+','+c(247)+') 100%)';}
+  m.appendChild(d);}
+</script>
+</body></html>
