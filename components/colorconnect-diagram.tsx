@@ -111,9 +111,8 @@ const T = {
   erp: { title: 'ERP, ink kitchen and stock', lines: ['Orders come in, the ink and', 'paper used go back.'] },
 };
 
-// Proposal only (FX, 30 Nov 2026: "add the ink kitchen, the stock and the ERP?"), shown with ?diagram=erp.
-// None of the three is in the ColorConnect menu yet (v1.3.6), so it stays off the default diagram until
-// Hugues and FX confirm what is live.
+// ERP, ink kitchen and stock above the display (FX, 30 Nov 2026, confirmed by Hugues on 1 Dec). Worded as data
+// that flows, without naming a connector or a module, since none of the three is in the ColorConnect menu yet.
 const ERP_H = 170;
 
 const TITLE_WIDE =
@@ -130,7 +129,7 @@ function ErpGroup({ cx, cy, r, size, gap }: { cx: number; cy: number; r: number;
   );
 }
 
-export function ColorConnectDiagram({ erp = false }: { erp?: boolean }) {
+export function ColorConnectDiagram({ erp = true }: { erp?: boolean }) {
   const dy = erp ? ERP_H : 0;
   return (
     <div className="ccd">

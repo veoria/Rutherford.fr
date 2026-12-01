@@ -166,12 +166,12 @@ type PortalVariant = 'diagram' | 'ui' | 'photos' | 'renders';
 export function ColorConnectPage() {
   const tutoRef = useRef<HTMLVideoElement>(null);
   const [portal, setPortal] = useState<PortalVariant>('diagram');
-  const [erp, setErp] = useState(false);
+  const [erp, setErp] = useState(true);
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     const v = q.get('portal');
     if (v === 'ui' || v === 'photos' || v === 'renders') setPortal(v);
-    if (q.get('diagram') === 'erp') setErp(true);
+    if (q.get('diagram') === 'classic') setErp(false);
   }, []);
 
 
@@ -237,8 +237,8 @@ export function ColorConnectPage() {
       </section>
 
       {/* One portal, three steps. Proposals: diagram (default), ?portal=ui, ?portal=photos, ?portal=renders.
-          ?diagram=erp adds the ERP, ink kitchen and stock above the display (FX's question, not yet decided). */}
-      <section className="o360-section cc-portal">
+          The ERP, ink kitchen and stock sit above the display (FX, 30 Nov 2026); ?diagram=classic shows the diagram without them. */}
+      <section id="portal" className="o360-section cc-portal">
         <div className="o360-narrow">
           <h2 className="o360-h2">One portal between prepress, presses and people.</h2>
         </div>
@@ -267,7 +267,7 @@ export function ColorConnectPage() {
       </section>
 
       {/* Security: the safe locks on scroll */}
-      <section className="o360-section cc-secure">
+      <section id="security" className="o360-section cc-secure">
         <div className="cc-secure-grid">
           <SecureLock />
           <div>
@@ -281,7 +281,7 @@ export function ColorConnectPage() {
       </section>
 
       {/* Click-through demo inside the iMac */}
-      <section className="o360-section o360-quiet cc-tour-section">
+      <section id="demo" className="o360-section o360-quiet cc-tour-section">
         <div className="o360-narrow" style={{ marginBottom: 32 }}>
           <h2 className="o360-h2">Click around ColorConnect.</h2>
           <p className="o360-lede">Real screens, demo data. Click a press, a job or the menu.</p>
