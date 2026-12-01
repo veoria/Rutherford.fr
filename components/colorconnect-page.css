@@ -650,6 +650,7 @@
 
 .cc-secure-note {
   margin: 20px 0 0;
+  text-wrap: balance;
   font-size: 1.05rem;
   color: var(--o360-fg);
 }
