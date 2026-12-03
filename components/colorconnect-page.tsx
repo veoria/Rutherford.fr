@@ -12,7 +12,7 @@ import { SiteNav } from '@/components/site-nav';
 // The two FX films. Put each video id from the Rutherford YouTube channel here: the page then plays it
 // through YouTube (privacy-enhanced embed, chapters included). While an id is empty, that film plays
 // from the temporary bucket below.
-const YOUTUBE = { pitch: '', tour: '' };
+const YOUTUBE = { pitch: '6LQwqu1GOiQ', tour: 'KuRcEh84RUg' };
 const MEDIA = 'https://pub-715a909e95e0404594d92f720b5cc4dc.r2.dev/preview/colorconnect';
 const YT_ORIGIN = 'https://www.youtube-nocookie.com';
 type Seek = { t: number; n: number };
@@ -151,6 +151,7 @@ function PlayMark({ label, onPlay }: { label: string; onPlay: () => void }) {
 function Film({
   src,
   youtubeId,
+  captions,
   poster,
   label,
   videoRef,
@@ -159,6 +160,8 @@ function Film({
 }: {
   src: string;
   youtubeId?: string;
+  // YouTube only: caption language shown by default (the tour is spoken in French, with English captions on YouTube).
+  captions?: string;
   poster: string;
   label: string;
   videoRef?: RefObject<HTMLVideoElement>;
@@ -196,7 +199,7 @@ function Film({
         {ytStart !== null ? (
           <iframe
             ref={frameRef}
-            src={`${YT_ORIGIN}/embed/${youtubeId}?autoplay=1&rel=0&playsinline=1&enablejsapi=1${ytStart > 0 ? `&start=${Math.floor(ytStart)}` : ''}`}
+            src={`${YT_ORIGIN}/embed/${youtubeId}?autoplay=1&rel=0&playsinline=1&enablejsapi=1${captions ? `&cc_load_policy=1&cc_lang_pref=${captions}` : ''}${ytStart > 0 ? `&start=${Math.floor(ytStart)}` : ''}`}
             title={label}
             allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
             allowFullScreen
@@ -402,6 +405,7 @@ export function ColorConnectPage() {
         <div className="o360-container cc-tour">
           <Film
             youtubeId={YOUTUBE.tour}
+            captions="en"
             videoRef={tutoRef}
             rootRef={tourRef}
             seek={tourSeek}
