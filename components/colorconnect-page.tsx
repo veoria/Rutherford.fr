@@ -173,6 +173,47 @@ function Film({
   const [started, setStarted] = useState(false);
   // YouTube: the player loads only once the visitor plays, at the requested second.
   const [ytStart, setYtStart] = useState<number | null>(null);
+  const [frameLoaded, setFrameLoaded] = useState(false);
+
+  // Both films carry their subtitles in the picture. For most visitors YouTube adds its own captions on top
+  // (the English track, or captions generated from the French audio), so the page turns them off as the film
+  // starts, as a visitor would in the player menu. It stays off after a chapter jump, and the CC button of
+  // the player still turns them back on.
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!youtubeId || !frameLoaded || !frame) return;
+    const post = (msg: object) =>
+      frame.contentWindow?.postMessage(JSON.stringify({ ...msg, id: 1, channel: 'widget' }), YT_ORIGIN);
+    const captionsOff = () => post({ event: 'command', func: 'setOption', args: ['captions', 'track', {}] });
+    let filmStarted = false;
+    // The player only reports its state once the page says it is listening: say it until it answers.
+    const hello = window.setInterval(() => post({ event: 'listening' }), 250);
+    const giveUp = window.setTimeout(() => window.clearInterval(hello), 15000);
+    const onMessage = (e: MessageEvent) => {
+      if (e.origin !== YT_ORIGIN || e.source !== frame.contentWindow || typeof e.data !== 'string') return;
+      window.clearInterval(hello);
+      if (filmStarted) return;
+      let data: { event?: string; info?: { namespaces?: string[]; playerState?: number } | null };
+      try {
+        data = JSON.parse(e.data);
+      } catch {
+        return;
+      }
+      // Once when the player loads its captions, and once more when the film starts (1 = playing): the
+      // player only keeps the choice made after it starts. After that, the visitor decides.
+      if (data.event === 'apiInfoDelivery' && data.info?.namespaces?.includes('captions')) captionsOff();
+      if (data.event === 'infoDelivery' && data.info?.playerState === 1) {
+        filmStarted = true;
+        captionsOff();
+      }
+    };
+    window.addEventListener('message', onMessage);
+    return () => {
+      window.removeEventListener('message', onMessage);
+      window.clearInterval(hello);
+      window.clearTimeout(giveUp);
+    };
+  }, [youtubeId, frameLoaded]);
 
   // A chapter click: start the YouTube player there, or move the running one without reloading it.
   useEffect(() => {
@@ -200,6 +241,7 @@ function Film({
             title={label}
             allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
             allowFullScreen
+            onLoad={() => setFrameLoaded(true)}
           />
         ) : (
           <>
