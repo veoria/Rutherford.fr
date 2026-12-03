@@ -609,6 +609,32 @@
     "excerpt": "How to design a color bar for closed loop control: which patches it needs, where it goes on the sheet, and the mistakes that leave ink zones unmeasured.",
     "lead": "Closed loop color control can only correct what it measures, and everything it measures comes from the color bar. A bar that misses a zone, an ink or a spot color leaves the system blind at exactly that point. Here is what the bar has to contain, where it goes on the sheet, and the mistakes that undo it.",
     "image": "/images/blog/photo-reduce-makeready-waste-offset-press.jpg",
+    "visuals": [
+      {
+        "beforeH2": 2,
+        "src": "/images/blog/color-bar-printed-sheets.jpg",
+        "alt": {
+          "en": "Printed sheets with the color bar along the edge",
+          "fr": "Feuilles imprimées avec la barre de contrôle en bord de feuille",
+          "de": "Bedruckte Bogen mit dem Farbkontrollstreifen am Rand",
+          "it": "Fogli stampati con la barra di controllo sul bordo",
+          "es": "Pliegos impresos con la barra de control en el borde",
+          "pt": "Folhas impressas com a barra de controlo na margem"
+        }
+      },
+      {
+        "beforeH2": 4,
+        "src": "/images/blog/color-bar-fountain-roller.jpg",
+        "alt": {
+          "en": "Yellow ink on the fountain roller of an offset press",
+          "fr": "Encre jaune sur le rouleau encrier d'une presse offset",
+          "de": "Gelbe Farbe auf der Farbkastenwalze einer Offsetmaschine",
+          "it": "Inchiostro giallo sul rullo del calamaio di una macchina offset",
+          "es": "Tinta amarilla en el rodillo del tintero de una prensa offset",
+          "pt": "Tinta amarela no rolo do tinteiro de uma máquina offset"
+        }
+      }
+    ],
     "publishedAt": "2026-10-29",
     "category": "Production",
     "paragraphs": [
@@ -883,6 +909,20 @@
     "excerpt": "A paper change moves paper white, OBAs, gloss and dot gain. How to requalify a new paper or board, adjust color targets and keep closed loop on reference.",
     "lead": "A new paper supplier, a lighter grammage or a board with more recycled fiber can look equivalent on the purchase order and still move every color on the sheet. The paper is the lightest color in the job and the surface every ink film sits on. Requalifying it with measurement, before the first live job, is what keeps the customer reference intact.",
     "image": "/images/colorloop/dsc7237.jpg",
+    "visuals": [
+      {
+        "beforeH2": 3,
+        "src": "/images/blog/paper-change-paper-pallets.jpg",
+        "alt": {
+          "en": "Pallets of paper in the pressroom",
+          "fr": "Palettes de papier dans l'atelier d'impression",
+          "de": "Papierpaletten in der Druckerei",
+          "it": "Pallet di carta nella sala stampa",
+          "es": "Palés de papel en la sala de prensa",
+          "pt": "Paletes de papel na sala de impressão"
+        }
+      }
+    ],
     "publishedAt": "2026-10-22",
     "category": "Production",
     "paragraphs": [
@@ -1128,7 +1168,33 @@
     "title": "Dot gain, explained",
     "excerpt": "Dot gain, or tone value increase (TVI), explained for offset printers: mechanical and optical causes, ISO 12647-2 curves, plate curves and closed loop.",
     "lead": "Every offset press prints a 50% tint darker than 50%. That dot gain, called tone value increase (TVI) in the standards, is expected and specified: the problem is not the gain itself but a gain that drifts away from the curve the job was separated for. Here is where it comes from, how it is measured, and what keeps it stable in production.",
-    "image": "/images/colorloop/dsc7179.jpg",
+    "image": "/images/blog/dot-gain-tints-color-bars.jpg",
+    "visuals": [
+      {
+        "beforeH2": 2,
+        "src": "/images/blog/dot-gain-ink-fountain.jpg",
+        "alt": {
+          "en": "Blue ink in the ink fountain of an offset press",
+          "fr": "Encre bleue dans l'encrier d'une presse offset",
+          "de": "Blaue Farbe im Farbkasten einer Offsetmaschine",
+          "it": "Inchiostro blu nel calamaio di una macchina offset",
+          "es": "Tinta azul en el tintero de una prensa offset",
+          "pt": "Tinta azul no tinteiro de uma máquina offset"
+        }
+      },
+      {
+        "beforeH2": 5,
+        "src": "/images/blog/dot-gain-paper-stacks.jpg",
+        "alt": {
+          "en": "Stacks of paper ready for printing",
+          "fr": "Piles de papier prêtes pour l'impression",
+          "de": "Papierstapel, bereit für den Druck",
+          "it": "Pile di carta pronte per la stampa",
+          "es": "Pilas de papel listas para imprimir",
+          "pt": "Pilhas de papel prontas para impressão"
+        }
+      }
+    ],
     "publishedAt": "2026-10-15",
     "category": "Standards",
     "paragraphs": [
@@ -1411,6 +1477,20 @@
     "excerpt": "Why color drift appears in an offset run after a good OK sheet, how it builds zone by zone, and how closed loop measurement corrects it before it becomes waste.",
     "lead": "A good OK sheet is a snapshot, not a setting. During the run, ink and water balance, temperature, paper and blankets keep moving, and color drifts with them, slowly and zone by zone. Here is where drift comes from, why spot checks miss it, and what closed loop can and cannot correct.",
     "image": "/images/rutherford-hero.jpeg",
+    "visuals": [
+      {
+        "beforeH2": 3,
+        "src": "/images/blog/color-drift-console-ink-zones.jpg",
+        "alt": {
+          "en": "Ink zone display on an offset press console",
+          "fr": "Affichage des zones d'encrage au pupitre d'une presse offset",
+          "de": "Farbzonenanzeige am Druckpult einer Offsetmaschine",
+          "it": "Indicatori delle zone di inchiostro al pulpito di una macchina offset",
+          "es": "Indicadores de zonas de tinta en la consola de una prensa offset",
+          "pt": "Indicadores das zonas de tinta na consola de uma máquina offset"
+        }
+      }
+    ],
     "publishedAt": "2026-10-08",
     "category": "Production",
     "paragraphs": [
@@ -1954,7 +2034,21 @@
     "title": "From density to spectral measurement",
     "excerpt": "Why offset printers move from densitometers to spectral measurement, what changes at the press console, and how to upgrade without losing density.",
     "lead": "Most offset pressrooms still steer color by density, and it has worked for decades. But brand owners now approve color in CIELAB and DeltaE, and a density reading cannot tell you whether a solid is the right color, only whether it carries more or less ink. Moving to spectral measurement is less about a new instrument than a new way of deciding when a sheet is good.",
-    "image": "/images/blog/cartonajes-pans-measurecolor-console.jpg",
+    "image": "/images/blog/density-to-spectral-test-chart.jpg",
+    "visuals": [
+      {
+        "beforeH2": 3,
+        "src": "/images/blog/density-to-spectral-operator-sheet.jpg",
+        "alt": {
+          "en": "Press operator lifting a measured sheet at the console",
+          "fr": "Conducteur reprenant une feuille mesurée au pupitre",
+          "de": "Bediener nimmt einen gemessenen Bogen am Druckpult auf",
+          "it": "Operatore che riprende un foglio misurato al pulpito di stampa",
+          "es": "Operario retirando un pliego medido en la consola de prensa",
+          "pt": "Operador a retirar uma folha medida na consola da máquina"
+        }
+      }
+    ],
     "publishedAt": "2026-09-24",
     "category": "Production",
     "paragraphs": [
