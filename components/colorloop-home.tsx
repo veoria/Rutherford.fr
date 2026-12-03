@@ -603,29 +603,32 @@ const ORDER = [
 ];
 
 function WarnArt({ cta, href }: { cta: string; href: string }) {
-  // A brushed-metal padlock in two layers. The shackle drops in while the padlock travels up to the
-  // middle of the screen; it locks with a short snap and a light sweep, then the call to action appears.
+  // A brushed-metal padlock in two layers. The shackle stays open while the padlock travels up the
+  // screen and shuts in one snap when the padlock's centre reaches 30 % of the screen height. The
+  // Switch to ColorLoop button sits under it the whole time.
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      el.style.setProperty('--open', '0');
       el.classList.add('is-locked');
       return;
     }
+    const LOCK_AT = 0.3; // padlock centre at 30 % of the screen height: it snaps shut
+    const OPEN_AT = 0.55; // back below 55 % when scrolling up: it opens again, ready to snap once more
+    let locked: boolean | null = null;
     let raf = 0;
     const update = () => {
       raf = 0;
       const lock = el.firstElementChild as HTMLElement;
       const r = lock.getBoundingClientRect();
-      const vh = window.innerHeight;
-      const center = r.top + r.height / 2;
-      // starts once the padlock is fully in view, locks when its centre reaches 42 % of the screen height
-      const p = Math.min(1, Math.max(0, (vh * 0.82 - center) / (vh * 0.4)));
-      const eased = 1 - Math.pow(1 - p, 3);
-      el.style.setProperty('--open', String(1 - eased));
-      el.classList.toggle('is-locked', p >= 1);
+      const ratio = (r.top + r.height / 2) / window.innerHeight;
+      const next = locked ? ratio < OPEN_AT : ratio <= LOCK_AT;
+      if (next === locked) return;
+      // first reading (page opened lower down): show the right state without playing the snap
+      el.classList.toggle('is-instant', locked === null);
+      locked = next;
+      el.classList.toggle('is-locked', next);
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
@@ -646,7 +649,7 @@ function WarnArt({ cta, href }: { cta: string; href: string }) {
         <img className="clh-lock3d-body" src="/images/security/padlock-body.webp" alt="" width={1000} height={1000} loading="lazy" />
         <span className="clh-lock3d-sheen" />
       </div>
-      <a className="clh-btn clh-btn-dark clh-lock-cta" href={href}>{cta}</a>
+      <a className="clh-btn clh-lock-cta" href={href}>{cta}</a>
     </div>
   );
 }
