@@ -36,6 +36,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes = [
     { path: '/', changeFrequency: 'weekly' as const, priority: 1 },
     { path: '/offset360', changeFrequency: 'monthly' as const, priority: 0.9 },
+    // English only: hreflang lists en + x-default.
+    { path: '/colorconnect', changeFrequency: 'monthly' as const, priority: 0.9, locales: [] },
     { path: '/closed-loop-color-control', changeFrequency: 'monthly' as const, priority: 0.9, locales: ['fr'] },
     { path: '/console-validation', changeFrequency: 'monthly' as const, priority: 0.9 },
     { path: '/roi', changeFrequency: 'monthly' as const, priority: 0.8 },

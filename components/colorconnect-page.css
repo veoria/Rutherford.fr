@@ -1,0 +1,1091 @@
+/* ColorConnect page, built on the Offset360 / ColorLoop page system (o360).
+   Devices are Apple's official product bezels (MacBook Pro M5, iPad Pro M5,
+   iPhone 17 Pro) with real ColorConnect screens composited inside. */
+
+.cc ::selection {
+  background: rgba(0, 113, 227, 0.18);
+}
+
+.cc .o360-h2,
+.cc .o360-lede {
+  text-wrap: balance;
+}
+
+/* Hero ----------------------------------------------------------------- */
+.cc-hero-logo img {
+  height: 26px;
+}
+
+@media (min-width: 768px) {
+  .cc-hero-logo img {
+    height: 32px;
+  }
+}
+
+.cc-h1 {
+  font-size: clamp(2.6rem, 6.4vw, 5.2rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  max-width: 14ch;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.cc-lede {
+  max-width: 44ch;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Films ------------------------------------------------------------------ */
+.cc-video video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #000;
+}
+
+.cc-video video:focus-visible {
+  outline: 3px solid var(--o360-accent);
+  outline-offset: 3px;
+}
+
+/* YouTube films: our poster until the visitor plays, then the player */
+.cc-video .cc-video-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cc-caption {
+  margin: 16px auto 0;
+  max-width: 62ch;
+  text-align: center;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--o360-mute);
+}
+
+.cc-caption strong {
+  color: var(--o360-fg);
+  font-weight: 600;
+}
+
+/* Screen tour: sticky MacBook, screens animate with the steps ------------ */
+.cc-story-inline {
+  margin: 0 0 20px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--o360-line);
+  background: #fff;
+}
+
+.cc-story-inline img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.cc-story-stage {
+  display: none;
+}
+
+.cc-story-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 56px;
+}
+
+.cc-story-steps h3 {
+  margin: 0 0 8px;
+  font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.cc-story-steps p {
+  margin: 0;
+  max-width: 46ch;
+  font-size: 1.08rem;
+  line-height: 1.55;
+  color: var(--o360-mute);
+  text-wrap: pretty;
+}
+
+
+.cc-shot {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.cc-shot img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.cc-shot.is-on {
+  opacity: 1;
+}
+
+.cc-shot-next {
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.cc-shot.is-on .cc-shot-next {
+  opacity: 1;
+  transition-delay: 1.4s;
+}
+
+.cc-ring {
+  position: absolute;
+  border: 2px solid var(--o360-accent);
+  border-radius: 8px;
+  box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.07);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.cc-shot.is-on .cc-ring {
+  opacity: 1;
+  transition-delay: 0.9s;
+}
+
+.cc-tag {
+  position: absolute;
+  left: 4%;
+  bottom: 5%;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(29, 29, 31, 0.92);
+  color: #fff;
+  font-size: clamp(0.68rem, 0.95vw, 0.86rem);
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.35s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.cc-tag i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #34c759;
+}
+
+.cc-tag.is-on {
+  opacity: 1;
+  transform: none;
+  transition-delay: 1.1s;
+}
+
+@media (min-width: 960px) {
+  .cc-story {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: 64px;
+    align-items: start;
+  }
+
+  .cc-story-stage {
+    display: block;
+    position: sticky;
+    top: max(96px, calc(50vh - 280px));
+  }
+
+  .cc-story-dots {
+    list-style: none;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin: 18px 0 0;
+    padding: 0;
+  }
+
+  .cc-story-dots li {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--o360-line);
+    transition: background-color 0.3s ease, transform 0.3s ease;
+  }
+
+  .cc-story-dots li.is-on {
+    background: var(--o360-fg);
+    transform: scale(1.3);
+  }
+
+  .cc-story-inline {
+    display: none;
+  }
+
+  .cc-story-steps {
+    gap: 0;
+  }
+
+  .cc-story-steps li {
+    min-height: 66vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    opacity: 0.3;
+    transition: opacity 0.45s ease;
+  }
+
+  .cc-story-steps li.is-on {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-flow,
+  .cc-map-hub::after,
+  .cc-map-out .cc-node::before {
+    animation: none;
+  }
+
+  .cc-shot {
+    transition: opacity 0.2s ease;
+  }
+
+  .cc-shot-next,
+  .cc-ring,
+  .cc-tag,
+  .cc-story-steps li,
+  .cc-story-dots li {
+    transition: none;
+  }
+}
+
+/* Full tour + chapters --------------------------------------------------- */
+.cc-tour {
+  display: grid;
+  gap: 24px;
+}
+
+/* Full tour: the film in the middle, the chapters underneath */
+.cc-tour {
+  max-width: 1040px;
+  margin: 0 auto;
+}
+
+.cc-chapters ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.cc-chapters button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 3.2rem 1fr;
+  gap: 12px;
+  align-items: baseline;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--o360-fg);
+  font: inherit;
+  font-size: 0.98rem;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.18s ease;
+}
+
+.cc-chapters button:hover {
+  background: var(--o360-soft);
+}
+
+.cc-chapters button:focus-visible {
+  outline: 2px solid var(--o360-accent);
+  outline-offset: 2px;
+}
+
+.cc-time {
+  font-variant-numeric: tabular-nums;
+  color: var(--o360-accent);
+  font-weight: 600;
+}
+
+/* on phones the chapter list becomes a horizontal row of chips */
+@media (max-width: 1023px) {
+  .cc-chapters ol {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 6px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .cc-chapters li {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+  }
+
+  .cc-chapters button {
+    display: inline-flex;
+    gap: 8px;
+    padding: 10px 14px;
+    border: 1px solid var(--o360-line);
+    border-radius: 999px;
+    background: #fff;
+    font-size: 0.92rem;
+    white-space: nowrap;
+  }
+}
+
+/* Essentials ------------------------------------------------------------- */
+.cc-essentials {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 32px;
+}
+
+@media (min-width: 820px) {
+  .cc-essentials {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 48px;
+  }
+}
+
+.cc-essentials h3 {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+  letter-spacing: -0.015em;
+}
+
+.cc-essentials p {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--o360-mute);
+}
+
+/* Apple iMac (M4, blue) and iPhone 17 Pro bezels; each screen is clipped to
+   the real display shape with a mask measured on Apple's PNGs. */
+.cc-devices {
+  position: relative;
+  width: min(1040px, 100%);
+  margin: 72px auto 0;
+  padding: 0 16px;
+}
+
+.cc-imac {
+  position: relative;
+  aspect-ratio: 1800 / 1532;
+  width: 86%;
+  margin: 0 auto;
+}
+
+.cc-imac-screen {
+  position: absolute;
+  left: 2.941%;
+  top: 3.704%;
+  width: 94.118%;
+  height: 62.222%;
+  overflow: hidden;
+  background: #fff;
+  -webkit-mask: url('/images/colorconnect/imac-screen-mask.png') center / 100% 100% no-repeat;
+  mask: url('/images/colorconnect/imac-screen-mask.png') center / 100% 100% no-repeat;
+}
+
+.cc-imac-screen > video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cc-imac-bezel {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.cc-imac-tour {
+  width: min(100%, calc(64vh * 1800 / 1532));
+}
+
+.cc-phone {
+  position: absolute;
+  left: 2%;
+  bottom: 0;
+  width: 15%;
+  aspect-ratio: 560 / 1145;
+  filter: drop-shadow(0 28px 36px rgba(0, 0, 0, 0.22));
+}
+
+.cc-phone-screen {
+  position: absolute;
+  left: 5.333%;
+  top: 2.5%;
+  width: 89.333%;
+  height: 95%;
+  overflow: hidden;
+  background: #fff;
+  -webkit-mask: url('/images/colorconnect/iphone-screen-mask.png') center / 100% 100% no-repeat;
+  mask: url('/images/colorconnect/iphone-screen-mask.png') center / 100% 100% no-repeat;
+}
+
+.cc-phone-screen img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.cc-phone-bezel {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+
+/* One portal: three airy steps, one metal render each */
+.cc-portal {
+  padding-top: clamp(120px, 14vw, 200px);
+  padding-bottom: clamp(120px, 14vw, 200px);
+}
+
+.cc-steps3 {
+  list-style: none;
+  margin: clamp(56px, 7vw, 96px) auto 0;
+  padding: 0 24px;
+  max-width: 1160px;
+  display: grid;
+  gap: 72px;
+  text-align: center;
+}
+
+@media (min-width: 900px) {
+  .cc-steps3 {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 56px;
+  }
+}
+
+.cc-steps3 img {
+  display: block;
+  width: min(100%, 300px);
+  height: auto;
+  margin: 0 auto 28px;
+}
+
+.cc-steps3 h3 {
+  margin: 0 0 10px;
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+}
+
+.cc-steps3 p {
+  margin: 0 auto;
+  max-width: 28ch;
+  font-size: 1.05rem;
+  line-height: 1.55;
+  color: var(--o360-mute);
+  text-wrap: balance;
+}
+
+
+.cc-steps3 li:nth-child(2) img {
+  transform: scale(1.12);
+}
+
+/* Hero loop caption: says what the screen shows, one passage at a time */
+.cc-demo-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 5%;
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+
+.cc-demo-caption span {
+  grid-area: 1 / 1;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(29, 29, 31, 0.9);
+  color: #fff;
+  font-size: clamp(0.62rem, 1.15vw, 1rem);
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.35s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cc-demo-caption span.is-on {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.25s;
+}
+
+@media (max-width: 600px) {
+  .cc-demo-caption span {
+    padding: 6px 11px;
+  }
+}
+
+/* Security: a brushed-metal padlock that closes as the section scrolls in */
+.cc-secure {
+  padding-top: clamp(120px, 14vw, 200px);
+  padding-bottom: clamp(120px, 14vw, 200px);
+}
+
+.cc-secure-grid {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: grid;
+  gap: 48px;
+  align-items: center;
+  text-align: center;
+}
+
+.cc-secure-grid .o360-h2,
+.cc-secure-grid .o360-lede {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.cc-secure-grid .o360-lede {
+  max-width: 34ch;
+}
+
+@media (min-width: 900px) {
+  .cc-secure-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 72px;
+    text-align: left;
+  }
+
+  .cc-secure-grid .o360-h2,
+  .cc-secure-grid .o360-lede {
+    margin-left: 0;
+  }
+}
+
+.cc-lock {
+  --open: 1;
+  position: relative;
+  width: min(100%, 400px);
+  aspect-ratio: 1;
+  margin: 0 auto;
+}
+
+.cc-lock img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* The safe's wheel turns two thirds of a turn while the section comes up (its three spokes land where they
+   started), then snaps shut. Centre of the wheel in the 1000 px picture: 49.97 %, 51.5 %. */
+.cc-safe-wheel {
+  transform-origin: 49.97% 51.5%;
+  transform: rotate(calc(var(--open) * -240deg));
+  will-change: transform;
+}
+
+/* A light contact shadow at the base, and a wide, soft shadow that fades out downward (Hugues, 1 Dec 2026). */
+.cc-lock-body {
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.09));
+}
+
+.cc-lock::before {
+  content: '';
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  top: 77%;
+  height: 34%;
+  pointer-events: none;
+  background: radial-gradient(ellipse 50% 100% at 50% 0%, rgba(0, 0, 0, 0.16) 0%, rgba(0, 0, 0, 0.07) 38%, rgba(0, 0, 0, 0.02) 68%, transparent 100%);
+  filter: blur(12px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-demo-caption span {
+    transition: opacity 0.2s ease;
+    transform: none;
+  }
+}
+
+.cc-secure-kicker {
+  margin: 0 0 14px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--o360-accent);
+}
+
+.cc-secure-note {
+  margin: 20px 0 0;
+  text-wrap: balance;
+  font-size: 1.05rem;
+  color: var(--o360-fg);
+}
+
+
+/* Chapters under the full tour: four columns on desktop, chips on phones */
+@media (min-width: 1024px) {
+  .cc-chapters ol {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .cc-chapters button {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    height: 100%;
+    padding: 16px 18px;
+    border: 1px solid var(--o360-line);
+    border-radius: 14px;
+    background: #fff;
+    align-content: start;
+  }
+
+  .cc-chapters button:hover {
+    background: var(--o360-soft);
+  }
+}
+
+/* Safe + call to action: locks at the upper middle of the screen, then "Book a demo" appears */
+.cc-lockwrap { --open: 1; display: flex; flex-direction: column; align-items: center; gap: clamp(20px, 2.4vw, 32px); }
+.cc-lockwrap .cc-lock { --open: inherit; }
+.cc-lockwrap.is-locked .cc-safe-wheel { animation: cc-safe-click 0.38s cubic-bezier(0.3, 0.7, 0.4, 1) both; }
+@keyframes cc-safe-click { 0% { rotate: 0deg; } 35% { rotate: 7deg; } 100% { rotate: 0deg; } }
+.cc-lock-sheen { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.75) 50%, transparent 65%) no-repeat; background-size: 250% 100%; background-position: 130% 0; -webkit-mask: url('/images/colorconnect/safe-body-cc.webp') center / 100% 100% no-repeat; mask: url('/images/colorconnect/safe-body-cc.webp') center / 100% 100% no-repeat; }
+.cc-lockwrap.is-locked .cc-lock-sheen { animation: cc-lock-sheen 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both; }
+@keyframes cc-lock-sheen { 0% { opacity: 1; background-position: 130% 0; } 100% { opacity: 1; background-position: -30% 0; } }
+.cc-lock-cta { opacity: 0; transform: translateY(14px); pointer-events: none; transition: opacity 0.4s ease 0.08s, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.08s; }
+.cc-lockwrap.is-locked .cc-lock-cta { opacity: 1; transform: none; pointer-events: auto; animation: cc-cta-press 0.42s cubic-bezier(0.3, 0.7, 0.4, 1) 0.4s both; }
+@keyframes cc-cta-press { 0% { scale: 1; } 40% { scale: 0.95; } 100% { scale: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .cc-lockwrap.is-locked .cc-safe-wheel, .cc-lockwrap.is-locked .cc-lock-sheen, .cc-lockwrap.is-locked .cc-lock-cta { animation: none; }
+  .cc-lock-cta { opacity: 1; transform: none; pointer-events: auto; transition: none; }
+}
+
+/* One portal, proposal A: real ColorConnect screens on soft tiles */
+.cc-tile {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  margin: 0 auto 28px;
+  width: min(100%, 360px);
+  border-radius: 28px;
+  background: #f5f5f7;
+  overflow: hidden;
+}
+.cc-steps3-ui .cc-tile img {
+  position: absolute;
+  display: block;
+  margin: 0;
+  transform: none;
+}
+.cc-tile-screen img {
+  left: 10%;
+  top: 18%;
+  width: auto;
+  height: 64%;
+  max-width: none;
+  border-radius: 12px;
+  box-shadow: 0 24px 48px -18px rgba(15, 23, 42, 0.28), 0 0 0 1px rgba(15, 23, 42, 0.06);
+}
+.cc-tile-phone img {
+  left: 50%;
+  top: 10%;
+  width: 52%;
+  height: auto;
+  translate: -50% 0;
+  filter: drop-shadow(0 24px 30px rgba(0, 0, 0, 0.2));
+}
+.cc-steps3-ui li:nth-child(2) img { transform: none; }
+
+/* One portal, proposal B: real photographs */
+.cc-photo {
+  aspect-ratio: 4 / 5;
+  width: min(100%, 360px);
+  margin: 0 auto 28px;
+  border-radius: 28px;
+  overflow: hidden;
+  background: #e8e8ed;
+}
+.cc-steps3-photos .cc-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  object-fit: cover;
+  transform: none;
+}
+
+/* Full tour: keep the grid to the screen width (the chip row scrolls inside it) */
+.cc-tour {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Security on phones: the words first, then the padlock and its button */
+@media (max-width: 899px) {
+  .cc-secure-grid > div:last-child {
+    order: -1;
+  }
+}
+
+/* How ColorConnect works: one diagram with real screens and moving data */
+.ccd {
+  max-width: 1160px;
+  margin: clamp(48px, 6vw, 80px) auto 0;
+  padding: 0 24px;
+}
+.ccd svg { display: block; width: 100%; height: auto; font-family: inherit; overflow: visible; }
+.ccd-tall { display: none !important; }
+@media (max-width: 899px) {
+  .ccd-wide { display: none !important; }
+  .ccd-tall { display: block !important; max-width: 420px; margin: 0 auto; }
+}
+.ccd-card-bg { fill: #fff; stroke: #e3e3e8; stroke-width: 1; filter: drop-shadow(0 18px 30px rgba(15, 23, 42, 0.07)); }
+.ccd-shot-edge { fill: none; stroke: rgba(15, 23, 42, 0.08); }
+.ccd-title { font-size: 19px; font-weight: 600; letter-spacing: -0.01em; fill: #1d1d1f; }
+.ccd-line { font-size: 14.5px; fill: #6e6e73; }
+.ccd-hub-bg { fill: #fff; stroke: #1d1d1f; stroke-width: 1.5; filter: drop-shadow(0 24px 40px rgba(15, 23, 42, 0.12)); }
+.ccd-hub-line { font-size: 15px; fill: #6e6e73; }
+.ccd-line-path { fill: none; stroke: #c7c7cc; stroke-width: 1.5; }
+.ccd-dot { fill: var(--o360-accent, #0071e3); }
+.ccd-dot-back { fill: #34c759; }
+.ccd-flow-label { font-size: 13px; font-weight: 500; fill: var(--o360-accent, #0071e3); }
+.ccd-flow-back { fill: #248a3d; }
+@media (prefers-reduced-motion: reduce) {
+  .ccd-dot { display: none; }
+}
+.ccd svg text { font-weight: 400; }
+.ccd svg .ccd-title { font-weight: 600; fill: #1d1d1f; }
+.ccd svg .ccd-line, .ccd svg .ccd-hub-line { fill: #6e6e73; }
+.ccd svg .ccd-flow-label { font-weight: 500; fill: #0071e3; }
+.ccd svg .ccd-flow-back { fill: #248a3d; }
+.ccd svg .ccd-dot { fill: #0071e3; }
+.ccd svg .ccd-dot-back { fill: #34c759; }
+.ccd svg text { stroke: none !important; paint-order: normal; }
+.ccd svg { stroke: none; stroke-width: 1; fill: none; }
+
+/* Screen tour, desktop: the iMac in the middle of the screen, the active step written under it.
+   The step list below only drives the scroll and stays invisible. */
+.cc-story-caption { display: none; }
+@media (min-width: 960px) {
+  .cc-story {
+    display: block;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .cc-story-stage {
+    position: sticky;
+    top: 72px;
+    z-index: 1;
+    text-align: center;
+  }
+  .cc-imac.cc-imac-tour {
+    width: min(100%, calc(56vh * 1800 / 1532));
+    margin: 0 auto;
+  }
+  .cc-story-caption {
+    display: block;
+    max-width: 46ch;
+    min-height: 7.5em;
+    margin: 18px auto 0;
+  }
+  .cc-story-caption h3 {
+    margin: 0 0 8px;
+    font-size: clamp(1.4rem, 2vw, 1.75rem);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    animation: cc-cap-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .cc-story-caption p {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.55;
+    color: var(--o360-mute);
+    text-wrap: balance;
+    animation: cc-cap-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+  }
+  .cc-story-dots { justify-content: center; margin-top: 10px; }
+  .cc-story-steps { margin-top: -40vh; }
+  .cc-story-steps li {
+    min-height: 62vh;
+    visibility: hidden;
+  }
+}
+@keyframes cc-cap-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .cc-story-caption h3, .cc-story-caption p { animation: none; }
+}
+
+/* Security: centred, Revolut-like: words, then the padlock and its button */
+.cc-secure-grid {
+  grid-template-columns: 1fr !important;
+  text-align: center !important;
+  max-width: 720px;
+  gap: clamp(40px, 5vw, 64px);
+}
+.cc-secure-grid > div:last-child { order: -1; }
+.cc-secure-grid .o360-h2,
+.cc-secure-grid .o360-lede {
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+.cc-secure-grid .o360-lede { max-width: 36ch; }
+
+/* Diagram v3: line drawings of the presses, Phosphor icons for files and people */
+.ccd svg .ccd-ico-bg { fill: #f5f5f7; stroke: #e3e3e8; stroke-width: 1; }
+.ccd svg .ccd-ico { fill: #1d1d1f; }
+.ccd svg .ccd-tag { font-size: 12px; font-weight: 500; letter-spacing: 0.02em; fill: #6e6e73; }
+.ccd svg .pr-stroke { fill: none; stroke: #1d1d1f; stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
+.ccd svg .pr-thin { fill: none; stroke: #b8b8bf; stroke-width: 1; }
+.ccd svg .pr-ground { fill: none; stroke: #c7c7cc; stroke-width: 1.25; }
+.ccd svg .pr-body { fill: #f5f5f7; stroke: #1d1d1f; stroke-width: 1.25; }
+.ccd svg .pr-fill { fill: #fff; stroke: #1d1d1f; stroke-width: 1.25; }
+.ccd svg .pr-paper { fill: #fff; stroke: #1d1d1f; stroke-width: 1.25; }
+.ccd svg .pr-screen { fill: #1d1d1f; stroke: #1d1d1f; stroke-width: 1.25; }
+.ccd svg .pr-d1 { fill: #1d1d1f; stroke: #1d1d1f; stroke-width: 1.25; }
+.ccd svg .pr-lens { fill: #3a3a3c; stroke: #8e8e93; stroke-width: 1; }
+.ccd svg .pr-scan { fill: none; stroke: #0071e3; stroke-width: 1.25; stroke-dasharray: 2 3; }
+.ccd svg .pr-uv { fill: none; stroke: #7c5cff; stroke-width: 2; stroke-linecap: round; opacity: 0.7; }
+.ccd svg .pr-dot { fill: #1d1d1f; }
+.ccd svg .pr-sheet { fill: #fff; stroke: #0071e3; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.ccd svg .pr-web { fill: none; stroke: #1d1d1f; stroke-width: 1.5; }
+.ccd svg .pr-web-run { fill: none; stroke: #0071e3; stroke-width: 1.5; stroke-dasharray: 3 14; animation: pr-run 1.2s linear infinite; }
+@keyframes pr-run { to { stroke-dashoffset: -17; } }
+@media (prefers-reduced-motion: reduce) {
+  .ccd svg .pr-web-run { animation: none; }
+  .ccd svg .pr-sheet { display: none; }
+}
+
+/* Click-through demo in the iMac: screens swap at once, no transition */
+.cc-demo { max-width: 1100px; margin: 0 auto; text-align: center; }
+.cc-demo { --imac-w: min(100%, calc(58vh * 1800 / 1740)); }
+.cc-demo .cc-imac.cc-imac-tour { width: var(--imac-w); }
+.cc-demo-screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; visibility: hidden; }
+.cc-demo-screen img.is-on { visibility: visible; }
+.cc-spot {
+  position: absolute; z-index: 2; padding: 0; margin: 0; border: 0; border-radius: 6px;
+  background: transparent; cursor: pointer; outline: none;
+  box-shadow: inset 0 0 0 0 rgba(0, 113, 227, 0);
+  transition: box-shadow 160ms ease-out, background-color 160ms ease-out;
+}
+.cc-spot:hover, .cc-spot:focus-visible { background: rgba(0, 113, 227, 0.08); box-shadow: inset 0 0 0 2px #0071e3; }
+.cc-spot.is-hint::after {
+  content: ''; position: absolute; right: -5px; top: -5px; width: 12px; height: 12px; border-radius: 50%;
+  background: #0071e3; box-shadow: 0 0 0 0 rgba(0, 113, 227, 0.5); animation: cc-hint 1.8s ease-out infinite;
+}
+@keyframes cc-hint { 0% { box-shadow: 0 0 0 0 rgba(0, 113, 227, 0.5); } 100% { box-shadow: 0 0 0 14px rgba(0, 113, 227, 0); } }
+.cc-app-caption { max-width: 46ch; min-height: 6.5em; margin: 22px auto 0; }
+.cc-app-caption h3 { margin: 0 0 8px; font-size: clamp(1.3rem, 2vw, 1.7rem); letter-spacing: -0.02em; text-wrap: balance; }
+.cc-app-caption p { margin: 0; font-size: 1.05rem; line-height: 1.55; color: var(--o360-mute, #6e6e73); text-wrap: balance; }
+.cc-demo-chips { display: none; }
+@media (max-width: 760px) {
+  .cc-demo { --imac-w: 100%; }
+  .cc-demo-chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 8px; margin-top: 8px; scrollbar-width: none; justify-content: flex-start; }
+  .cc-demo-chips::-webkit-scrollbar { display: none; }
+  .cc-demo-chips button { flex: none; border: 1px solid #d2d2d7; background: #fff; color: #1d1d1f; border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 0.9rem; white-space: nowrap; }
+  .cc-demo-chips button.is-on { background: #1d1d1f; border-color: #1d1d1f; color: #fff; }
+  .cc-app-caption { min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .cc-spot.is-hint::after { animation: none; } }
+
+/* Essentials: one Phosphor light icon above each title */
+.cc-essentials .cc-ess-ico { display: block; width: 52px; height: 52px; margin: 0 0 20px; fill: #0071e3; stroke: none; }
+.ccd svg .pr-spin { fill: none; stroke: #1d1d1f; stroke-width: 1.25; stroke-linecap: round; }
+.ccd svg .pr-label { fill: #fff; stroke: #1d1d1f; stroke-width: 1; }
+
+/* Film play button (FX, 30 Nov 2026: the browser's button landed on his face). The whole thumbnail is the
+   button; the round play mark sits bottom left, between the thumbnail title and the Veoria signature. */
+.cc-play {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.cc-play-dot {
+  position: absolute;
+  left: 6.2%;
+  bottom: 10.6%;
+  width: clamp(34px, 5.4%, 64px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.95);
+  color: #1d1d1f;
+  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.45);
+  transition: transform 0.2s cubic-bezier(0.23, 1, 0.32, 1), background-color 0.2s ease;
+}
+
+@media (max-width: 600px) {
+  /* the gap between the thumbnail title and the signature is about 30 px on a phone */
+  .cc-play-dot {
+    width: 21px;
+    bottom: 10.8%;
+  }
+}
+
+.cc-play-dot svg {
+  width: 44%;
+  height: 44%;
+  margin-left: 8%;
+  fill: currentColor;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cc-play:hover .cc-play-dot {
+    background: #fff;
+    transform: scale(1.08);
+  }
+}
+
+.cc-play:active .cc-play-dot {
+  transform: scale(0.95);
+}
+
+.cc-play:focus-visible {
+  outline: none;
+}
+
+.cc-play:focus-visible .cc-play-dot {
+  outline: 3px solid var(--o360-accent);
+  outline-offset: 3px;
+}
+
+/* Blue iMac 24 (Apple's own bezel) with its Magic Keyboard centred under the screen and the Magic Mouse
+   on the right (rendered to match the bezel's camera, Hugues, 1 Dec 2026). The image is 1800 x 1740:
+   the bezel keeps its 1800 x 1532 top, so the screen keeps Apple's mask, rescaled to the taller frame. */
+.cc-imac {
+  aspect-ratio: 1800 / 1740;
+}
+
+.cc-imac .cc-imac-screen {
+  left: 2.941%;
+  top: 3.261%;
+  width: 94.118%;
+  height: 54.784%;
+}
+
+.cc-devices .cc-imac {
+  width: 86%;
+}
+
+.cc-screen-next {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.cc-screen-next:focus-visible {
+  outline: 3px solid #0071e3;
+  outline-offset: -3px;
+}
+
+/* Click-through demo: less air above and below, so the heading, the whole iMac and its caption fit on
+   one laptop screen (Hugues, 1 Dec 2026: "too much space at the top and bottom"). */
+.cc-tour-section.o360-section {
+  padding-top: clamp(72px, 8vw, 104px);
+  padding-bottom: clamp(72px, 8vw, 104px);
+}
+
+.cc-tour-section .o360-narrow {
+  margin-bottom: 20px !important;
+}
+
+.cc-demo .cc-app-caption {
+  margin-top: 14px;
+}
+
+/* FAQ: questions and answers read from the left, also when a question wraps on a phone
+   (the narrow column is centred, so a two-line question was centred and a one-line one was not). */
+.cc .o360-faq-item summary,
+.cc .o360-faq-item p {
+  text-align: left;
+}
+
+/* ERP, ink kitchen and stock: not live yet (Hugues, 1 Dec 2026). Greyed out, a dashed link, nothing moving. */
+.ccd svg .ccd-soon { opacity: 0.45; }
+.ccd svg .ccd-soon-title { fill: #8e8e93; }
+.ccd svg .ccd-soon-tag { font-size: 12.5px; font-weight: 500; letter-spacing: 0.04em; fill: #8e8e93; }
+.ccd svg .ccd-line-soon { fill: none; stroke: #c7c7cc; stroke-width: 1.5; stroke-dasharray: 4 6; stroke-linecap: round; }
+
+/* The group's products, run from ColorConnect (Hugues, 1 Dec 2026): three quiet cards, one logo each. */
+.cc-group {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 20px;
+}
+@media (min-width: 900px) {
+  .cc-group { grid-template-columns: repeat(3, 1fr); gap: 24px; }
+}
+.cc-group li {
+  display: flex;
+  flex-direction: column;
+  padding: 36px 32px 32px;
+  border: 1px solid #e5e5ea;
+  border-radius: 24px;
+  background: #fff;
+}
+.cc-group-logo { height: 48px; display: flex; align-items: center; margin: 0 0 18px; }
+.cc-group-logo img { display: block; height: 30px; width: auto; }
+.cc-group-logo img.is-ppwr { height: 46px; }
+.cc-group-word { font-size: 1.85rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1; color: #1d1d1f; }
+.cc-group-by { margin: 0 0 14px; font-size: 0.9rem; font-weight: 500; color: var(--o360-mute); }
+.cc-group-body { margin: 0; font-size: 1rem; line-height: 1.55; color: var(--o360-fg); text-wrap: pretty; }
+.cc-group-soon { margin: 14px 0 0; font-size: 0.85rem; font-weight: 500; letter-spacing: 0.02em; color: #8e8e93; }
+.cc-group-link { margin-top: auto; padding-top: 22px; font-size: 1rem; font-weight: 500; color: var(--o360-accent); text-decoration: none; white-space: nowrap; }
+.cc-group-link:hover { text-decoration: underline; }
+.cc-group-section .o360-lede { text-wrap: balance; }
