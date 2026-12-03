@@ -107,7 +107,7 @@ export const SEO_COPY = {
     },
     description: {
       en: 'Closed-loop color control on the offset press you already own. EasySet and IntelliSet users: switch to ColorLoop, same press and console, 3 months free. Free console check for Heidelberg, Komori, Koenig & Bauer, Manroland, Mitsubishi, Ryobi.',
-      fr: 'Contrôle couleur closed-loop sur la presse offset que vous avez déjà. Utilisateurs EasySet et IntelliSet : passez à ColorLoop, même presse et même pupitre, 3 mois offerts. Validation console gratuite pour Heidelberg, Komori, Koenig & Bauer, Manroland, Mitsubishi, Ryobi.',
+      fr: 'Contrôle couleur closed-loop sur la presse offset que vous avez déjà. Utilisateurs EasySet et IntelliSet : passez à ColorLoop, même presse et même pupitre, 3 mois gratuits. Validation console gratuite pour Heidelberg, Komori, Koenig & Bauer, Manroland, Mitsubishi, Ryobi.',
       de: 'Closed-Loop-Farbsteuerung auf der Offset-Druckmaschine, die Sie bereits besitzen. EasySet- und IntelliSet-Anwender: Wechseln Sie zu ColorLoop, gleiche Druckmaschine und gleiches Pult, 3 Monate gratis. Kostenlose Konsolenvalidierung für Heidelberg, Komori, Koenig & Bauer, Manroland, Mitsubishi, Ryobi.',
       it: 'Controllo colore closed-loop sulla macchina offset che già possiede. Utenti EasySet e IntelliSet: passi a ColorLoop, stessa macchina e stesso pulpito, 3 mesi gratis. Validazione console gratuita per Heidelberg, Komori, Koenig & Bauer, Manroland, Mitsubishi, Ryobi.',
       es: 'Control del color closed-loop en la prensa offset que ya tiene. Usuarios de EasySet e IntelliSet: pase a ColorLoop, misma prensa y misma consola, 3 meses gratis. Validación de consola gratuita para Heidelberg, Komori, Koenig & Bauer, Manroland, Mitsubishi, Ryobi.',

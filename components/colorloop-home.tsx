@@ -148,7 +148,7 @@ const EN: Copy = {
 const FR: Copy = {
   title: ['Client Rutherford ?', 'Passez à ColorLoop'],
   lead: 'Même presse, même pupitre.',
-  promo3: '3 mois offerts',
+  promo3: '3 mois gratuits',
   primary: 'Passer à ColorLoop',
   secondary: 'Nouveau chez Rutherford ?',
   dotsAlt: 'Les cinq dots ColorLoop : rouge, rose, bleu, jaune et vert',
@@ -172,7 +172,7 @@ const FR: Copy = {
   cfgPlan: 'Abonnement',
   cfgYearly: ['Annuel', '5 300 € HT par presse et par an'],
   cfgMonthly: ['Mensuel', '590 € HT par presse et par mois, sans engagement'],
-  promo: 'Promotion · 3 mois offerts',
+  promo: 'Promotion · 3 mois gratuits',
   cfgPc: 'PC',
   cfgPcMine: ['Je garde mon PC', 'Windows 10 ou 11. ColorLoop s’y installe.'],
   cfgPcOurs: ['PC ColorLoop', 'Lenovo ThinkCentre M90a, Windows 11, ColorLoop installé. +1 650 € HT en une fois.'],
