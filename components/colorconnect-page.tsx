@@ -151,7 +151,6 @@ function PlayMark({ label, onPlay }: { label: string; onPlay: () => void }) {
 function Film({
   src,
   youtubeId,
-  captions,
   poster,
   label,
   videoRef,
@@ -160,8 +159,6 @@ function Film({
 }: {
   src: string;
   youtubeId?: string;
-  // YouTube only: caption language shown by default (the tour is spoken in French, with English captions on YouTube).
-  captions?: string;
   poster: string;
   label: string;
   videoRef?: RefObject<HTMLVideoElement>;
@@ -199,7 +196,7 @@ function Film({
         {ytStart !== null ? (
           <iframe
             ref={frameRef}
-            src={`${YT_ORIGIN}/embed/${youtubeId}?autoplay=1&rel=0&playsinline=1&enablejsapi=1${captions ? `&cc_load_policy=1&cc_lang_pref=${captions}` : ''}${ytStart > 0 ? `&start=${Math.floor(ytStart)}` : ''}`}
+            src={`${YT_ORIGIN}/embed/${youtubeId}?autoplay=1&rel=0&playsinline=1&enablejsapi=1${ytStart > 0 ? `&start=${Math.floor(ytStart)}` : ''}`}
             title={label}
             allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
             allowFullScreen
@@ -405,7 +402,6 @@ export function ColorConnectPage() {
         <div className="o360-container cc-tour">
           <Film
             youtubeId={YOUTUBE.tour}
-            captions="en"
             videoRef={tutoRef}
             rootRef={tourRef}
             seek={tourSeek}
