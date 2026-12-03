@@ -190,7 +190,8 @@ export function SiteFooter() {
 
           <div className="footer-bottom">
             <p className="footer-bottom-text">
-              © {year} Rutherford.fr. {t.rights}
+              {/* Two spans so that, on a narrow phone, the line breaks after « Rutherford.fr. » */}
+              <span>© {year} Rutherford.fr.</span> <span>{t.rights}</span>
             </p>
             <p className="footer-legal-links">
               <a href="/confidentialite">Confidentialité</a>
