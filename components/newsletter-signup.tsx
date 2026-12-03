@@ -23,6 +23,9 @@ type Copy = {
   errorGeneric: string;
 };
 
+// In the consent lines, « e\u2011mail » takes a non-breaking hyphen (U+2011, drawn like a hyphen): on a narrow
+// phone the balanced line breaks used to leave « e- » alone at the end of a line. Same idea for « le\u00a0contrôle »
+// in the French lead, so that « le » never ends a line on its own.
 const COPY: Record<Locale, Copy> = {
   en: {
     kicker: 'The Pressroom Letter',
@@ -41,11 +44,11 @@ const COPY: Record<Locale, Copy> = {
   fr: {
     kicker: 'The Pressroom Letter',
     title: 'Restez au courant de l’univers de l’offset.',
-    lead: 'Des nouvelles régulières sur l’impression offset, le contrôle couleur et l’atelier.',
+    lead: 'Des nouvelles régulières sur l’impression offset, le\u00a0contrôle couleur et l’atelier.',
     placeholder: 'Votre e-mail professionnel',
     submit: 'S’inscrire',
     sending: 'Envoi…',
-    consent: 'J’accepte de recevoir la newsletter Rutherford.fr. Désinscription en un clic depuis chaque e-mail.',
+    consent: 'J’accepte de recevoir la newsletter Rutherford.fr. Désinscription en un clic depuis chaque e\u2011mail.',
     privacy: 'Politique de confidentialité',
     success: 'Inscription confirmée. Vous recevrez nos prochaines nouvelles.',
     errorEmail: 'Merci de saisir une adresse e-mail valide.',
@@ -59,7 +62,7 @@ const COPY: Record<Locale, Copy> = {
     placeholder: 'Ihre geschäftliche E-Mail',
     submit: 'Abonnieren',
     sending: 'Wird gesendet…',
-    consent: 'Ich möchte den Rutherford.fr-Newsletter erhalten. Abmeldung mit einem Klick in jeder E-Mail.',
+    consent: 'Ich möchte den Rutherford.fr-Newsletter erhalten. Abmeldung mit einem Klick in jeder E\u2011Mail.',
     privacy: 'Datenschutz',
     success: 'Sie sind angemeldet. Unsere nächsten News kommen direkt in Ihr Postfach.',
     errorEmail: 'Bitte geben Sie eine gültige E-Mail-Adresse ein.',
@@ -73,7 +76,7 @@ const COPY: Record<Locale, Copy> = {
     placeholder: 'La sua e-mail di lavoro',
     submit: 'Iscriviti',
     sending: 'Invio…',
-    consent: 'Accetto di ricevere la newsletter Rutherford.fr. Disiscrizione con un clic da ogni e-mail.',
+    consent: 'Accetto di ricevere la newsletter Rutherford.fr. Disiscrizione con un clic da ogni e\u2011mail.',
     privacy: 'Informativa privacy',
     success: 'Iscrizione confermata. Riceverà le nostre prossime notizie.',
     errorEmail: 'Inserisca un indirizzo e-mail valido.',
@@ -87,7 +90,7 @@ const COPY: Record<Locale, Copy> = {
     placeholder: 'Su e-mail profesional',
     submit: 'Suscribirse',
     sending: 'Enviando…',
-    consent: 'Acepto recibir la newsletter de Rutherford.fr. Puede darse de baja con un clic desde cualquier e-mail.',
+    consent: 'Acepto recibir la newsletter de Rutherford.fr. Puede darse de baja con un clic desde cualquier e\u2011mail.',
     privacy: 'Política de privacidad',
     success: 'Suscripción confirmada. Recibirá nuestras próximas noticias.',
     errorEmail: 'Introduzca una dirección de e-mail válida.',
@@ -101,7 +104,7 @@ const COPY: Record<Locale, Copy> = {
     placeholder: 'O seu e-mail profissional',
     submit: 'Subscrever',
     sending: 'A enviar…',
-    consent: 'Aceito receber a newsletter Rutherford.fr. Cancelamento com um clique em cada e-mail.',
+    consent: 'Aceito receber a newsletter Rutherford.fr. Cancelamento com um clique em cada e\u2011mail.',
     privacy: 'Política de privacidade',
     success: 'Subscrição confirmada. Vai receber as nossas próximas notícias.',
     errorEmail: 'Introduza um endereço de e-mail válido.',
