@@ -25,7 +25,10 @@ type Copy = {
 
 // In the consent lines, « e\u2011mail » takes a non-breaking hyphen (U+2011, drawn like a hyphen): on a narrow
 // phone the balanced line breaks used to leave « e- » alone at the end of a line. Same idea for « le\u00a0contrôle »
-// in the French lead, so that « le » never ends a line on its own.
+// in the French lead, so that « le » never ends a line on its own. Other non-breaking spaces keep a word group on
+// one line, so that the balanced breaks fall where the sense does: « impression offset » in the fr, es and pt leads,
+// « control del color » and « controlo de cor » in the es and pt leads, « darse de baja » in the es consent,
+// « de l’univers » and « sul mondo » in the fr and it titles.
 const COPY: Record<Locale, Copy> = {
   en: {
     kicker: 'The Pressroom Letter',
@@ -43,8 +46,8 @@ const COPY: Record<Locale, Copy> = {
   },
   fr: {
     kicker: 'The Pressroom Letter',
-    title: 'Restez au courant de l’univers de l’offset.',
-    lead: 'Des nouvelles régulières sur l’impression offset, le\u00a0contrôle couleur et l’atelier.',
+    title: 'Restez au courant de\u00a0l’univers de l’offset.',
+    lead: 'Des nouvelles régulières sur l’impression\u00a0offset, le\u00a0contrôle couleur et l’atelier.',
     placeholder: 'Votre e-mail professionnel',
     submit: 'S’inscrire',
     sending: 'Envoi…',
@@ -71,7 +74,7 @@ const COPY: Record<Locale, Copy> = {
   },
   it: {
     kicker: 'The Pressroom Letter',
-    title: 'Resti aggiornato sul mondo dell’offset.',
+    title: 'Resti aggiornato sul\u00a0mondo dell’offset.',
     lead: 'Notizie regolari su stampa offset, controllo colore e sala stampa.',
     placeholder: 'La sua e-mail di lavoro',
     submit: 'Iscriviti',
@@ -86,11 +89,11 @@ const COPY: Record<Locale, Copy> = {
   es: {
     kicker: 'The Pressroom Letter',
     title: 'Manténgase al día del mundo offset.',
-    lead: 'Noticias regulares sobre impresión offset, control del color y sala de prensa.',
+    lead: 'Noticias regulares sobre impresión\u00a0offset, control\u00a0del\u00a0color y sala de prensa.',
     placeholder: 'Su e-mail profesional',
     submit: 'Suscribirse',
     sending: 'Enviando…',
-    consent: 'Acepto recibir la newsletter de Rutherford.fr. Puede darse de baja con un clic desde cualquier e\u2011mail.',
+    consent: 'Acepto recibir la newsletter de Rutherford.fr. Puede darse\u00a0de\u00a0baja con un clic desde cualquier e\u2011mail.',
     privacy: 'Política de privacidad',
     success: 'Suscripción confirmada. Recibirá nuestras próximas noticias.',
     errorEmail: 'Introduzca una dirección de e-mail válida.',
@@ -100,7 +103,7 @@ const COPY: Record<Locale, Copy> = {
   pt: {
     kicker: 'The Pressroom Letter',
     title: 'Mantenha-se a par do mundo do offset.',
-    lead: 'Notícias regulares sobre impressão offset, controlo de cor e a gráfica.',
+    lead: 'Notícias regulares sobre impressão\u00a0offset, controlo\u00a0de\u00a0cor e a gráfica.',
     placeholder: 'O seu e-mail profissional',
     submit: 'Subscrever',
     sending: 'A enviar…',
