@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
 import { ColorLoopHome } from '@/components/colorloop-home';
+import { inter } from '@/lib/fonts';
 
 // The ColorLoop home (4 Nov 2026): replaces components/home-page on the redesign branch.
-const inter = Inter({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--clh-font' });
+// Inter is hosted by the site (lib/fonts.ts), no longer fetched from Google Fonts at build time.
 
 export const metadata: Metadata = {
 };
