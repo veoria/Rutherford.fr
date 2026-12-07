@@ -284,7 +284,7 @@ const PORTAL = [
     text: 'Offset with ColorLoop, flexo with DeltaOne. Presets go out, live data comes back.',
     ui: { src: 'portal-ui-keys.webp', w: 1200, h: 460, kind: 'screen', alt: 'Ink key corrections measured sheet after sheet on an offset press' },
     photo: 'portal-photo-press.webp',
-    render: 'render-presses.webp',
+    render: 'render-presses-v2.webp',
   },
   {
     title: 'Back to your people',
