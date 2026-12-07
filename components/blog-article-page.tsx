@@ -146,7 +146,8 @@ function bindShortWords(t: string): string {
  */
 function renderDisplay(text: string, loc: Locale, lhref?: (p: string) => string): ReactNode {
   const t = typeset(text, loc, 'display');
-  const parts = t.includes('[') ? [t] : t.split(/([,:;]) /);
+  // A comma before a number is part of a date ("August 12, 2026"), not a clause break.
+  const parts = t.includes('[') ? [t] : t.split(/(,(?! \d)|[:;]) /);
   if (parts.length < 3) return renderInline(t, lhref);
   const clauses: string[] = [];
   for (let i = 0; i < parts.length; i += 2) clauses.push(parts[i] + (parts[i + 1] ?? ''));
