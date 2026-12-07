@@ -36,7 +36,7 @@ const platformLinks = [
 ];
 
 type ResourceKey = 'blog' | 'glossary' | 'support' | 'console' | 'contact';
-type CompanyKey = 'about' | 'colorloop' | 'offset360' | 'cases';
+type CompanyKey = 'about' | 'colorloop' | 'colorconnect' | 'offset360' | 'cases';
 
 type Copy = {
   tagline: string;
@@ -80,6 +80,7 @@ export function SiteFooter() {
   const companyLinks: { key: CompanyKey; href: string }[] = [
     { key: 'about', href: localizeHref('/#about', locale) },
     { key: 'colorloop', href: colorloopProductUrl(locale) },
+    { key: 'colorconnect', href: lhref('/colorconnect') },
     { key: 'offset360', href: lhref('/offset360') },
     { key: 'cases', href: localizeHref('/#cases', locale) },
   ];

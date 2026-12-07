@@ -17,6 +17,7 @@
     "companyLabels": {
       "about": "About Rutherford",
       "colorloop": "ColorLoop",
+      "colorconnect": "ColorConnect",
       "offset360": "Offset360",
       "cases": "Case Studies"
     }
@@ -39,6 +40,7 @@
     "companyLabels": {
       "about": "À propos",
       "colorloop": "ColorLoop",
+      "colorconnect": "ColorConnect",
       "offset360": "Offset360",
       "cases": "Cas clients"
     }
@@ -61,6 +63,7 @@
     "companyLabels": {
       "about": "Über Rutherford",
       "colorloop": "ColorLoop",
+      "colorconnect": "ColorConnect",
       "offset360": "Offset360",
       "cases": "Referenzen"
     }
@@ -83,6 +86,7 @@
     "companyLabels": {
       "about": "Chi è Rutherford",
       "colorloop": "ColorLoop",
+      "colorconnect": "ColorConnect",
       "offset360": "Offset360",
       "cases": "Case Study"
     }
@@ -105,6 +109,7 @@
     "companyLabels": {
       "about": "Sobre Rutherford",
       "colorloop": "ColorLoop",
+      "colorconnect": "ColorConnect",
       "offset360": "Offset360",
       "cases": "Casos prácticos"
     }
@@ -127,6 +132,7 @@
     "companyLabels": {
       "about": "Sobre a Rutherford",
       "colorloop": "ColorLoop",
+      "colorconnect": "ColorConnect",
       "offset360": "Offset360",
       "cases": "Casos de sucesso"
     }

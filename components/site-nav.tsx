@@ -10,7 +10,7 @@ import { colorloopProductUrl } from '@/lib/group-sites';
 const NAV_PREFIX_LOCALES = ['fr', 'de', 'it', 'es', 'pt'];
 
 type SiteNavProps = {
-  current?: 'home' | 'roi' | 'blog' | 'console-validation' | 'support' | 'academy' | 'account' | 'admin';
+  current?: 'home' | 'colorconnect' | 'roi' | 'blog' | 'console-validation' | 'support' | 'academy' | 'account' | 'admin';
   // 'colorloop' swaps the brandmark for the ColorLoop wordmark (NA landings).
   brand?: 'rutherford' | 'colorloop';
 };
@@ -169,6 +169,15 @@ export function SiteNav({ current = 'home', brand = 'rutherford' }: SiteNavProps
           </a>
           <a href={colorloopProductUrl(locale)} onClick={() => setOpen(false)}>
             {labels.colorloop}
+          </a>
+          {/* ColorConnect, launched in December 2026. Drop the badge once the launch is behind us. */}
+          <a
+            className={`nav-has-badge ${current === 'colorconnect' ? 'is-current' : ''}`}
+            href={lhref('/colorconnect')}
+            onClick={() => setOpen(false)}
+          >
+            ColorConnect
+            <span className="nav-badge-new">New</span>
           </a>
           <a className={current === 'roi' ? 'is-current' : undefined} href={lhref('/roi')} onClick={() => setOpen(false)}>
             {labels.roi}

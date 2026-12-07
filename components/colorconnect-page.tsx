@@ -325,7 +325,7 @@ export function ColorConnectPage() {
 
   return (
     <main className="page-shell o360 cc">
-      <SiteNav current="home" />
+      <SiteNav current="colorconnect" />
 
       {/* Hero */}
       <section className="o360-section cc-hero">

@@ -195,7 +195,7 @@ svg {
   color: #ffffff;
   background: var(--accent);
   transform: translateY(-1px);
-  animation: nav-badge-pulse 2.4s ease-in-out infinite;
+  animation: nav-badge-pulse 2.4s ease-in-out 3;
 }
 
 @keyframes nav-badge-pulse {
