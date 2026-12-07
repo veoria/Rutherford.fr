@@ -8,6 +8,9 @@ import { MS } from './colorconnect-symbols';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteNav } from '@/components/site-nav';
+import { useLanguage } from '@/components/language-provider';
+import { COLORCONNECT_COPY } from '@/data/colorconnect-copy';
+import { localizeHref } from '@/lib/home-links';
 
 // The two FX films. Put each video id from the Rutherford YouTube channel here: the page then plays it
 // through YouTube (privacy-enhanced embed, chapters included). While an id is empty, that film plays
@@ -22,66 +25,34 @@ const DEMO_URL = 'https://form.typeform.com/to/LZtPUH';
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const CHAPTERS = [
-  { t: 2, label: 'Every press on one screen' },
-  { t: 58, label: 'Live status, speed and consumption' },
-  { t: 149, label: 'The overview' },
-  { t: 172, label: 'Projects and job scores' },
-  { t: 296, label: 'Flexo, measured inline' },
-  { t: 344, label: 'Control bars, built for each press' },
-  { t: 440, label: 'Inks, substrates and PPWR' },
-  { t: 476, label: 'Several plants, one system' },
-];
+// The words of the page, in the six languages, are in data/colorconnect-copy.ts. Here: what does not translate.
 
-const ESSENTIALS = [
-  { icon: 'factory', title: 'In your print shop', body: 'A Windows workstation or server. Production files and customer data stay with you.' },
-  { icon: 'devices', title: 'In any browser', body: 'Office, pressroom, tablet or phone. Accounts, roles and two-factor authentication.' },
-  { icon: 'translate', title: 'In 8 languages', body: 'English, French, German, Spanish, Portuguese, Italian, Chinese and Thai.' },
-];
+// Start of each chapter of the full tour, in seconds (labels: copy.chapters, same order).
+const CHAPTER_TIMES = [2, 58, 149, 172, 296, 344, 440, 476];
+
+// Icons of the three essentials (texts: copy.essentials, same order).
+const ESSENTIAL_ICONS = ['factory', 'devices', 'translate'];
 
 // The group's products, run from ColorConnect (Hugues, 1 Dec 2026). ColorLoop and DeltaOne already report to
 // ColorConnect (they are in the diagram). PPWR Connect is the group's packaging compliance platform; nothing links
-// it to ColorConnect yet, so its card says "Coming soon" and points to its own site.
+// it to ColorConnect yet, so its card says "Coming soon" and points to its own site. Texts: copy.group, same order.
 const GROUP = [
   {
     name: 'ColorLoop',
     logo: { src: '/images/colorloop-logo-black.png', w: 1207, h: 268 },
     by: 'Rutherford.fr',
-    body: 'Closed-loop color control for offset presses. It presets the ink keys and corrects them at the console.',
-    link: { href: '/colorloop', label: 'Discover ColorLoop' },
+    href: '/colorloop',
   },
   {
     name: 'DeltaOne',
     by: 'Veoria',
-    body: 'Inline color control for label and flexo presses. It measures every ink without stopping the press.',
-    link: { href: 'https://veoria.com/product', label: 'Discover DeltaOne' },
+    href: 'https://veoria.com/product',
   },
   {
     name: 'PPWR Connect',
     logo: { src: '/images/colorconnect/ppwr-connect-logo.png', w: 640, h: 239 },
     by: 'Veoria',
-    body: 'Packaging compliance with the EU PPWR. One record per packaging item, through to EPR.',
-    soon: 'Coming soon to ColorConnect',
-    link: { href: 'https://ppwrconnect.com', label: 'Visit PPWR Connect' },
-  },
-];
-
-const FAQ = [
-  {
-    q: 'Does ColorConnect measure or correct color?',
-    a: 'No. ColorLoop presets and corrects the ink on sheetfed offset presses, and DeltaOne measures inline on flexo and label presses. ColorConnect prepares the jobs and brings their data back to your team.',
-  },
-  {
-    q: 'Which presses can it connect?',
-    a: 'Offset presses equipped with ColorLoop report color and production live. Flexo connections are confirmed for your presses during the project.',
-  },
-  {
-    q: 'Does ColorConnect certify my packaging?',
-    a: 'No. It helps you prepare the evidence your customers and the regulation ask for, from the data your production already creates. Compliance modules depend on your license.',
-  },
-  {
-    q: 'What do we need to install it?',
-    a: 'A Windows workstation or server in the print shop, prepress files dropped in a folder as today, and a web browser on the workstations that need it.',
+    href: 'https://ppwrconnect.com',
   },
 ];
 
@@ -89,7 +60,7 @@ function fmt(t: number) {
   return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
 }
 
-function SecureLock() {
+function SecureLock({ cta }: { cta: string }) {
   // The brushed-steel safe (FX, 30 Nov 2026: a safe rather than a padlock). Its wheel turns while the safe
   // travels up the lower part of the screen, it locks with a short snap and a light sweep before it reaches
   // the middle, and the call to action appears under it right away (Hugues, 1 Dec 2026).
@@ -131,14 +102,14 @@ function SecureLock() {
         <img className="cc-safe-wheel" src="/images/colorconnect/safe-wheel-cc.webp" alt="" width={1000} height={1000} loading="lazy" />
         <span className="cc-lock-sheen" />
       </div>
-      <a className="o360-btn o360-btn-primary cc-lock-cta" href={DEMO_URL} target="_blank" rel="noreferrer">Book a demo</a>
+      <a className="o360-btn o360-btn-primary cc-lock-cta" href={DEMO_URL} target="_blank" rel="noreferrer">{cta}</a>
     </div>
   );
 }
 
 function PlayMark({ label, onPlay }: { label: string; onPlay: () => void }) {
   return (
-    <button type="button" className="cc-play" aria-label={`Play: ${label}`} onClick={onPlay}>
+    <button type="button" className="cc-play" aria-label={label} onClick={onPlay}>
       <span className="cc-play-dot">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.4-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6Z" />
@@ -153,6 +124,7 @@ function Film({
   youtubeId,
   poster,
   label,
+  playLabel,
   videoRef,
   rootRef,
   seek,
@@ -161,6 +133,8 @@ function Film({
   youtubeId?: string;
   poster: string;
   label: string;
+  /** Accessible name of the play mark, in the page language ("Play: …"). */
+  playLabel: string;
   videoRef?: RefObject<HTMLVideoElement>;
   rootRef?: RefObject<HTMLDivElement>;
   seek?: Seek | null;
@@ -246,7 +220,7 @@ function Film({
         ) : (
           <>
             <img className="cc-video-poster" src={poster} alt="" />
-            <PlayMark label={label} onPlay={() => setYtStart(0)} />
+            <PlayMark label={playLabel} onPlay={() => setYtStart(0)} />
           </>
         )}
       </div>
@@ -266,30 +240,25 @@ function Film({
       >
         <source src={src} type="video/mp4" />
       </video>
-      {!started && <PlayMark label={label} onPlay={() => ref.current?.play().catch(() => {})} />}
+      {!started && <PlayMark label={playLabel} onPlay={() => ref.current?.play().catch(() => {})} />}
     </div>
   );
 }
 
+// Pictures of the three portal steps (only with ?portal=ui|photos|renders). Titles, texts and alt: copy.portal.
 const PORTAL = [
   {
-    title: 'From prepress',
-    text: 'Files dropped in a folder become jobs, with their inks and coverage.',
-    ui: { src: 'portal-ui-jobs.webp', w: 1070, h: 474, kind: 'screen', alt: 'Production jobs created from prepress files, with artwork, plates and ink per 1,000 sheets' },
+    ui: { src: 'portal-ui-jobs.webp', w: 1070, h: 474, kind: 'screen' },
     photo: 'portal-photo-prepress.webp',
     render: 'render-prepress-v2.webp',
   },
   {
-    title: 'To every press',
-    text: 'Offset with ColorLoop, flexo with DeltaOne. Presets go out, live data comes back.',
-    ui: { src: 'portal-ui-keys.webp', w: 1200, h: 460, kind: 'screen', alt: 'Ink key corrections measured sheet after sheet on an offset press' },
+    ui: { src: 'portal-ui-keys.webp', w: 1200, h: 460, kind: 'screen' },
     photo: 'portal-photo-press.webp',
     render: 'render-presses-v2.webp',
   },
   {
-    title: 'Back to your people',
-    text: 'Your team on any screen, your customers through a secure link, PPWR evidence per job.',
-    ui: { src: 'portal-ui-phone.webp', w: 560, h: 1145, kind: 'phone', alt: 'ColorConnect on an iPhone' },
+    ui: { src: 'portal-ui-phone.webp', w: 560, h: 1145, kind: 'phone' },
     photo: 'portal-photo-people.webp',
     render: 'render-team-v2.webp',
   },
@@ -298,6 +267,8 @@ const PORTAL = [
 type PortalVariant = 'diagram' | 'ui' | 'photos' | 'renders';
 
 export function ColorConnectPage() {
+  const { locale } = useLanguage();
+  const t = COLORCONNECT_COPY[locale] ?? COLORCONNECT_COPY.en;
   const tutoRef = useRef<HTMLVideoElement>(null);
   const tourRef = useRef<HTMLDivElement>(null);
   const [tourSeek, setTourSeek] = useState<Seek | null>(null);
@@ -333,16 +304,14 @@ export function ColorConnectPage() {
           <span className="o360-hero-logo cc-hero-logo">
             <img src={`${IMG}/colorconnect.png`} alt="ColorConnect" width={1394} height={163} />
           </span>
-          <h1 className="o360-h1 cc-h1">Your whole print shop on one screen.</h1>
-          <p className="o360-lede cc-lede">
-            The print shop portal for offset and flexo pressrooms. It prepares each job and follows production live, in any browser.
-          </p>
+          <h1 className="o360-h1 cc-h1">{t.h1}</h1>
+          <p className="o360-lede cc-lede">{t.heroLede}</p>
           <div className="o360-cta-row">
-            <a className="o360-btn o360-btn-primary" href={DEMO_URL} target="_blank" rel="noreferrer">Book a demo</a>
-            <a className="o360-btn o360-btn-ghost" href="#film">Watch the pitch</a>
+            <a className="o360-btn o360-btn-primary" href={DEMO_URL} target="_blank" rel="noreferrer">{t.bookDemo}</a>
+            <a className="o360-btn o360-btn-ghost" href="#film">{t.watchPitch}</a>
           </div>
         </div>
-        <div className="cc-devices" aria-label="ColorConnect running on an iMac, with its keyboard and mouse">
+        <div className="cc-devices" aria-label={t.devicesAria}>
           <div className="cc-imac">
             <div className="cc-imac-screen">
               <video
@@ -352,7 +321,7 @@ export function ColorConnectPage() {
                 playsInline
                 preload="auto"
                 poster={`${IMG}/demo-loop-poster-v2.webp`}
-                aria-label="ColorConnect in use: a job from prepress, the ink keys corrected live, the ink and substrate library"
+                aria-label={t.loopAria}
               >
                 <source src={`${IMG}/demo-loop-v3.mp4`} type="video/mp4" />
               </video>
@@ -365,17 +334,16 @@ export function ColorConnectPage() {
       {/* Pitch film */}
       <section id="film" className="o360-section o360-quiet">
         <div className="o360-narrow" style={{ marginBottom: 32 }}>
-          <h2 className="o360-h2">Your print shop, in your hands.</h2>
-          <p className="o360-lede">
-            An alert on a press during a coffee break: makeready, or a real problem? FX answers from his tablet.
-          </p>
+          <h2 className="o360-h2">{t.pitchH2}</h2>
+          <p className="o360-lede">{t.pitchLede}</p>
         </div>
         <div className="o360-container">
           <Film
             youtubeId={YOUTUBE.pitch}
             src={`${MEDIA}/colorconnect-pitch-fx-en-3.mp4`}
             poster={`${IMG}/poster-pitch-v4.webp`}
-            label="François-Xavier David presents ColorConnect, one minute"
+            label={t.pitchLabel}
+            playLabel={t.play(t.pitchLabel)}
           />
         </div>
       </section>
@@ -384,16 +352,16 @@ export function ColorConnectPage() {
           The ERP, ink kitchen and stock sit above the display as "Coming soon" (FX, 30 Nov; not live yet, Hugues 1 Dec 2026); ?diagram=classic hides them. */}
       <section id="portal" className="o360-section cc-portal">
         <div className="o360-narrow">
-          <h2 className="o360-h2">One portal between prepress, presses and people.</h2>
+          <h2 className="o360-h2">{t.portalH2}</h2>
         </div>
-        {portal === 'diagram' && <ColorConnectDiagram erp={erp} />}
+        {portal === 'diagram' && <ColorConnectDiagram erp={erp} t={t.diagram} />}
         {portal !== 'diagram' && (
         <ol className={`cc-steps3 cc-steps3-${portal}`}>
-          {PORTAL.map((step) => (
-            <li key={step.title}>
+          {PORTAL.map((step, i) => (
+            <li key={step.ui.src}>
               {portal === 'ui' && (
                 <div className={`cc-tile cc-tile-${step.ui.kind}`}>
-                  <img src={`${IMG}/${step.ui.src}`} alt={step.ui.alt} width={step.ui.w} height={step.ui.h} loading="lazy" />
+                  <img src={`${IMG}/${step.ui.src}`} alt={t.portal[i].alt} width={step.ui.w} height={step.ui.h} loading="lazy" />
                 </div>
               )}
               {portal === 'photos' && (
@@ -402,8 +370,8 @@ export function ColorConnectPage() {
                 </div>
               )}
               {portal === 'renders' && <img src={`${IMG}/${step.render}`} alt="" width={900} height={900} loading="lazy" />}
-              <h3>{step.title}</h3>
-              <p>{step.text}</p>
+              <h3>{t.portal[i].title}</h3>
+              <p>{t.portal[i].text}</p>
             </li>
           ))}
         </ol>
@@ -413,13 +381,11 @@ export function ColorConnectPage() {
       {/* Security: the safe locks on scroll */}
       <section id="security" className="o360-section cc-secure">
         <div className="cc-secure-grid">
-          <SecureLock />
+          <SecureLock cta={t.bookDemo} />
           <div>
-            <h2 className="o360-h2">All your data, secured.</h2>
-            <p className="o360-lede">
-              ColorConnect runs on your own server. Production files and customer data stay in your print shop.
-            </p>
-            <p className="cc-secure-note"><strong>Built for the EU Cyber Resilience Act (CRA).</strong></p>
+            <h2 className="o360-h2">{t.secureH2}</h2>
+            <p className="o360-lede">{t.secureLede}</p>
+            <p className="cc-secure-note"><strong>{t.secureNote}</strong></p>
           </div>
         </div>
       </section>
@@ -427,19 +393,19 @@ export function ColorConnectPage() {
       {/* Click-through demo inside the iMac */}
       <section id="demo" className="o360-section o360-quiet cc-tour-section">
         <div className="o360-narrow" style={{ marginBottom: 32 }}>
-          <h2 className="o360-h2">Click around ColorConnect.</h2>
-          <p className="o360-lede">Real screens, demo data. Click a press, a job or the menu.</p>
+          <h2 className="o360-h2">{t.demoH2}</h2>
+          <p className="o360-lede">{t.demoLede}</p>
         </div>
         <div className="o360-container">
-          <AppDemo />
+          <AppDemo t={t.app} />
         </div>
       </section>
 
       {/* Full tour */}
       <section id="tour" className="o360-section">
         <div className="o360-narrow" style={{ marginBottom: 32 }}>
-          <h2 className="o360-h2">The full tour, by FX.</h2>
-          <p className="o360-lede">Eight minutes in front of the press floor screen. Pick a chapter.</p>
+          <h2 className="o360-h2">{t.tourH2}</h2>
+          <p className="o360-lede">{t.tourLede}</p>
         </div>
         <div className="o360-container cc-tour">
           <Film
@@ -449,15 +415,16 @@ export function ColorConnectPage() {
             seek={tourSeek}
             src={`${MEDIA}/colorconnect-tutorial-fx.mp4`}
             poster={`${IMG}/poster-tour-v2.webp`}
-            label="ColorConnect tour by François-Xavier David, 8 minutes 35"
+            label={t.tourLabel}
+            playLabel={t.play(t.tourLabel)}
           />
-          <nav className="cc-chapters" aria-label="Chapters">
+          <nav className="cc-chapters" aria-label={t.chaptersAria}>
             <ol>
-              {CHAPTERS.map((c) => (
-                <li key={c.t}>
-                  <button type="button" onClick={() => seek(c.t)}>
-                    <span className="cc-time">{fmt(c.t)}</span>
-                    <span>{c.label}</span>
+              {CHAPTER_TIMES.map((time, i) => (
+                <li key={time}>
+                  <button type="button" onClick={() => seek(time)}>
+                    <span className="cc-time">{fmt(time)}</span>
+                    <span>{t.chapters[i]}</span>
                   </button>
                 </li>
               ))}
@@ -470,13 +437,13 @@ export function ColorConnectPage() {
       <section id="essentials" className="o360-section o360-quiet">
         <div className="o360-container">
           <ul className="cc-essentials">
-            {ESSENTIALS.map((e) => (
-              <li key={e.title}>
+            {ESSENTIAL_ICONS.map((icon, i) => (
+              <li key={icon}>
                 <svg className="cc-ess-ico" viewBox="0 -960 960 960" aria-hidden="true">
-                  <path d={MS[e.icon]} />
+                  <path d={MS[icon]} />
                 </svg>
-                <h3>{e.title}</h3>
-                <p>{e.body}</p>
+                <h3>{t.essentials[i].title}</h3>
+                <p>{t.essentials[i].body}</p>
               </li>
             ))}
           </ul>
@@ -486,28 +453,32 @@ export function ColorConnectPage() {
       {/* The group's products, run from ColorConnect */}
       <section id="group" className="o360-section cc-group-section">
         <div className="o360-narrow" style={{ marginBottom: 48 }}>
-          <h2 className="o360-h2">Three products, one&nbsp;screen.</h2>
-          <p className="o360-lede">ColorLoop and DeltaOne today. PPWR&nbsp;Connect&nbsp;next.</p>
+          <h2 className="o360-h2">{t.groupH2}</h2>
+          <p className="o360-lede">{t.groupLede}</p>
         </div>
         <div className="o360-container">
           <ul className="cc-group">
-            {GROUP.map((g) => (
-              <li key={g.name}>
-                <div className="cc-group-logo">
-                  {g.logo ? (
-                    <img src={g.logo.src} alt={g.name} width={g.logo.w} height={g.logo.h} loading="lazy" className={g.name === 'PPWR Connect' ? 'is-ppwr' : undefined} />
-                  ) : (
-                    <span className="cc-group-word">{g.name}</span>
-                  )}
-                </div>
-                <p className="cc-group-by">by {g.by}</p>
-                <p className="cc-group-body">{g.body}</p>
-                {g.soon && <p className="cc-group-soon">{g.soon}</p>}
-                <a className="cc-group-link" href={g.link.href} {...(g.link.href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}>
-                  {g.link.label} <span aria-hidden="true">›</span>
-                </a>
-              </li>
-            ))}
+            {GROUP.map((g, i) => {
+              const text = t.group[i];
+              const href = localizeHref(g.href, locale);
+              return (
+                <li key={g.name}>
+                  <div className="cc-group-logo">
+                    {g.logo ? (
+                      <img src={g.logo.src} alt={g.name} width={g.logo.w} height={g.logo.h} loading="lazy" className={g.name === 'PPWR Connect' ? 'is-ppwr' : undefined} />
+                    ) : (
+                      <span className="cc-group-word">{g.name}</span>
+                    )}
+                  </div>
+                  <p className="cc-group-by">{t.by} {g.by}</p>
+                  <p className="cc-group-body">{text.body}</p>
+                  {text.soon && <p className="cc-group-soon">{text.soon}</p>}
+                  <a className="cc-group-link" href={href} {...(href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}>
+                    {text.link} <span aria-hidden="true">›</span>
+                  </a>
+                </li>
+              );
+            })}
           </ul>
         </div>
       </section>
@@ -515,10 +486,10 @@ export function ColorConnectPage() {
       {/* FAQ */}
       <section className="o360-section">
         <div className="o360-narrow">
-          <h2 className="o360-h2">ColorConnect questions.</h2>
+          <h2 className="o360-h2">{t.faqH2}</h2>
           <div className="o360-faq">
-            {FAQ.map((f) => (
-              <details className="o360-faq-item" key={f.q}>
+            {t.faq.map((f, i) => (
+              <details className="o360-faq-item" key={i}>
                 <summary>{f.q}</summary>
                 <p>{f.a}</p>
               </details>
@@ -530,16 +501,14 @@ export function ColorConnectPage() {
       {/* Closing */}
       <section className="o360-section o360-quiet">
         <div className="o360-narrow o360-end">
-          <h2 className="o360-h2">See it on your own files.</h2>
-          <p>
-            A demo on your presses and your prepress files. ColorConnect and ColorLoop are sold by Rutherford.fr and developed by Veoria.
-          </p>
+          <h2 className="o360-h2">{t.endH2}</h2>
+          <p>{t.endBody}</p>
           <div className="o360-cta-row">
             <a className="o360-btn o360-btn-primary" href={DEMO_URL} target="_blank" rel="noreferrer">
-              Book a demo
+              {t.bookDemo}
             </a>
-            <a className="o360-btn o360-btn-ghost" href="/console-validation">
-              Check your press, free
+            <a className="o360-btn o360-btn-ghost" href={localizeHref('/console-validation', locale)}>
+              {t.checkPress}
             </a>
           </div>
         </div>
