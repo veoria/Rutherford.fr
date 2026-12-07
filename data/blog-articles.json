@@ -111,19 +111,19 @@
     "slug": "g7-calibration-step-by-step",
     "title": "G7 calibration, step by step",
     "excerpt": "How a G7 calibration runs on a production offset press: press preparation, the P2P target, NPDC and gray balance curves, verification, and how to keep the result in production.",
-    "lead": "A G7 calibration aligns a press to a shared gray balance and tonal target, so neutral grays and tone reproduction look the same from one press to the next. It takes a prepared press, one or two test runs and new plate curves. Keeping it in production is the harder part.",
+    "lead": "A G7 calibration aligns a press to a shared gray balance and tonal target, so neutral grays and tone reproduction look alike from one press to the next. It takes a prepared press, one or two test runs and new plate curves. Keeping it in production is the harder part.",
     "image": "/images/blog/g7-calibration-console-32.jpg",
     "publishedAt": "2026-11-26",
     "category": "Standards",
     "paragraphs": [
-      "[G7](/glossary#g7) is a calibration method from Idealliance, now under PRINTING United Alliance. It does not tell the press what dot gain to hit. It defines how neutral grays and overall tone should look, and lets each press reach that appearance with its own plate curves. That is why the same file can look alike on different presses, papers and processes.",
+      "[G7](/glossary#g7) is a calibration method from Idealliance, now under PRINTING United Alliance. It does not tell the press what dot gain to hit. It defines how neutral grays and overall tone should look, and lets each press reach that appearance with its own plate curves. That is why the same file can look alike, though not identical, on different presses, papers and processes: the white of each paper sets what looks neutral.",
       "A calibration only fixes what is stable. Before printing anything, the press has to be in normal production condition: rollers and blankets in good state, fountain solution under control, the production paper and inks loaded, and plates linear, without any old correction curves.",
       "Solid ink densities or CIELAB values are then brought to the target of the chosen reference, typically GRACoL 2013 for coated stock in North America. Our article on [G7 for European exporters](/blog/g7-calibration-european-printers-north-america) explains how close, and how different, GRACoL 2013 and Fogra51 are."
     ],
     "body": [
       {
         "type": "p",
-        "text": "[G7](/glossary#g7) is a calibration method from Idealliance, now under PRINTING United Alliance. It does not tell the press what dot gain to hit. It defines how neutral grays and overall tone should look, and lets each press reach that appearance with its own plate curves. That is why the same file can look alike on different presses, papers and processes."
+        "text": "[G7](/glossary#g7) is a calibration method from Idealliance, now under PRINTING United Alliance. It does not tell the press what dot gain to hit. It defines how neutral grays and overall tone should look, and lets each press reach that appearance with its own plate curves. That is why the same file can look alike, though not identical, on different presses, papers and processes: the white of each paper sets what looks neutral."
       },
       {
         "type": "h2",
@@ -157,7 +157,7 @@
       },
       {
         "type": "p",
-        "text": "G7 software compares the measured grays with the G7 targets. It looks at two things: the neutral print density curve (NPDC), which describes how dark the grays get from paper to solid, and [gray balance](/glossary#gray-balance), the a* and b* values that should stay neutral along the scale. From the gap, it computes one correction curve per ink."
+        "text": "G7 software compares the measured grays with the G7 targets. It looks at two things: the neutral print density curve (NPDC), which describes how dark the grays get from paper to solid, and [gray balance](/glossary#gray-balance), the a* and b* values of the grays along the scale. Gray balance is relative to the paper: the targets start at the a* and b* of the paper white and move toward zero as the grays get darker. From the gap, it computes one correction curve per ink."
       },
       {
         "type": "h2",
@@ -1773,7 +1773,7 @@
     "slug": "proving-color-in-print-audits",
     "title": "Proving color in an audit",
     "excerpt": "What a color audit asks a printer to show: the OK sheet, target and DeltaE tolerance, run measurement records, instrument checks and traceability.",
-    "lead": "For years, a signed OK sheet was enough to settle any question about color. Brand owners and auditors now ask for more: the target, the tolerance, the measurement condition and measured data for the whole run. Here is what a color audit looks for, and how closed loop control builds that record while the press runs.",
+    "lead": "For years, a signed OK sheet was enough to settle any question about color. Brand owners and auditors now ask for more: the target, the tolerance, the measurement condition and measured data across the run. Here is what a color audit looks for, and how closed loop control builds that record while the press runs.",
     "image": "/images/colorloop/dsc6999.jpg",
     "publishedAt": "2026-10-01",
     "category": "Standards",
@@ -1865,7 +1865,7 @@
       },
       {
         "type": "p",
-        "text": "Stored with the job number, those readings become the audit file: the values of the OK sheet, each pull compared with the target, and the corrections sent to the console. The record is continuous because it is a by-product of steering the press, not a task added on top of it. The conversation with the brand owner changes as well: the printer shows a run that stayed inside tolerance, not a single sheet that looked right."
+        "text": "Stored with the job number, those readings become the audit file: the values of the OK sheet, each pull compared with the target, and the corrections sent to the console. Each measured pull creates a time-stamped record. These records document the sampled sheets and help assess process stability; they do not prove that every sheet in the run met tolerance. The conversation with the brand owner changes as well: the printer shows pulls measured across the run, not a single sheet that looked right."
       },
       {
         "type": "h3",
@@ -1873,7 +1873,7 @@
       },
       {
         "type": "p",
-        "text": "It covers the core of the color question: the target, the readings for every pull and the corrections made. The auditor will still check the OK sheet approval, the instrument records and the link to the delivered pallets, which remain plant procedures. What closed loop removes is the gap in the middle, the hours of production that a signed sheet and a few spot checks never covered."
+        "text": "It covers the core of the color question: the target, the readings for every pull and the corrections made. The auditor will still check the OK sheet approval, the instrument records and the link to the delivered pallets, which remain plant procedures. What closed loop narrows is the gap in the middle, the hours of production that a signed sheet and a few spot checks barely documented."
       },
       {
         "type": "p",
@@ -1888,7 +1888,7 @@
       "fr": {
         "title": "Prouver la couleur en audit",
         "excerpt": "Ce qu'un audit couleur demande à l'imprimeur : bon à rouler, cible et tolérance DeltaE, relevés de mesure par tirage, instruments vérifiés et traçabilité.",
-        "lead": "Pendant des années, un bon à rouler signé suffisait à clore toute question sur la couleur. Les marques et les auditeurs demandent désormais davantage : la cible, la tolérance, la condition de mesure et les données mesurées sur tout le tirage. Voici ce que recherche un audit couleur, et comment le closed loop construit cet historique pendant que la presse tourne.",
+        "lead": "Pendant des années, un bon à rouler signé suffisait à clore toute question sur la couleur. Les marques et les auditeurs demandent désormais davantage : la cible, la tolérance, la condition de mesure et les données mesurées tout au long du tirage. Voici ce que recherche un audit couleur, et comment le closed loop construit cet historique pendant que la presse tourne.",
         "body": [
           {
             "type": "p",
@@ -1971,7 +1971,7 @@
           },
           {
             "type": "p",
-            "text": "Enregistrés avec le numéro de travail, ces relevés deviennent le dossier d'audit : les valeurs du bon à rouler, chaque prélèvement comparé à la cible, et les corrections envoyées au pupitre. L'historique est continu parce qu'il découle du pilotage de la presse, et non d'une tâche ajoutée par-dessus. La conversation avec la marque change aussi : l'imprimeur montre un tirage resté dans la tolérance, et non une seule feuille qui paraissait juste."
+            "text": "Enregistrés avec le numéro de travail, ces relevés deviennent le dossier d'audit : les valeurs du bon à rouler, chaque prélèvement comparé à la cible, et les corrections envoyées au pupitre. Chaque prélèvement mesuré produit un enregistrement horodaté. Ces enregistrements documentent les feuilles prélevées et aident à évaluer la stabilité du procédé ; ils ne prouvent pas que chaque feuille du tirage respectait la tolérance. La conversation avec la marque change aussi : l'imprimeur montre des prélèvements mesurés tout au long du tirage, et non une seule feuille qui paraissait juste."
           },
           {
             "type": "h3",
@@ -1979,7 +1979,7 @@
           },
           {
             "type": "p",
-            "text": "Elles couvrent le cœur de la question couleur : la cible, les relevés de chaque prélèvement et les corrections effectuées. L'auditeur vérifiera toujours la validation du bon à rouler, les enregistrements des instruments et le lien avec les palettes livrées, qui restent des procédures de l'usine. Ce que le closed loop supprime, c'est le trou du milieu : les heures de production qu'un bon à rouler signé et quelques contrôles ponctuels n'ont jamais couvertes."
+            "text": "Elles couvrent le cœur de la question couleur : la cible, les relevés de chaque prélèvement et les corrections effectuées. L'auditeur vérifiera toujours la validation du bon à rouler, les enregistrements des instruments et le lien avec les palettes livrées, qui restent des procédures de l'usine. Ce que le closed loop réduit, c'est le trou du milieu : les heures de production qu'un bon à rouler signé et quelques contrôles ponctuels documentaient à peine."
           },
           {
             "type": "p",
@@ -1994,22 +1994,22 @@
       "de": {
         "title": "Farbe im Audit nachweisen",
         "excerpt": "Was ein Farbaudit von der Druckerei verlangt: OK-Bogen, Zielwerte und DeltaE-Toleranz, Messdaten je Auflage, geprüfte Messgeräte und Rückverfolgbarkeit.",
-        "lead": "Jahrelang genügte ein unterschriebener OK-Bogen, um jede Frage zur Farbe zu klären. Markeninhaber und Auditoren verlangen heute mehr: Zielwerte, Toleranz, Messbedingung und Messdaten für die gesamte Auflage. Dieser Beitrag zeigt, was ein Farbaudit prüft und wie die Closed-Loop-Regelung diesen Nachweis erzeugt, während die Druckmaschine läuft."
+        "lead": "Jahrelang genügte ein unterschriebener OK-Bogen, um jede Frage zur Farbe zu klären. Markeninhaber und Auditoren verlangen heute mehr: Zielwerte, Toleranz, Messbedingung und Messdaten über die Auflage hinweg. Dieser Beitrag zeigt, was ein Farbaudit prüft und wie die Closed-Loop-Regelung diesen Nachweis erzeugt, während die Druckmaschine läuft."
       },
       "it": {
         "title": "Dimostrare il colore in audit",
         "excerpt": "Cosa chiede un audit colore allo stampatore: foglio OK, target e tolleranza DeltaE, misure per ogni tiratura, strumenti verificati e tracciabilità completa.",
-        "lead": "Per anni un foglio OK firmato bastava a chiudere ogni questione sul colore. Brand e auditor oggi chiedono di più: target, tolleranza, condizione di misura e dati misurati sull'intera tiratura. Ecco cosa verifica un audit colore e come il controllo closed-loop costruisce questa documentazione mentre la macchina stampa."
+        "lead": "Per anni un foglio OK firmato bastava a chiudere ogni questione sul colore. Brand e auditor oggi chiedono di più: target, tolleranza, condizione di misura e dati misurati nel corso della tiratura. Ecco cosa verifica un audit colore e come il controllo closed-loop costruisce questa documentazione mentre la macchina stampa."
       },
       "es": {
         "title": "Demostrar el color en auditoría",
         "excerpt": "Qué pide una auditoría de color al impresor: pliego OK, objetivo y tolerancia DeltaE, mediciones por tirada, instrumentos verificados y trazabilidad.",
-        "lead": "Durante años, un pliego OK firmado bastaba para cerrar cualquier duda sobre el color. Las marcas y los auditores piden hoy más: el objetivo, la tolerancia, la condición de medición y los datos medidos de toda la tirada. Esto es lo que revisa una auditoría de color, y así es como el control closed-loop genera ese registro mientras la prensa imprime."
+        "lead": "Durante años, un pliego OK firmado bastaba para cerrar cualquier duda sobre el color. Las marcas y los auditores piden hoy más: el objetivo, la tolerancia, la condición de medición y los datos medidos a lo largo de la tirada. Esto es lo que revisa una auditoría de color, y así es como el control closed-loop genera ese registro mientras la prensa imprime."
       },
       "pt": {
         "title": "Provar a cor numa auditoria",
         "excerpt": "O que uma auditoria de cor pede ao impressor: folha OK, alvo e tolerância DeltaE, medições por tiragem, instrumentos verificados e rastreabilidade total.",
-        "lead": "Durante anos, uma folha OK assinada bastava para encerrar qualquer questão sobre a cor. As marcas e os auditores pedem hoje mais: o alvo, a tolerância, a condição de medição e os dados medidos de toda a tiragem. Eis o que uma auditoria de cor verifica e como o controlo closed-loop constrói esse registo enquanto a máquina imprime."
+        "lead": "Durante anos, uma folha OK assinada bastava para encerrar qualquer questão sobre a cor. As marcas e os auditores pedem hoje mais: o alvo, a tolerância, a condição de medição e os dados medidos ao longo da tiragem. Eis o que uma auditoria de cor verifica e como o controlo closed-loop constrói esse registo enquanto a máquina imprime."
       }
     },
     "originalUrl": "https://rutherford.fr/blog/proving-color-in-print-audits",
