@@ -6,7 +6,8 @@ import { useLanguage } from '@/components/language-provider';
 import type { BlogArticle, BlogBody } from '@/lib/blog';
 import { ACADEMY_ENABLED } from '@/lib/features';
 import { categoryLabel } from '@/lib/blog-categories';
-import { Fragment, type ReactNode } from 'react';
+import { keepLastWords } from '@/lib/keep-last-words';
+import { Fragment, useEffect, useRef, type ReactNode } from 'react';
 
 type Locale = 'en' | 'fr' | 'de' | 'it' | 'es' | 'pt';
 
@@ -72,11 +73,12 @@ const TERMS = /\b(?:closed loop|dérive couleur|barre de contrôle|zone d['’]e
 /**
  * Typesetting only: the wording never changes. Non-breaking spaces keep French
  * punctuation (: ; ! ? « ») with its word and "ISO" with its number. In
- * headings, a compound never splits at its hyphen ("dérive-t-elle"), a term
- * never splits in two ("closed loop"), and outside English words of up to
+ * headings, a short compound never splits at its hyphen ("dérive-t-elle"), a
+ * term never splits in two ("closed loop"), and outside English words of up to
  * three letters stay with the word that follows, so lines break on sense
  * ("De la densité / à la mesure spectrale"). In running text the last two
- * words stay together, so no paragraph ends on a word alone.
+ * words stay together, so no paragraph ends on a word alone. Once the page is
+ * set, keepLastWords (lib/keep-last-words.ts) checks every block at its real width.
  */
 function typeset(text: string, loc: Locale, mode: 'display' | 'text'): string {
   const targets: string[] = [];
@@ -94,17 +96,47 @@ function typesetVisible(text: string, loc: Locale, mode: 'display' | 'text'): st
     }
     return t;
   }
-  t = t
-    .replace(new RegExp(`([${LETTER}])-(?=[${LETTER}])`, 'g'), `$1-${WJ}`)
-    .replace(TERMS, (term) => term.replace(/ /g, NBSP));
-  if (loc === 'en') return t;
-  // Repeated so a run of short words ("à la") binds all the way through.
-  const short = new RegExp(`(^|\\s)([${LETTER}'’]{1,3}) (?=\\S)`, 'g');
-  for (let prev = ''; prev !== t; ) {
-    prev = t;
-    t = t.replace(short, `$1$2${NBSP}`);
+  t = t.replace(HYPHENATED, bindHyphens).replace(TERMS, (term) => term.replace(/ /g, NBSP));
+  return loc === 'en' ? t : bindShortWords(t);
+}
+
+/**
+ * A hyphen holds its two parts on one line only when they are short
+ * ("closed-loop", "dérive-t-elle"); a long compound may break after its
+ * hyphen, as German does ("Einrichtungs- / Makulatur").
+ */
+const HYPHENATED = new RegExp(`[${LETTER}]+(?:-[${LETTER}]+)+`, 'g');
+function bindHyphens(word: string): string {
+  const parts = word.split('-');
+  return parts.map((part, i) => (i > 0 && parts[i - 1].length + part.length <= 12 ? WJ : '') + part).join('-');
+}
+
+/** Longest group of words a heading holds together, in characters: it still fits a phone's line. */
+const MAX_GROUP = 20;
+const SHORT_WORD = new RegExp(`^[${LETTER}'’]{1,3}$`);
+const visibleLength = (s: string) => s.replace(/\u2060/g, '').length;
+
+/**
+ * A word of up to three letters stays with the word that follows ("de la
+ * densité"), as long as the group stays within MAX_GROUP. Read from the end,
+ * so the binding nearest the noun is the one kept ("Wie Sie die·Einsparungen").
+ */
+function bindShortWords(t: string): string {
+  const words = t.split(' ');
+  const group = new Array<number>(words.length).fill(0);
+  const bound = new Array<boolean>(words.length).fill(false);
+  for (let i = words.length - 1; i >= 0; i--) {
+    const word = words[i];
+    const hyphen = word.search(/-(?!\u2060)/);
+    if (hyphen >= 0) {
+      group[i] = visibleLength(word.slice(0, hyphen + 1));
+      continue;
+    }
+    const lastPart = word.split(NBSP).pop() ?? '';
+    bound[i] = i < words.length - 1 && words[i + 1] !== '' && SHORT_WORD.test(lastPart) && visibleLength(word) + 1 + group[i + 1] <= MAX_GROUP;
+    group[i] = visibleLength(word) + (bound[i] ? 1 + group[i + 1] : 0);
   }
-  return t;
+  return words.map((word, i) => word + (i === words.length - 1 ? '' : bound[i] ? NBSP : ' ')).join('');
 }
 
 /**
@@ -160,6 +192,10 @@ function countWords(body: BlogBody | undefined, paragraphs: string[]): number {
   return texts.reduce((n, t) => n + plain(t).split(/\s+/).filter(Boolean).length, 0);
 }
 
+/** Every block of text whose last line keepLastWords checks. */
+const LAST_WORD_BLOCKS =
+  '.post-title, .post-lead, .post-h2, .post-h3, .post-body p, .post-list li, .post figcaption, .post-toc a, .post-cta h2, .post-sources li';
+
 export function BlogArticlePage({ article }: { article: BlogArticle }) {
   const { locale } = useLanguage();
   const loc = (locale in LABELS ? locale : 'en') as Locale;
@@ -171,6 +207,39 @@ export function BlogArticlePage({ article }: { article: BlogArticle }) {
   const lead = tr?.lead ?? article.lead;
   const body = tr?.body ?? article.body;
   const lhref = (p: string) => (loc === 'en' ? p : `/${loc}${p}`);
+
+  // No block ends on a word alone, at whatever width the page is read:
+  // checked once the lines are set, again when the fonts arrive or the width changes.
+  const postRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const root = postRef.current;
+    if (!root || typeof ResizeObserver === 'undefined') return;
+    let live = true;
+    let untie = () => {};
+    let frame = 0;
+    let width = -1;
+    const run = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        if (!live) return;
+        untie();
+        untie = keepLastWords(root.querySelectorAll<HTMLElement>(LAST_WORD_BLOCKS));
+      });
+    };
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width === width) return;
+      width = entry.contentRect.width;
+      run();
+    });
+    observer.observe(root);
+    document.fonts?.ready.then(() => live && run());
+    return () => {
+      live = false;
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      untie();
+    };
+  }, [loc, article.slug]);
 
   // Section anchors, shared by the headings and the "in this article" list.
   const used = new Set<string>();
@@ -258,7 +327,7 @@ export function BlogArticlePage({ article }: { article: BlogArticle }) {
     <main className="page-shell">
       <SiteNav current="blog" />
 
-      <article className="post">
+      <article className="post" ref={postRef}>
         <header className="post-grid post-head">
           <h1 className="post-title">{renderDisplay(title, loc)}</h1>
           <p className="post-lead">{running(lead)}</p>
