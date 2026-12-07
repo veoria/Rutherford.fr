@@ -20,6 +20,16 @@ export type BlogArticle = {
   excerpt: string;
   lead: string;
   image: string;
+  /**
+   * Photos that open a part of the article: each one sits just before the
+   * h2 at `beforeH2` (counted from 1), in every language, so the validated
+   * text of the body never has to be touched to place a picture.
+   */
+  visuals?: Array<{
+    beforeH2: number;
+    src: string;
+    alt: Partial<Record<'en' | 'fr' | 'de' | 'it' | 'es' | 'pt', string>>;
+  }>;
   publishedAt?: string;
   paragraphs: string[];
   /**
