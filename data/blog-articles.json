@@ -1,5 +1,139 @@
 [
   {
+    "slug": "expanded-gamut-flexo-fixed-palette",
+    "title": "Expanded gamut in flexo",
+    "excerpt": "Expanded gamut flexo (CMYKOGV) replaces most spot inks with a fixed seven-color palette. What it saves, what it demands from the press, and when it pays off.",
+    "lead": "Expanded gamut flexo prints most brand colors from one fixed set of seven inks: cyan, magenta, yellow, black, orange, green and violet. The ink stays in the press from job to job, so the savings come from changeovers, washups and ink stock, not from the colors themselves. It only works on a press that holds its color as tightly as an offset line.",
+    "image": "/images/blog/expanded-gamut-flexo-press-32.jpg",
+    "publishedAt": "2026-11-19",
+    "category": "Color management",
+    "paragraphs": [
+      "Flexo converters print a lot of spot colors. Every new brand color means a new ink to formulate, ship, store and load, a plate set to make, and a washup when the job ends. [Expanded gamut](/glossary#extended-gamut) printing, also called ECG or fixed palette printing, attacks that cost directly: the press keeps the same seven inks in its units and simulates most spot colors from them.",
+      "The palette is CMYK plus orange, green and violet, often written CMYKOGV. The three extra inks push the printable gamut toward the oranges, greens and blues that four-color process cannot reach. Separation software converts each spot color into a mix of the seven inks, and the press prints it as process.",
+      "In flexo the term is used for both narrow web labels and wide web packaging. The Flexographic Technical Association publishes ink and hue angle guidance for CMYKOGV sets in its FIRST specification, with variants for water-based, solvent and UV inks."
+    ],
+    "body": [
+      {
+        "type": "p",
+        "text": "Flexo converters print a lot of spot colors. Every new brand color means a new ink to formulate, ship, store and load, a plate set to make, and a washup when the job ends. [Expanded gamut](/glossary#extended-gamut) printing, also called ECG or fixed palette printing, attacks that cost directly: the press keeps the same seven inks in its units and simulates most spot colors from them."
+      },
+      {
+        "type": "h2",
+        "text": "What expanded gamut means in flexo"
+      },
+      {
+        "type": "p",
+        "text": "The palette is CMYK plus orange, green and violet, often written CMYKOGV. The three extra inks push the printable gamut toward the oranges, greens and blues that four-color process cannot reach. Separation software converts each spot color into a mix of the seven inks, and the press prints it as process."
+      },
+      {
+        "type": "p",
+        "text": "In flexo the term is used for both narrow web labels and wide web packaging. The Flexographic Technical Association publishes ink and hue angle guidance for CMYKOGV sets in its FIRST specification, with variants for water-based, solvent and UV inks."
+      },
+      {
+        "type": "figure",
+        "src": "/images/blog/expanded-gamut-flexo-units-32.jpg",
+        "alt": "Flexo printing units loaded with process inks on a narrow web press",
+        "caption": "With a fixed palette, the inks stay in the units from one job to the next."
+      },
+      {
+        "type": "h2",
+        "text": "Where the savings actually are"
+      },
+      {
+        "type": "p",
+        "text": "The gain is rarely the wider gamut on its own. Several practitioners argue that \"fixed ink set printing\" describes the economics better: the money comes from removing spot ink logistics."
+      },
+      {
+        "type": "ul",
+        "items": [
+          "No ink changes between jobs, so changeovers are shorter and washups disappear from most job transitions.",
+          "Jobs with different brand colors can be ganged on the same run, because they share the same seven inks.",
+          "Less ink to formulate, stock and eventually throw away.",
+          "Fewer leftover spot ink cans returned from the press at the end of the day."
+        ]
+      },
+      {
+        "type": "p",
+        "text": "Coverage of spot color libraries varies with substrate, inks and process control. Published studies report that a large share of Pantone colors can be reached within a DeltaE 2000 of 2.5, but not all of them. Metallics, fluorescents and some very saturated brand colors still need a dedicated ink."
+      },
+      {
+        "type": "h2",
+        "text": "What the press has to deliver"
+      },
+      {
+        "type": "p",
+        "text": "A simulated spot color is a mix of up to three or four process inks. If one of them drifts, the brand color drifts with it. Expanded gamut therefore asks more of process control than a spot ink job, where the color is mixed in the can."
+      },
+      {
+        "type": "ul",
+        "items": [
+          "A stable, fingerprinted press: anilox volumes, plates, mounting tape and impression settings documented and kept constant.",
+          "A characterization of the seven-color process on each substrate, built from measured test forms.",
+          "Tight registration, because a misregistered mix shows as a hue shift, not just a soft edge.",
+          "Measurement during the run, not only at the start, to catch density and dot gain drift before it changes the brand color."
+        ]
+      },
+      {
+        "type": "figure",
+        "src": "/images/blog/expanded-gamut-flexo-operator-32.jpg",
+        "alt": "Operator walking along a narrow web flexo press during production",
+        "caption": "Expanded gamut moves the color decision from the ink kitchen to process control on the press."
+      },
+      {
+        "type": "h2",
+        "text": "When it pays off"
+      },
+      {
+        "type": "p",
+        "text": "Expanded gamut suits converters with many short runs, many brand colors and frequent changeovers. It pays less on long runs of a few stable designs, where a spot ink is loaded once and stays. The same logic applies in offset: we went through it in [When extended gamut pays off](/blog/extended-gamut-ecg-when-7-color-pays-off)."
+      },
+      {
+        "type": "h3",
+        "text": "Does expanded gamut flexo replace every spot color?"
+      },
+      {
+        "type": "p",
+        "text": "No. Most brand colors can be simulated within a tight DeltaE tolerance, but metallic, fluorescent and some highly saturated colors stay outside the seven-color gamut and still need a spot ink."
+      },
+      {
+        "type": "h3",
+        "text": "Is expanded gamut the same as extended gamut?"
+      },
+      {
+        "type": "p",
+        "text": "Yes. Expanded gamut, extended gamut, ECG and fixed palette all describe printing with CMYK plus extra process inks, usually orange, green and violet."
+      },
+      {
+        "type": "h3",
+        "text": "What is the first step before converting?"
+      },
+      {
+        "type": "p",
+        "text": "Fingerprint the press and measure how stable it is over a run. Without a stable process, the simulated colors will move more than the spot inks they replace. For inline color control on label presses, our sister company [Veoria](https://veoria.com) works on exactly this problem."
+      }
+    ],
+    "i18n": {},
+    "originalUrl": "https://rutherford.fr/blog/expanded-gamut-flexo-fixed-palette",
+    "sources": [
+      {
+        "label": "Flexographic Technical Association: FIRST specification",
+        "href": "https://www.flexography.org/first/"
+      },
+      {
+        "label": "FTA: Benefits of expanded gamut printing: savings, stability, fast turnaround",
+        "href": "https://www.flexography.org/industry-news/benefits-expanded-gamut-eg-printing-savings-stability-fast-turnaround/"
+      },
+      {
+        "label": "Journal of Print and Media Technology Research: Accuracy of spot color reproduction in a 7-color expanded gamut flexographic system",
+        "href": "https://jpmtr.org/index.php/journal/article/view/46"
+      },
+      {
+        "label": "Esko: Equinox expanded gamut software",
+        "href": "https://www.esko.com/en/products/equinox"
+      }
+    ]
+  },
+  {
     "slug": "g7-calibration-european-printers-north-america",
     "title": "G7 for European exporters",
     "excerpt": "North American buyers ask for G7 calibration. How European printers already on ISO 12647-2 add G7 and hold it on press through every production run.",
