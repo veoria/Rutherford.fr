@@ -242,3 +242,56 @@
 .clh-light .clh-clip { background: #e9e9ec; }
 .clh-light .clh-presses { border-top: 0; }
 .clh-light ::selection { background: var(--clh-yellow); }
+
+/* Security section, calm version: white, lots of air, one 3D padlock that locks on scroll */
+.clh-warn.clh-warn-calm { background: #fff; color: #111; padding: clamp(120px, 14vw, 220px) 0; }
+.clh-warn.clh-warn-calm::before, .clh-warn.clh-warn-calm::after { content: none; }
+.clh-warn-grid { display: grid; gap: 56px; align-items: center; }
+@media (min-width: 960px) { .clh-warn-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 96px; } }
+.clh-warn-calm h2 { color: #111; font-size: clamp(40px, 4.6vw, 68px); line-height: 1.02; letter-spacing: -0.035em; font-weight: 600; max-width: 13em; text-wrap: balance; }
+.clh-warn-calm .clh-warn-body { color: #4a4a4f; max-width: 30em; margin-top: 28px; }
+.clh-warn-calm .clh-actions-left { margin-top: 36px; }
+.clh-btn-dark { background: #111; color: #fff; }
+.clh-btn-dark:hover { background: #2a2a2e; }
+.clh-warn-note { margin: 28px 0 0; font-size: 13px; line-height: 1.5; color: #8a8a90; max-width: 34em; }
+.clh-warn-note a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.clh-lock3d { position: relative; width: min(100%, 440px); aspect-ratio: 1; margin: 0 auto; }
+.clh-lock3d img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* open: the shackle stands raised, and rises back gently if the padlock opens again */
+.clh-lock3d-shackle { transform: translateY(-12%); transition: transform 0.45s var(--clh-out); will-change: transform; }
+.clh-lock3d-body { filter: drop-shadow(0 40px 50px rgba(0, 0, 0, 0.18)); }
+
+/* Security: calm white screen, one ColorLoop padlock that snaps shut at 30 % of the screen height */
+.clh-warn-cra { margin: 28px 0 0; font-size: clamp(17px, 1.35vw, 20px); font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
+.clh-warn-cra a { color: #111; text-decoration: underline; text-decoration-color: rgba(0, 0, 0, 0.25); text-underline-offset: 5px; transition: text-decoration-color 0.2s ease; }
+.clh-warn-cra a:hover { text-decoration-color: currentColor; }
+.clh-lockwrap { display: flex; flex-direction: column; align-items: center; gap: clamp(20px, 2.4vw, 32px); }
+.clh-lockwrap .clh-lock3d { margin: 0; }
+/* the snap: the shackle slams down in 110 ms, then the whole padlock takes the impact */
+.clh-lockwrap.is-locked .clh-lock3d-shackle { transform: translateY(0); transition: transform 0.11s cubic-bezier(0.55, 0, 1, 0.45); }
+.clh-lockwrap.is-locked .clh-lock3d { animation: clh-lock-clack 0.3s cubic-bezier(0.3, 0.7, 0.4, 1) 0.1s both; }
+@keyframes clh-lock-clack { 0% { translate: 0 0; } 30% { translate: 0 2%; } 100% { translate: 0 0; } }
+/* one light sweep across the metal, clipped to the body */
+.clh-lock3d-sheen { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.75) 50%, transparent 65%) no-repeat; background-size: 250% 100%; background-position: 130% 0; -webkit-mask: url('/images/security/padlock-body.webp') center / 100% 100% no-repeat; mask: url('/images/security/padlock-body.webp') center / 100% 100% no-repeat; }
+.clh-lockwrap.is-locked .clh-lock3d-sheen { animation: clh-lock-sheen 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both; }
+@keyframes clh-lock-sheen { 0% { opacity: 1; background-position: 130% 0; } 100% { opacity: 1; background-position: -30% 0; } }
+/* page opened lower down: the padlock is already shut, no snap */
+.clh-lockwrap.is-instant .clh-lock3d-shackle { transition: none; }
+.clh-lockwrap.is-instant .clh-lock3d, .clh-lockwrap.is-instant .clh-lock3d-sheen { animation: none; }
+/* Switch to ColorLoop: always on screen under the padlock, in the ColorLoop blue */
+.clh-lock-cta { min-height: 60px; padding: 0 38px; background: #155e7a; color: #fff; font-size: 17px; font-weight: 600; white-space: nowrap; }
+.clh-lock-cta:hover { background: #14485d; }
+.clh-lock-cta:active { background: #133644; }
+.clh-lock-cta:focus-visible { outline: 2px solid #155e7a; outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) {
+  .clh-lock3d-shackle, .clh-lockwrap.is-locked .clh-lock3d-shackle { transition: none; }
+  .clh-lockwrap.is-locked .clh-lock3d, .clh-lockwrap.is-locked .clh-lock3d-sheen { animation: none; }
+}
+
+/* "An old PC": underlined in the ColorLoop yellow, the stroke draws itself as the title comes into view */
+.clh-mark { color: inherit; background: linear-gradient(var(--clh-yellow), var(--clh-yellow)) no-repeat 0 88% / 100% 0.2em; padding: 0 0.04em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+@supports (animation-timeline: view()) {
+  .clh-mark { animation: clh-mark-draw linear both; animation-timeline: view(); animation-range: entry 40% cover 38%; }
+  @keyframes clh-mark-draw { from { background-size: 0% 0.2em; } to { background-size: 100% 0.2em; } }
+}
+@media (prefers-reduced-motion: reduce) { .clh-mark { animation: none; background-size: 100% 0.2em; } }

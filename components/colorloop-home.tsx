@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useLanguage, type Locale } from '@/components/language-provider';
 import { SiteNav } from '@/components/site-nav';
@@ -65,6 +65,7 @@ type Copy = {
   playFilm: string;
   warnLabel: string;
   warnTitle: string;
+  warnMark: string;
   warnBody: string;
   warn: [string, string][];
   warnNote: string;
@@ -108,16 +109,17 @@ const EN: Copy = {
   clipsLead: '1,000+ systems in 30+ countries.',
   clipsLink: 'Watch the customer stories',
   playFilm: 'Play the film',
-  warnLabel: 'Security',
-  warnTitle: 'Windows 10 is no longer updated.',
-  warnBody: 'Microsoft ended Windows 10 support on October 14, 2025. A press PC that no longer receives security updates is exposed, and your production with it.',
+  warnLabel: 'Cyber Resilience Act',
+  warnTitle: 'An old PC is an open door to cyberattacks.',
+  warnMark: 'An old PC',
+  warnBody: 'EasySet, EasyLoop, IntelliSet, IntelliLoop: on a Windows that no longer gets updates, your press is exposed. ColorLoop closes the door.',
   warn: [
-    ['Windows 11', 'ColorLoop runs on Windows 10 or 11. The ColorLoop PC ships with Windows 11.'],
+    ['Cyber Resilience Act', 'EU regulation 2024/2847 makes security a requirement for connected software: vulnerability reporting since September 11, 2026, main obligations from December 11, 2027.'],
+    ['Windows 11', 'ColorLoop runs on Windows 11, the version Microsoft still updates. The ColorLoop PC ships with it.'],
     ['Updates included', 'Software, updates and support come with the subscription.'],
-    ['Cyber Resilience Act', 'EU regulation 2024/2847: reporting since September 11, 2026, main obligations from December 11, 2027.'],
   ],
-  warnNote: 'Applicability depends on the product and each party’s role. This is not a statement of certification.',
-  warnCta: 'Update',
+  warnNote: 'Cyber Resilience Act: obligations apply from December 11, 2027.',
+  warnCta: 'Switch to ColorLoop',
   cfgTitle: 'Prepare your ColorLoop.',
   cfgLead: 'Three choices, then your console validation: Rutherford checks your setup and calls you to prepare the switch.',
   cfgPlan: 'Plan',
@@ -157,16 +159,17 @@ const FR: Copy = {
   clipsLead: '1 000+ systèmes dans 30+ pays.',
   clipsLink: 'Voir les témoignages clients',
   playFilm: 'Lancer le film',
-  warnLabel: 'Sécurité',
-  warnTitle: 'Windows 10 n’est plus mis à jour.',
-  warnBody: 'Microsoft a arrêté le support de Windows 10 le 14 octobre 2025. Un PC de presse qui ne reçoit plus de mises à jour de sécurité est exposé, et votre production avec lui.',
+  warnLabel: 'Cyber Resilience Act',
+  warnTitle: 'Un vieux PC, c’est une porte ouverte aux cyberattaques.',
+  warnMark: 'Un vieux PC',
+  warnBody: 'EasySet, EasyLoop, IntelliSet, IntelliLoop : sur un Windows qui n’est plus mis à jour, votre presse est exposée. ColorLoop referme la porte.',
   warn: [
-    ['Windows 11', 'ColorLoop tourne sous Windows 10 ou 11. Le PC ColorLoop est livré sous Windows 11.'],
+    ['Cyber Resilience Act', 'Le règlement UE 2024/2847 fait de la sécurité une exigence pour les logiciels connectés : signalement des vulnérabilités depuis le 11 septembre 2026, obligations principales au 11 décembre 2027.'],
+    ['Windows 11', 'ColorLoop tourne sous Windows 11, la version que Microsoft met encore à jour. Le PC ColorLoop est livré avec.'],
     ['Mises à jour incluses', 'Logiciel, mises à jour et support sont compris dans l’abonnement.'],
-    ['Cyber Resilience Act', 'Règlement UE 2024/2847 : signalement depuis le 11 septembre 2026, obligations principales au 11 décembre 2027.'],
   ],
-  warnNote: 'L’applicabilité dépend du produit et du rôle de chacun. Ceci n’est pas une déclaration de certification.',
-  warnCta: 'Mettre à jour',
+  warnNote: 'Cyber Resilience Act : obligations au 11 décembre 2027.',
+  warnCta: 'Passer à ColorLoop',
   cfgTitle: 'Préparez votre ColorLoop.',
   cfgLead: 'Trois choix, puis la validation de votre console : Rutherford vérifie votre installation et vous rappelle pour préparer le passage à ColorLoop.',
   cfgPlan: 'Abonnement',
@@ -206,16 +209,17 @@ const DE: Copy = {
   clipsLead: '1.000+ Systeme in 30+ Ländern.',
   clipsLink: 'Kundenreferenzen ansehen',
   playFilm: 'Film abspielen',
-  warnLabel: 'Sicherheit',
-  warnTitle: 'Windows 10 wird nicht mehr aktualisiert.',
-  warnBody: 'Microsoft hat den Support für Windows 10 am 14. Oktober 2025 beendet. Ein Druckmaschinen-PC ohne Sicherheitsupdates ist angreifbar, und Ihre Produktion mit ihm.',
+  warnLabel: 'Cyber Resilience Act',
+  warnTitle: 'Ein alter PC ist ein offenes Tor für Cyberangriffe.',
+  warnMark: 'Ein alter PC',
+  warnBody: 'EasySet, EasyLoop, IntelliSet, IntelliLoop: Auf einem Windows ohne Updates ist Ihre Druckmaschine angreifbar. ColorLoop schließt die Tür.',
   warn: [
-    ['Windows 11', 'ColorLoop läuft unter Windows 10 oder 11. Der ColorLoop-PC wird mit Windows 11 geliefert.'],
+    ['Cyber Resilience Act', 'Die EU-Verordnung 2024/2847 macht Sicherheit zur Pflicht für vernetzte Software: Meldung von Schwachstellen seit dem 11. September 2026, Hauptpflichten ab dem 11. Dezember 2027.'],
+    ['Windows 11', 'ColorLoop läuft unter Windows 11, der Version, die Microsoft weiterhin aktualisiert. Der ColorLoop-PC wird damit geliefert.'],
     ['Updates inklusive', 'Software, Updates und Support sind im Abonnement enthalten.'],
-    ['Cyber Resilience Act', 'EU-Verordnung 2024/2847: Meldepflichten seit dem 11. September 2026, Hauptpflichten ab dem 11. Dezember 2027.'],
   ],
-  warnNote: 'Die Anwendbarkeit hängt vom Produkt und von der Rolle der Beteiligten ab. Dies ist keine Aussage über eine Zertifizierung.',
-  warnCta: 'Aktualisieren',
+  warnNote: 'Cyber Resilience Act: Pflichten ab dem 11. Dezember 2027.',
+  warnCta: 'Zu ColorLoop wechseln',
   cfgTitle: 'Stellen Sie Ihr ColorLoop zusammen.',
   cfgLead: 'Drei Entscheidungen, dann die Konsolenvalidierung: Rutherford prüft Ihre Installation und ruft Sie an, um den Wechsel zu ColorLoop vorzubereiten.',
   cfgPlan: 'Abonnement',
@@ -255,16 +259,17 @@ const IT: Copy = {
   clipsLead: '1.000+ sistemi in 30+ paesi.',
   clipsLink: 'Guardi le testimonianze dei clienti',
   playFilm: 'Avvia il video',
-  warnLabel: 'Sicurezza',
-  warnTitle: 'Windows 10 non viene più aggiornato.',
-  warnBody: 'Microsoft ha terminato il supporto di Windows 10 il 14 ottobre 2025. Un PC di macchina che non riceve più aggiornamenti di sicurezza è esposto, e con lui la Sua produzione.',
+  warnLabel: 'Cyber Resilience Act',
+  warnTitle: 'Un vecchio PC è una porta aperta agli attacchi informatici.',
+  warnMark: 'Un vecchio PC',
+  warnBody: 'EasySet, EasyLoop, IntelliSet, IntelliLoop: su un Windows non più aggiornato, la Sua macchina è esposta. ColorLoop chiude la porta.',
   warn: [
-    ['Windows 11', 'ColorLoop funziona con Windows 10 o 11. Il PC ColorLoop viene fornito con Windows 11.'],
+    ['Cyber Resilience Act', 'Il regolamento UE 2024/2847 rende la sicurezza un requisito per il software connesso: segnalazione delle vulnerabilità dall’11 settembre 2026, obblighi principali dall’11 dicembre 2027.'],
+    ['Windows 11', 'ColorLoop funziona con Windows 11, la versione che Microsoft aggiorna ancora. Il PC ColorLoop viene fornito con Windows 11.'],
     ['Aggiornamenti inclusi', 'Software, aggiornamenti e assistenza sono compresi nell’abbonamento.'],
-    ['Cyber Resilience Act', 'Regolamento UE 2024/2847: segnalazioni dall’11 settembre 2026, obblighi principali dall’11 dicembre 2027.'],
   ],
-  warnNote: 'L’applicabilità dipende dal prodotto e dal ruolo di ciascuno. Non si tratta di una dichiarazione di certificazione.',
-  warnCta: 'Aggiorna',
+  warnNote: 'Cyber Resilience Act: obblighi dall’11 dicembre 2027.',
+  warnCta: 'Passa a ColorLoop',
   cfgTitle: 'Prepari il Suo ColorLoop.',
   cfgLead: 'Tre scelte, poi la validazione della Sua console: Rutherford verifica l’installazione e La richiama per preparare il passaggio a ColorLoop.',
   cfgPlan: 'Abbonamento',
@@ -304,16 +309,17 @@ const ES: Copy = {
   clipsLead: '1.000+ sistemas en 30+ países.',
   clipsLink: 'Ver los testimonios de clientes',
   playFilm: 'Ver el vídeo',
-  warnLabel: 'Seguridad',
-  warnTitle: 'Windows 10 ya no recibe actualizaciones.',
-  warnBody: 'Microsoft dejó de dar soporte a Windows 10 el 14 de octubre de 2025. Un PC de prensa que ya no recibe actualizaciones de seguridad está expuesto, y su producción con él.',
+  warnLabel: 'Cyber Resilience Act',
+  warnTitle: 'Un PC antiguo es una puerta abierta a los ciberataques.',
+  warnMark: 'Un PC antiguo',
+  warnBody: 'EasySet, EasyLoop, IntelliSet, IntelliLoop: con un Windows sin actualizaciones, su prensa está expuesta. ColorLoop cierra la puerta.',
   warn: [
-    ['Windows 11', 'ColorLoop funciona con Windows 10 u 11. El PC ColorLoop se entrega con Windows 11.'],
+    ['Cyber Resilience Act', 'El Reglamento UE 2024/2847 convierte la seguridad en un requisito para el software conectado: notificación de vulnerabilidades desde el 11 de septiembre de 2026, obligaciones principales a partir del 11 de diciembre de 2027.'],
+    ['Windows 11', 'ColorLoop funciona con Windows 11, la versión que Microsoft sigue actualizando. El PC ColorLoop se entrega con él.'],
     ['Actualizaciones incluidas', 'Software, actualizaciones y soporte están incluidos en la suscripción.'],
-    ['Cyber Resilience Act', 'Reglamento UE 2024/2847: notificaciones desde el 11 de septiembre de 2026, obligaciones principales a partir del 11 de diciembre de 2027.'],
   ],
-  warnNote: 'La aplicabilidad depende del producto y del papel de cada parte. Esto no es una declaración de certificación.',
-  warnCta: 'Actualizar',
+  warnNote: 'Cyber Resilience Act: obligaciones a partir del 11 de diciembre de 2027.',
+  warnCta: 'Pasar a ColorLoop',
   cfgTitle: 'Prepare su ColorLoop.',
   cfgLead: 'Tres elecciones y, después, la validación de su consola: Rutherford comprueba su instalación y le llama para preparar el paso a ColorLoop.',
   cfgPlan: 'Suscripción',
@@ -353,16 +359,17 @@ const PT: Copy = {
   clipsLead: '1.000+ sistemas em 30+ países.',
   clipsLink: 'Ver os testemunhos de clientes',
   playFilm: 'Ver o vídeo',
-  warnLabel: 'Segurança',
-  warnTitle: 'O Windows 10 já não é atualizado.',
-  warnBody: 'A Microsoft terminou o suporte do Windows 10 a 14 de outubro de 2025. Um PC de máquina que já não recebe atualizações de segurança fica exposto, e a sua produção com ele.',
+  warnLabel: 'Cyber Resilience Act',
+  warnTitle: 'Um PC antigo é uma porta aberta a ciberataques.',
+  warnMark: 'Um PC antigo',
+  warnBody: 'EasySet, EasyLoop, IntelliSet, IntelliLoop: num Windows sem atualizações, a sua máquina fica exposta. O ColorLoop fecha a porta.',
   warn: [
-    ['Windows 11', 'O ColorLoop funciona em Windows 10 ou 11. O PC ColorLoop é entregue com Windows 11.'],
+    ['Cyber Resilience Act', 'O Regulamento UE 2024/2847 torna a segurança um requisito para o software ligado à rede: notificação de vulnerabilidades desde 11 de setembro de 2026, obrigações principais a partir de 11 de dezembro de 2027.'],
+    ['Windows 11', 'O ColorLoop funciona em Windows 11, a versão que a Microsoft continua a atualizar. O PC ColorLoop é entregue com ele.'],
     ['Atualizações incluídas', 'Software, atualizações e suporte estão incluídos na subscrição.'],
-    ['Cyber Resilience Act', 'Regulamento UE 2024/2847: notificação desde 11 de setembro de 2026, obrigações principais a partir de 11 de dezembro de 2027.'],
   ],
-  warnNote: 'A aplicabilidade depende do produto e do papel de cada parte. Isto não é uma declaração de certificação.',
-  warnCta: 'Atualizar',
+  warnNote: 'Cyber Resilience Act: obrigações a partir de 11 de dezembro de 2027.',
+  warnCta: 'Mudar para o ColorLoop',
   cfgTitle: 'Prepare o seu ColorLoop.',
   cfgLead: 'Três escolhas e, depois, a validação da sua consola: a Rutherford verifica a sua instalação e liga-lhe para preparar a passagem para o ColorLoop.',
   cfgPlan: 'Subscrição',
@@ -595,6 +602,58 @@ const ORDER = [
   'articles',
 ];
 
+function WarnArt({ cta, href }: { cta: string; href: string }) {
+  // A brushed-metal padlock in two layers. The shackle stays open while the padlock travels up the
+  // screen and shuts in one snap when the padlock's centre reaches 30 % of the screen height. The
+  // Switch to ColorLoop button sits under it the whole time.
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      el.classList.add('is-locked');
+      return;
+    }
+    const LOCK_AT = 0.3; // padlock centre at 30 % of the screen height: it snaps shut
+    const OPEN_AT = 0.55; // back below 55 % when scrolling up: it opens again, ready to snap once more
+    let locked: boolean | null = null;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const lock = el.firstElementChild as HTMLElement;
+      const r = lock.getBoundingClientRect();
+      const ratio = (r.top + r.height / 2) / window.innerHeight;
+      const next = locked ? ratio < OPEN_AT : ratio <= LOCK_AT;
+      if (next === locked) return;
+      // first reading (page opened lower down): show the right state without playing the snap
+      el.classList.toggle('is-instant', locked === null);
+      locked = next;
+      el.classList.toggle('is-locked', next);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
+  return (
+    <div className="clh-lockwrap" ref={ref}>
+      <div className="clh-lock3d" aria-hidden="true">
+        <img className="clh-lock3d-shackle" src="/images/security/padlock-shackle.webp" alt="" width={1000} height={1000} loading="lazy" />
+        <img className="clh-lock3d-body" src="/images/security/padlock-body.webp" alt="" width={1000} height={1000} loading="lazy" />
+        <span className="clh-lock3d-sheen" />
+      </div>
+      <a className="clh-btn clh-lock-cta" href={href}>{cta}</a>
+    </div>
+  );
+}
+
 export function ColorLoopHome({ tone = 'light' }: { tone?: 'night' | 'light' }) {
   const { locale, t, upgradeUrl } = useCopy();
   const discoverUrl = colorloopUrl(locale);
@@ -666,21 +725,27 @@ export function ColorLoopHome({ tone = 'light' }: { tone?: 'night' | 'light' }) 
       </section>
 
 
-      <section className="clh-warn" aria-labelledby="clh-warn-title" role="region">
+      <section className="clh-warn clh-warn-calm" aria-labelledby="clh-warn-title" role="region">
         <div className="clh-wrap">
-          <p className="clh-warn-label">
-            <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12 3l10 18H2L12 3z" /><path d="M12 10v5M12 18v.5" /></svg>
-            {t.warnLabel}
-          </p>
-          <h2 id="clh-warn-title">{t.warnTitle}</h2>
-          <p className="clh-warn-body">{t.warnBody}</p>
-          <div className="clh-actions clh-actions-left">
-            <a className="clh-btn clh-btn-yellow" href="#prepare">{t.warnCta}</a>
+          <div className="clh-warn-grid">
+            <div className="clh-warn-copy">
+              <h2 id="clh-warn-title">
+                {t.warnTitle.startsWith(t.warnMark) ? (
+                  <>
+                    <mark className="clh-mark">{t.warnMark}</mark>
+                    {t.warnTitle.slice(t.warnMark.length)}
+                  </>
+                ) : (
+                  t.warnTitle
+                )}
+              </h2>
+              <p className="clh-warn-body">{t.warnBody}</p>
+              <p className="clh-warn-cra">
+                <a href={CRA_URL} rel="noopener">{t.warnNote}</a>
+              </p>
+            </div>
+            <WarnArt cta={t.warnCta} href="#prepare" />
           </div>
-          <dl>
-            {t.warn.map(([term, desc]) => <div key={term}><dt>{term}</dt><dd>{desc}</dd></div>)}
-          </dl>
-          <p className="clh-fine">{t.warnNote} <a href={CRA_URL} rel="noopener">EUR-Lex</a></p>
         </div>
       </section>
 
