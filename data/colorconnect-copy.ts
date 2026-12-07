@@ -422,7 +422,7 @@ const fr: ColorConnectCopy = {
         body: 'Chaque encre porte sa composition et ses données de conformité. Une couleur non conforme se voit tout de suite.',
       },
       ppwr: {
-        title: 'Des justificatifs tirés de vos travaux.',
+        title: 'Justificatifs tirés de vos travaux.',
         body: 'Une évaluation PPWR par travail, à partir des données que votre production crée déjà. ColorConnect vous aide à préparer les justificatifs. Il ne certifie pas.',
       },
     },
@@ -517,7 +517,7 @@ const de: ColorConnectCopy = {
     },
     {
       q: 'Welche Maschinen lassen sich\u00a0anbinden?',
-      a: 'Offsetmaschinen mit ColorLoop melden Farbe und Produktion live. Flexo-Anbindungen werden für Ihre Maschinen im Laufe des Projekts bestätigt.',
+      a: 'Offsetmaschinen mit ColorLoop melden Farbe und Produktion live. Für Ihre Flexomaschinen wird die Anbindung im Laufe des Projekts bestätigt.',
     },
     {
       q: 'Zertifiziert ColorConnect meine\u00a0Verpackungen?',
@@ -1146,7 +1146,7 @@ const pt: ColorConnectCopy = {
         body: 'Máquina, planeamento, suporte e tinta por cor. Na consola, o\u00a0ColorLoop abre o mesmo trabalho, sem reescrever nada.',
       },
       zones1: {
-        title: 'Folha\u00a01, acabada de sair da máquina.',
+        title: 'Folha\u00a01, recém-saída da máquina.',
         body: 'Cada zona de tinta, folha a folha. O vermelho e\u00a0o\u00a0amarelo estão fora de tolerância. A seta leva à folha\u00a03.',
       },
       zones3: {
