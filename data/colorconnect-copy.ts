@@ -529,7 +529,7 @@ const de: ColorConnectCopy = {
     },
   ],
   endH2: 'Sehen Sie es mit Ihren Dateien.',
-  endBody: 'Eine Demo mit Ihren Maschinen und Ihren Druckvorstufen-Dateien. ColorConnect und ColorLoop werden von Rutherford.fr vertrieben und von Veoria entwickelt.',
+  endBody: 'Eine Demo mit Ihren Maschinen und Ihren Dateien. Rutherford.fr vertreibt ColorConnect und ColorLoop, Veoria entwickelt sie.',
   checkPress: 'Maschine kostenlos prüfen',
   diagram: {
     pre: {
@@ -714,7 +714,7 @@ const it: ColorConnectCopy = {
     },
   ],
   endH2: 'Lo veda sui suoi file.',
-  endBody: 'Una demo sulle sue macchine e sui suoi file di prestampa. ColorConnect e ColorLoop sono venduti da Rutherford.fr e sviluppati da Veoria.',
+  endBody: 'Una demo sulle sue macchine, con i suoi file di prestampa. Rutherford.fr vende ColorConnect e ColorLoop, sviluppati da Veoria.',
   checkPress: 'Verifica gratuita della macchina',
   diagram: {
     pre: {
@@ -899,7 +899,7 @@ const es: ColorConnectCopy = {
     },
   ],
   endH2: 'Véalo con sus propios archivos.',
-  endBody: 'Una demo en sus prensas y con sus archivos de preimpresión. ColorConnect y ColorLoop los vende Rutherford.fr y los desarrolla Veoria.',
+  endBody: 'Una demo en sus prensas, con sus archivos de preimpresión. Rutherford.fr vende ColorConnect y ColorLoop; Veoria los desarrolla.',
   checkPress: 'Compruebe gratis su prensa',
   diagram: {
     pre: {
@@ -1084,7 +1084,7 @@ const pt: ColorConnectCopy = {
     },
   ],
   endH2: 'Veja-o com os seus próprios ficheiros.',
-  endBody: 'Uma demo nas suas máquinas e com os seus ficheiros de pré-impressão. O ColorConnect e o ColorLoop são vendidos pela Rutherford.fr e desenvolvidos pela Veoria.',
+  endBody: 'Uma demo nas suas máquinas, com os seus ficheiros. A\u00a0Rutherford.fr vende o\u00a0ColorConnect e o\u00a0ColorLoop, desenvolvidos pela Veoria.',
   checkPress: 'Verifique grátis a sua máquina',
   diagram: {
     pre: {
