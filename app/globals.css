@@ -17144,6 +17144,8 @@ textarea.cv-input { resize: vertical; min-height: 74px; }
 }
 .post-cta-actions { margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 16px 32px; }
 .post-cta .button { white-space: nowrap; }
+/* The CTA sits inside .post-body: the accent button keeps its white label, not the body link style. */
+.post-body .post-cta .button-accent { color: #ffffff; text-decoration: none; }
 .post-cta .button:active { transform: scale(0.97); }
 .post-body .post-cta-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; color: var(--post-ink); text-decoration: none; white-space: nowrap; }
 
