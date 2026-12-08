@@ -67,6 +67,8 @@ type Copy = {
   warnTitle: string;
   warnMark: string;
   warnBody: string;
+  /** The answer to warnBody, on its own line and larger (FX, 8 Dec 2026). */
+  warnAnswer: string;
   warn: [string, string][];
   warnNote: string;
   warnCta: string;
@@ -112,7 +114,8 @@ const EN: Copy = {
   warnLabel: 'Cyber Resilience Act',
   warnTitle: 'Cyberattacks: old software opens the door.',
   warnMark: 'Cyberattacks',
-  warnBody: 'With AI, cyberattacks move faster. EasySet, EasyLoop, IntelliSet and IntelliLoop are not protected. ColorLoop is, and stays up to date.',
+  warnBody: 'With AI, cyberattacks move faster. Neither EasySet‑EasyLoop nor IntelliSet‑IntelliLoop is protected.',
+  warnAnswer: 'ColorLoop is, and stays up to date for your security.',
   warn: [
     ['Cyber Resilience Act', 'EU regulation 2024/2847 makes security a requirement for connected software: vulnerability reporting since September 11, 2026, main obligations from December 11, 2027.'],
     ['Updates included', 'Software, updates and support come with the subscription.'],
@@ -161,7 +164,8 @@ const FR: Copy = {
   warnLabel: 'Cyber Resilience Act',
   warnTitle: 'Cyberattaques : un vieux logiciel ouvre la porte.',
   warnMark: 'Cyberattaques',
-  warnBody: 'Avec l’IA, les cyberattaques vont plus vite. EasySet, EasyLoop, IntelliSet et IntelliLoop ne sont pas protégés. ColorLoop l’est, et reste à jour.',
+  warnBody: 'Avec l’IA, les cyberattaques vont plus vite. EasySet‑EasyLoop ou IntelliSet‑IntelliLoop ne sont pas protégés.',
+  warnAnswer: 'ColorLoop l’est, et reste à jour pour votre sécurité.',
   warn: [
     ['Cyber Resilience Act', 'Le règlement UE 2024/2847 fait de la sécurité une exigence pour les logiciels connectés : signalement des vulnérabilités depuis le 11 septembre 2026, obligations principales au 11 décembre 2027.'],
     ['Mises à jour incluses', 'Logiciel, mises à jour et support sont compris dans l’abonnement.'],
@@ -210,7 +214,8 @@ const DE: Copy = {
   warnLabel: 'Cyber Resilience Act',
   warnTitle: 'Cyberangriffe: Alte Software öffnet die Tür.',
   warnMark: 'Cyberangriffe',
-  warnBody: 'Mit KI werden Cyberangriffe schneller. EasySet, EasyLoop, IntelliSet und IntelliLoop sind nicht geschützt. ColorLoop schon, und es bleibt aktuell.',
+  warnBody: 'Mit KI werden Cyberangriffe schneller. Weder EasySet‑EasyLoop noch IntelliSet‑IntelliLoop ist geschützt.',
+  warnAnswer: 'ColorLoop schon, und es bleibt für Ihre Sicherheit aktuell.',
   warn: [
     ['Cyber Resilience Act', 'Die EU-Verordnung 2024/2847 macht Sicherheit zur Pflicht für vernetzte Software: Meldung von Schwachstellen seit dem 11. September 2026, Hauptpflichten ab dem 11. Dezember 2027.'],
     ['Updates inklusive', 'Software, Updates und Support sind im Abonnement enthalten.'],
@@ -259,7 +264,8 @@ const IT: Copy = {
   warnLabel: 'Cyber Resilience Act',
   warnTitle: 'Cyberattacchi: un software datato apre la porta.',
   warnMark: 'Cyberattacchi',
-  warnBody: 'Con l’IA, i cyberattacchi sono più rapidi. EasySet, EasyLoop, IntelliSet e IntelliLoop non sono protetti. ColorLoop sì, e resta aggiornato.',
+  warnBody: 'Con l’IA, i cyberattacchi sono più rapidi. EasySet‑EasyLoop o IntelliSet‑IntelliLoop non sono protetti.',
+  warnAnswer: 'ColorLoop sì, e resta aggiornato per la Sua sicurezza.',
   warn: [
     ['Cyber Resilience Act', 'Il regolamento UE 2024/2847 rende la sicurezza un requisito per il software connesso: segnalazione delle vulnerabilità dall’11 settembre 2026, obblighi principali dall’11 dicembre 2027.'],
     ['Aggiornamenti inclusi', 'Software, aggiornamenti e assistenza sono compresi nell’abbonamento.'],
@@ -308,7 +314,8 @@ const ES: Copy = {
   warnLabel: 'Cyber Resilience Act',
   warnTitle: 'Ciberataques: un software antiguo abre la puerta.',
   warnMark: 'Ciberataques',
-  warnBody: 'Con la IA, los ciberataques van más rápido. EasySet, EasyLoop, IntelliSet e IntelliLoop no están protegidos. ColorLoop sí, y se mantiene al día.',
+  warnBody: 'Con la IA, los ciberataques van más rápido. EasySet‑EasyLoop o IntelliSet‑IntelliLoop no están protegidos.',
+  warnAnswer: 'ColorLoop sí, y se mantiene al día para su seguridad.',
   warn: [
     ['Cyber Resilience Act', 'El Reglamento UE 2024/2847 convierte la seguridad en un requisito para el software conectado: notificación de vulnerabilidades desde el 11 de septiembre de 2026, obligaciones principales a partir del 11 de diciembre de 2027.'],
     ['Actualizaciones incluidas', 'Software, actualizaciones y soporte están incluidos en la suscripción.'],
@@ -357,7 +364,8 @@ const PT: Copy = {
   warnLabel: 'Cyber Resilience Act',
   warnTitle: 'Ciberataques: um software antigo abre a porta.',
   warnMark: 'Ciberataques',
-  warnBody: 'Com a IA, os ciberataques são mais rápidos. EasySet, EasyLoop, IntelliSet e IntelliLoop não estão protegidos. O ColorLoop está, e mantém-se atualizado.',
+  warnBody: 'Com a IA, os ciberataques são mais rápidos. EasySet‑EasyLoop ou IntelliSet‑IntelliLoop não estão protegidos.',
+  warnAnswer: 'O ColorLoop está, e mantém‑se atualizado para a sua segurança.',
   warn: [
     ['Cyber Resilience Act', 'O Regulamento UE 2024/2847 torna a segurança um requisito para o software ligado à rede: notificação de vulnerabilidades desde 11 de setembro de 2026, obrigações principais a partir de 11 de dezembro de 2027.'],
     ['Atualizações incluídas', 'Software, atualizações e suporte estão incluídos na subscrição.'],
@@ -734,6 +742,7 @@ export function ColorLoopHome({ tone = 'light' }: { tone?: 'night' | 'light' }) 
                 )}
               </h2>
               <p className="clh-warn-body">{t.warnBody}</p>
+              <p className="clh-warn-answer">{t.warnAnswer}</p>
               <p className="clh-warn-cra">
                 <a href={CRA_URL} rel="noopener">{t.warnNote}</a>
               </p>
