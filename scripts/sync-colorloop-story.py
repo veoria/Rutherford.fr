@@ -11,8 +11,8 @@ DIST = sys.argv[1]
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LOCALES = ['en', 'fr', 'de', 'it', 'es', 'pt']
 IMGS = ['colorloop-m90a-gen6-camera.webp',
-        'intellitrax-loop.webm', 'intellitrax-loop.mp4', 'intellitrax-loop-poster.webp',
-        'measurecolor-loop.webm', 'measurecolor-loop.mp4', 'measurecolor-loop-poster.webp']
+        'intellitrax-head.webm', 'intellitrax-head.mp4', 'intellitrax-head-poster.webp',
+        'measurecolor-console.webm', 'measurecolor-console.mp4', 'measurecolor-console-poster.webp']
 
 IT_LEI = [('Vedi il colore. <br>Controlla la tiratura.', 'Il colore sotto gli occhi. <br>La tiratura sotto controllo.'),
           ('Il tuo macchinista', 'Il suo macchinista'), ('Il tuo IntelliTrax.', 'Il suo IntelliTrax.'),
