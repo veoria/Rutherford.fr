@@ -114,7 +114,8 @@
 .clh-story .cw-grid { width: min(1180px, 100% - 48px); margin-inline: auto; }
 .clh-story .cw-k { color: var(--clh-text-2); }
 .clh-story .cw-title { color: var(--clh-text); }
-.clh-story .cw-media-with-measurecolor { background: #d9dcdf; }
+.clh-story .cw-media-with-measurecolor { background: #cfd2d0; }
+.clh-story .cw-media-with-intellitrax { background: #c9c9c6; }
 
 /* ---------- Security: a massive warning, on its own ---------- */
 .clh-warn { position: relative; background: var(--clh-night); color: var(--clh-fg); padding: clamp(56px, 8vw, 112px) 0 clamp(56px, 7vw, 96px); overflow: hidden; }

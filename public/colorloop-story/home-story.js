@@ -656,3 +656,16 @@ if (Q.has('story')) addEventListener('load', () => setTimeout(() => ColorLoopSto
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.remove('cw-wait'); io.unobserve(e.target); } }), { threshold: .25 });
   secs.forEach(s => { if (s.getBoundingClientRect().top > innerHeight) { s.classList.add('cw-wait'); io.observe(s); } });
 })();
+
+/* ---------- Works with IntelliTrax, Works with MeasureColor (9 Dec 2026, late): short silent loops, played only while on screen.
+   Under prefers-reduced-motion nothing plays and the poster stays. ---------- */
+(function(){
+  const vids = [...document.querySelectorAll('video[data-cw-video]')]; if (!vids.length) return;
+  const rm = matchMedia('(prefers-reduced-motion: reduce)');
+  if (rm.matches || !('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver(es => es.forEach(e => { const v = e.target;
+    if (e.isIntersecting && !rm.matches) { if (v.preload !== 'auto') { v.preload = 'auto'; } const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+    else if (!v.paused) v.pause(); }), { threshold: .2 });
+  vids.forEach(v => io.observe(v));
+  rm.addEventListener && rm.addEventListener('change', () => { if (rm.matches) vids.forEach(v => v.pause()); });
+})();
