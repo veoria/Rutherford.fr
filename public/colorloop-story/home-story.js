@@ -131,7 +131,7 @@ function policy() {
 
 // ---------- 01 the story stage: the real screen, re-created over its own pixels ----------
 register((() => {
-  const sec = D.getElementById('overview'), stage = sec && $('.hs-stage', sec); if (!stage) return null;
+  const sec = D.getElementById('overview'), stage = sec && $('.hs-stage', sec); if (!stage || sec.hasAttribute('data-hs-live')) return null;   // 19 Nov 2026: the resellers page shows the live ColorLoop screen instead (rs.js)
   const track = $('.hs-track', sec), device = $('.hs-device', sec), cam = $('.hs-cam', sec), shot = $('.hs-shot', sec), cv = $('.hs-canvas', sec);
   const agent = $('.hs-agent', sec), toasts = $$('.hs-toast', sec), setup = $('.hs-setup', sec), endCard = $('.hs-end', sec);
   const beats = $$('.hs-beat', sec), rail = $$('.hs-rail a', sec), calibrate = Q.has('calibrate');
@@ -623,4 +623,36 @@ window.ColorLoopStory = {
   value: id => byId[id] ? byId[id].shown : null,
 };
 if (Q.has('story')) addEventListener('load', () => setTimeout(() => ColorLoopStory.go(Q.get('story'), parseFloat(Q.get('t')) || 0), 60));
+})();
+
+/* ---------- See the color. Control the run. (19 Nov 2026, Hugues; on the home page and the offer pages too since 9 Dec 2026): the live ColorLoop screen in the Lenovo, driven tab by tab
+   (rs/console.html exposes window.CL). A tab reacts at once; the first view plays Preset, Measure and Correct in a row. ---------- */
+(function(){
+  const sec = document.getElementById('overview'); if (!sec || !sec.hasAttribute('data-hs-live')) return;
+  const fr = sec.querySelector('.hs-live'), rail = [...sec.querySelectorAll('.hs-rail a')], beats = [...sec.querySelectorAll('.hs-beat')];
+  const STEPS = ['preset', 'measure', 'correct'], NEXT = [2600, 1500];
+  let chain = 0, want = 0;
+  const cl = () => { try { return fr.contentWindow && fr.contentWindow.CL; } catch (e) { return null; } };
+  const show = step => {
+    rail.forEach((a, i) => i + 1 === step ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current'));
+    beats.forEach((b, k) => b.classList.toggle('is-on', k === 0 || k === step));
+  };
+  const run = () => { const c = cl(); if (c && want) c[STEPS[want - 1]](); };
+  const play = (step, auto) => {
+    clearTimeout(chain); want = step; show(step); run();
+    if (auto && step < 3) chain = setTimeout(() => play(step + 1, true), NEXT[step - 1]);
+  };
+  fr.addEventListener('load', () => { const c = cl(); if (c) run(); });
+  rail.forEach((a, i) => a.addEventListener('click', e => { e.preventDefault(); play(i + 1, false); }));
+  const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; io.disconnect(); const start = () => play(1, true);
+    if (cl()) start(); else fr.addEventListener('load', start, { once: true }); }, { threshold: .45 });
+  io.observe(sec);
+})();
+
+/* ---------- Works with IntelliTrax, Works with MeasureColor (9 Dec 2026): the image settles in once when its section comes into view ---------- */
+(function(){
+  const secs = [...document.querySelectorAll('.cw-section')]; if (!secs.length || !('IntersectionObserver' in window)) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.remove('cw-wait'); io.unobserve(e.target); } }), { threshold: .25 });
+  secs.forEach(s => { if (s.getBoundingClientRect().top > innerHeight) { s.classList.add('cw-wait'); io.observe(s); } });
 })();

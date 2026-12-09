@@ -108,6 +108,13 @@
 .clh-story .text-link:hover { color: #155e7a; }
 .clh-story .ic { width: 26px; height: 26px; }
 .clh-story .ic .cl-tint { fill: var(--c); opacity: 0.55; }
+/* Works with IntelliTrax, Works with MeasureColor (9 Dec 2026, FX and Hugues): right after the steps, on this site's white */
+.clh-story .cw-section { background: var(--clh-white); padding-block: clamp(72px, 9vw, 140px); }
+.clh-story .cw-section + .cw-section { padding-top: 0; }
+.clh-story .cw-grid { width: min(1180px, 100% - 48px); margin-inline: auto; }
+.clh-story .cw-k { color: var(--clh-text-2); }
+.clh-story .cw-title { color: var(--clh-text); }
+.clh-story .cw-media-with-measurecolor { background: #f2f2ef; }
 
 /* ---------- Security: a massive warning, on its own ---------- */
 .clh-warn { position: relative; background: var(--clh-night); color: var(--clh-fg); padding: clamp(56px, 8vw, 112px) 0 clamp(56px, 7vw, 96px); overflow: hidden; }

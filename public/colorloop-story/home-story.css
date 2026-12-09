@@ -374,3 +374,35 @@ html:not(.hs-js) .hc-device{display:none}
   .hs-click .hs-rail a{font-size:14px!important;min-height:42px!important}
 }
 @media (prefers-reduced-motion:reduce){.hs-click .hs-beat.is-on{animation:none}}
+
+/* 9 Dec 2026: See the color. Control the run. shows the live ColorLoop screen on the home page too (was on resellers.html only,
+   rs.css): the console prototype inside the transparent Lenovo frame, whose screen is x 18-1182, y 71-726 of 1200 x 763 */
+#overview[data-hs-live] .hs-live{position:absolute;left:1.5%;top:8.627%;width:97%;height:80%;border:0;display:block;background:#121214;pointer-events:none;border-radius:2px}
+#overview[data-hs-live] .hs-label-v span{opacity:1}
+
+/* 9 Dec 2026 (FX, Hugues): Works with IntelliTrax, Works with MeasureColor. One tool per screen, a short title, one sentence,
+   one link, one real image; lots of air. The image settles in once, gently, when the section comes into view (home-story.js). */
+.cw-section{background:#f4f3ec;padding-block:clamp(96px,11vw,176px)}
+.cw-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center;gap:clamp(40px,6vw,112px)}
+.cw-flip .cw-grid{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.cw-flip .cw-copy{order:2}
+.cw-k{margin:0 0 22px;font-size:12px;letter-spacing:.14em;color:#4b5052}
+.cw-title{margin:0;font-size:clamp(38px,3.9vw,62px);line-height:1.04;letter-spacing:-.05em;font-weight:600;color:#161816;text-wrap:balance}
+.cw-title .period{color:#64a932}
+.cw-text{margin:24px 0 0;max-width:30em;font-size:clamp(17px,1.35vw,20px);line-height:1.5;color:#4b5052;text-wrap:pretty}
+.cw-link{display:inline-block;margin-top:30px}
+.cw-media{margin:0;border-radius:28px;overflow:hidden;aspect-ratio:4/3;display:grid;place-items:center}
+.cw-media img{display:block;width:100%;height:100%;object-fit:cover}
+.cw-media-with-intellitrax{background:#0c0c0d}
+.cw-media-with-measurecolor{background:#e9e8e2}
+.cw-media-with-measurecolor img{width:84%;height:auto;object-fit:contain}
+@media (prefers-reduced-motion:no-preference){
+  .cw-section.cw-wait .cw-media{opacity:0;transform:translateY(28px) scale(.985)}
+  .cw-section .cw-media{transition:opacity .9s cubic-bezier(.23,1,.32,1),transform 1.2s cubic-bezier(.23,1,.32,1)}
+}
+@media (max-width:760px){
+  .cw-section{padding-block:clamp(72px,18vw,104px)}
+  .cw-grid,.cw-flip .cw-grid{grid-template-columns:1fr;gap:40px}
+  .cw-flip .cw-copy{order:0}
+  .cw-media{border-radius:20px}
+}

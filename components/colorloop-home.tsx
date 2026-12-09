@@ -450,7 +450,7 @@ function useClipsAutoplay() {
 
 /* ---------- The story: colorloop.ai's own section and script ---------- */
 function Story({ locale }: { locale: Locale }) {
-  const html = STORY_MARKUP[locale === 'fr' ? 'fr' : 'en'];
+  const html = STORY_MARKUP[locale];
   useScripts(['/colorloop-story/motion.js', '/colorloop-story/home-story.js']);
   return (
     <>
@@ -753,6 +753,11 @@ export function ColorLoopHome({ tone = 'light' }: { tone?: 'night' | 'light' }) 
           </div>
         </div>
       </section>
+
+      {/* 9 Dec 2026 (FX, Hugues: « Let's go »): See the color, Control the run with the live ColorLoop screen, then
+          Works with IntelliTrax and Works with MeasureColor, so customers see that ColorLoop runs with the tool they have.
+          Back after the security section (removed from under the hero on 4 Nov 2026). */}
+      <Story locale={locale} />
 
       <Configurator locale={locale} t={t} upgradeUrl={upgradeUrl} checkUrl={checkUrl} />
 
