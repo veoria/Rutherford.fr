@@ -10,13 +10,12 @@ import json, os, re, shutil, sys
 DIST = sys.argv[1]
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LOCALES = ['en', 'fr', 'de', 'it', 'es', 'pt']
-IMGS = ['colorloop-m90a-gen6-camera.webp',
-        'intellitrax-head.webm', 'intellitrax-head.mp4', 'intellitrax-head-poster.webp',
-        'measurecolor-console.webm', 'measurecolor-console.mp4', 'measurecolor-console-poster.webp']
+IMGS = ['colorloop-m90a-gen6-camera.webp', 'intellitrax2-console-1440.webp', 'intellitrax2-console-800.webp',
+        'measurecolor-pressroom-1440.webp', 'measurecolor-pressroom-800.webp']
 
-IT_LEI = [('Vedi il colore. <br>Controlla la tiratura.', 'Il colore sotto gli occhi. <br>La tiratura sotto controllo.'),
-          ('Il tuo macchinista', 'Il suo macchinista'), ('Il tuo IntelliTrax.', 'Il suo IntelliTrax.'),
-          ('dal tuo IntelliTrax', 'dal suo IntelliTrax'), ('Scansiona il codice QR', 'Scansioni il codice QR')]
+# 9 Dec 2026: the colorloop.ai Italian of these sections is now impersonal or in Lei (il macchinista, dal suo IntelliTrax2,
+# Scansioni); only the tu headline is rewritten here.
+IT_LEI = [('Vedi il colore. <br>Controlla la tiratura.', 'Il colore sotto gli occhi. <br>La tiratura sotto controllo.')]
 
 
 def grab(lang):
