@@ -13,7 +13,7 @@ LOCALES = ['en', 'fr', 'de', 'it', 'es', 'pt']
 # 10 Dec 2026 (Hugues): ITX-01 and MC-04 from the choice page, short silent loops cut from the edited Wauters film.
 IMGS = ['colorloop-m90a-gen6-camera.webp',
         'intellitrax2-head-loop.webm', 'intellitrax2-head-loop.mp4', 'intellitrax2-head-loop-poster.webp',
-        'measurecolor-screen-loop.webm', 'measurecolor-screen-loop.mp4', 'measurecolor-screen-loop-poster.webp']
+        'measurecolor-pressroom-loop.webm', 'measurecolor-pressroom-loop.mp4', 'measurecolor-pressroom-loop-poster.webp']
 
 # 9 Dec 2026: the colorloop.ai Italian of these sections is now impersonal or in Lei (il macchinista, dal suo IntelliTrax2,
 # Scansioni); only the tu headline is rewritten here.
