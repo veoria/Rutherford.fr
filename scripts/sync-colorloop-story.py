@@ -11,7 +11,7 @@ DIST = sys.argv[1]
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LOCALES = ['en', 'fr', 'de', 'it', 'es', 'pt']
 # 10 Dec 2026 (Hugues): ITX-01 and MC-02 from the choice page, short silent loops cut from the edited Wauters film.
-IMGS = ['colorloop-m90a-gen6-camera.webp','intellitrax2-trio.mp4','intellitrax2-trio.webm','intellitrax2-trio-poster.jpg','measurecolor-trio.mp4','measurecolor-trio.webm','measurecolor-trio-poster.jpg']
+IMGS = ['colorloop-m90a-gen6-camera.webp','intellitrax2-duo.mp4','intellitrax2-duo.webm','intellitrax2-duo-poster.jpg','measurecolor-trio.mp4','measurecolor-trio.webm','measurecolor-trio-poster.jpg']
 
 # 9 Dec 2026: the colorloop.ai Italian of these sections is now impersonal or in Lei (il macchinista, dal suo IntelliTrax2,
 # Scansioni); only the tu headline is rewritten here.
