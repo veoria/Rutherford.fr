@@ -664,7 +664,7 @@ if (Q.has('story')) addEventListener('load', () => setTimeout(() => ColorLoopSto
   const rm = matchMedia('(prefers-reduced-motion: reduce)');
   if (rm.matches || !('IntersectionObserver' in window)) return;
   const io = new IntersectionObserver(es => es.forEach(e => { const v = e.target;
-    if (e.isIntersecting && !rm.matches) { if (v.ended && v.hasAttribute('data-cw-once')) return; if (v.preload !== 'auto') { v.preload = 'auto'; } const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+    if (e.isIntersecting && !rm.matches) { if (v.ended && v.hasAttribute('data-cw-once')) return; v.muted = true; if (v.preload !== 'auto') { v.preload = 'auto'; } const p = v.play(); if (p && p.catch) p.catch(() => {}); }
     else if (!v.paused) v.pause(); }), { threshold: .2 });
   vids.forEach(v => io.observe(v));
   rm.addEventListener && rm.addEventListener('change', () => { if (rm.matches) vids.forEach(v => v.pause()); });
