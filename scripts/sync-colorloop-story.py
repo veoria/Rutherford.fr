@@ -10,8 +10,10 @@ import json, os, re, shutil, sys
 DIST = sys.argv[1]
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LOCALES = ['en', 'fr', 'de', 'it', 'es', 'pt']
-IMGS = ['colorloop-m90a-gen6-camera.webp', 'intellitrax2-console-1440.webp', 'intellitrax2-console-800.webp',
-        'measurecolor-pressroom-1440.webp', 'measurecolor-pressroom-800.webp']
+# 10 Dec 2026 (Hugues): ITX-01 and MC-02 from the choice page, short silent loops cut from the edited Wauters film.
+IMGS = ['colorloop-m90a-gen6-camera.webp',
+        'intellitrax2-head-loop.webm', 'intellitrax2-head-loop.mp4', 'intellitrax2-head-loop-poster.webp',
+        'measurecolor-sheet-loop.webm', 'measurecolor-sheet-loop.mp4', 'measurecolor-sheet-loop-poster.webp']
 
 # 9 Dec 2026: the colorloop.ai Italian of these sections is now impersonal or in Lei (il macchinista, dal suo IntelliTrax2,
 # Scansioni); only the tu headline is rewritten here.
