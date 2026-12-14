@@ -65,6 +65,29 @@ export function getAllArticles(): BlogArticle[] {
   return blogArticles;
 }
 
+/** What a blog index card needs: no bodies, so the /blog page ships light. */
+export type BlogCard = Pick<BlogArticle, 'slug' | 'title' | 'excerpt' | 'image' | 'publishedAt' | 'category' | 'href'> & {
+  i18n?: Record<string, { title?: string; excerpt?: string }>;
+};
+
+export function getArticleCards(): BlogCard[] {
+  return blogArticles.map((a) => {
+    const i18n = a.i18n
+      ? Object.fromEntries(Object.entries(a.i18n).map(([locale, t]) => [locale, { title: t?.title, excerpt: t?.excerpt }]))
+      : undefined;
+    return {
+      slug: a.slug,
+      title: a.title,
+      excerpt: a.excerpt,
+      image: a.image,
+      category: a.category,
+      ...(a.publishedAt ? { publishedAt: a.publishedAt } : {}),
+      ...(a.href ? { href: a.href } : {}),
+      ...(i18n ? { i18n } : {}),
+    };
+  });
+}
+
 export function getArticleBySlug(slug: string): BlogArticle | undefined {
   return blogArticles.find((article) => article.slug === slug);
 }

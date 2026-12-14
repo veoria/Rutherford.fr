@@ -97,6 +97,9 @@ type Copy = {
   whoBody: string;
   whoStats: [string, string][];
   whoLink: string;
+  /** Alt text of the ColorLoop PC photo and of the ColorLoop safe. */
+  altPc: string;
+  altSafe: string;
 };
 
 const EN: Copy = {
@@ -147,6 +150,8 @@ const EN: Copy = {
   whoBody: 'Rutherford connects offset press consoles to color measurement: Heidelberg Prinect and CP2000, Komori, Koenig & Bauer ErgoTronic, Manroland ColorPilot, Mitsubishi, Ryobi.',
   whoStats: [['25+', 'years'], ['30+', 'countries'], ['1,000+', 'systems installed']],
   whoLink: 'Read the closed-loop guide',
+  altPc: 'ColorLoop PC, a Lenovo ThinkCentre M90a delivered with ColorLoop installed',
+  altSafe: 'The ColorLoop safe, locked',
 };
 
 const FR: Copy = {
@@ -197,6 +202,8 @@ const FR: Copy = {
   whoBody: 'Rutherford relie les pupitres de presse offset à la mesure couleur : Heidelberg Prinect et CP2000, Komori, Koenig & Bauer ErgoTronic, Manroland ColorPilot, Mitsubishi, Ryobi.',
   whoStats: [['25+', 'ans'], ['30+', 'pays'], ['1 000+', 'systèmes installés']],
   whoLink: 'Lire le guide du closed-loop',
+  altPc: 'PC ColorLoop, un Lenovo ThinkCentre M90a livré avec ColorLoop installé',
+  altSafe: 'Le coffre ColorLoop, verrouillé',
 };
 
 const DE: Copy = {
@@ -247,6 +254,8 @@ const DE: Copy = {
   whoBody: 'Rutherford verbindet die Pulte von Offset-Druckmaschinen mit der Farbmessung: Heidelberg Prinect und CP2000, Komori, Koenig & Bauer ErgoTronic, Manroland ColorPilot, Mitsubishi, Ryobi.',
   whoStats: [['25+', 'Jahre'], ['30+', 'Länder'], ['1.000+', 'installierte Systeme']],
   whoLink: 'Den Closed-Loop-Leitfaden lesen',
+  altPc: 'ColorLoop-PC, ein Lenovo ThinkCentre M90a mit vorinstalliertem ColorLoop',
+  altSafe: 'Der ColorLoop-Tresor, verriegelt',
 };
 
 const IT: Copy = {
@@ -297,6 +306,8 @@ const IT: Copy = {
   whoBody: 'Rutherford collega i pulpiti delle macchine offset alla misura del colore: Heidelberg Prinect e CP2000, Komori, Koenig & Bauer ErgoTronic, Manroland ColorPilot, Mitsubishi, Ryobi.',
   whoStats: [['25+', 'anni'], ['30+', 'paesi'], ['1.000+', 'sistemi installati']],
   whoLink: 'Legga la guida closed-loop',
+  altPc: 'PC ColorLoop, un Lenovo ThinkCentre M90a consegnato con ColorLoop installato',
+  altSafe: 'La cassaforte ColorLoop, chiusa',
 };
 
 const ES: Copy = {
@@ -347,6 +358,8 @@ const ES: Copy = {
   whoBody: 'Rutherford conecta las consolas de prensa offset con la medición del color: Heidelberg Prinect y CP2000, Komori, Koenig & Bauer ErgoTronic, Manroland ColorPilot, Mitsubishi, Ryobi.',
   whoStats: [['25+', 'años'], ['30+', 'países'], ['1.000+', 'sistemas instalados']],
   whoLink: 'Leer la guía closed-loop',
+  altPc: 'PC ColorLoop, un Lenovo ThinkCentre M90a entregado con ColorLoop instalado',
+  altSafe: 'La caja fuerte ColorLoop, cerrada',
 };
 
 const PT: Copy = {
@@ -397,6 +410,8 @@ const PT: Copy = {
   whoBody: 'A Rutherford liga as consolas das máquinas offset à medição de cor: Heidelberg Prinect e CP2000, Komori, Koenig & Bauer ErgoTronic, Manroland ColorPilot, Mitsubishi, Ryobi.',
   whoStats: [['25+', 'anos'], ['30+', 'países'], ['1.000+', 'sistemas instalados']],
   whoLink: 'Ler o guia closed-loop',
+  altPc: 'PC ColorLoop, um Lenovo ThinkCentre M90a entregue com o ColorLoop instalado',
+  altSafe: 'O cofre ColorLoop, fechado',
 };
 
 const COPY: Record<Locale, Copy> = { en: EN, fr: FR, de: DE, it: IT, es: ES, pt: PT };
@@ -491,7 +506,7 @@ function Configurator({ locale, t, upgradeUrl, checkUrl }: { locale: Locale; t: 
         <div className="clh-cfg-copy">
           <h2 id="clh-cfg-title" className="clh-h2">{t.cfgTitle}</h2>
           <p className="clh-body">{t.cfgLead}</p>
-          <img className="clh-cfg-pc" src={`${IMG}/pc-colorloop.webp`} alt="" width={1200} height={763} loading="lazy" />
+          <img className="clh-cfg-pc" src={`${IMG}/pc-colorloop.webp`} alt={t.altPc} width={1200} height={763} loading="lazy" />
         </div>
         <div className="clh-cfg-form">
           <p className="clh-cfg-k">{t.cfgPlan}</p>
@@ -575,7 +590,7 @@ function Articles() {
           {LATEST.slice(0, 6).map((a) => (
             <article key={a.slug} className="clh-post">
               <a href={localPath(locale, `/blog/${a.slug}`)}>
-                <img src={a.image} alt="" loading="lazy" width={240} height={160} />
+                <img src={a.image} alt={a.i18n?.[locale]?.title ?? a.title} loading="lazy" width={240} height={160} />
                 <div>
                   <p className="clh-post-meta">
                     <span>{a.category}</span>
@@ -604,7 +619,7 @@ const ORDER = [
   'articles',
 ];
 
-function WarnArt({ cta, href }: { cta: string; href: string }) {
+function WarnArt({ cta, href, alt }: { cta: string; href: string; alt: string }) {
   // The ColorLoop safe (FX, 8 Dec 2026: the safe rather than the padlock, the same safe as on the ColorConnect
   // page, engraved ColorLoop). Its wheel turns while the safe comes up the lower part of the screen, then it
   // locks with a short snap and a light sweep before it reaches the middle. The Switch to ColorLoop button sits
@@ -649,7 +664,7 @@ function WarnArt({ cta, href }: { cta: string; href: string }) {
   return (
     <div className="clh-lockwrap" ref={ref}>
       <div className="clh-lock3d" aria-hidden="true">
-        <img className="clh-lock3d-body" src="/images/security/safe-body-colorloop.webp" alt="" width={1000} height={1000} loading="lazy" />
+        <img className="clh-lock3d-body" src="/images/security/safe-body-colorloop.webp" alt={alt} width={1000} height={1000} loading="lazy" />
         <img className="clh-safe-wheel" src="/images/colorconnect/safe-wheel-cc.webp" alt="" width={1000} height={1000} loading="lazy" />
         <span className="clh-lock3d-sheen" />
       </div>
@@ -749,7 +764,7 @@ export function ColorLoopHome({ tone = 'light' }: { tone?: 'night' | 'light' }) 
                 <a href={CRA_URL} rel="noopener">{t.warnNote}</a>
               </p>
             </div>
-            <WarnArt cta={t.warnCta} href="#prepare" />
+            <WarnArt cta={t.warnCta} href="#prepare" alt={t.altSafe} />
           </div>
         </div>
       </section>

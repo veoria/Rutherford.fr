@@ -94,6 +94,32 @@ export function localizedMetadata({
   };
 }
 
+// Search engines show about 155 characters of a meta description. Prefer the
+// first sentence of the text when it fits; otherwise cut at a word boundary
+// (never mid-word) and close with an ellipsis. Pass several candidate texts in
+// order of preference (e.g. lead, then excerpt).
+export const META_DESCRIPTION_MAX = 155;
+
+function firstSentence(text: string): string {
+  const match = text.match(/^.+?[.!?](?=\s+[A-ZÀ-ÖØ-Þ«"„¿¡]|\s*$)/u);
+  return match ? match[0] : text;
+}
+
+export function clampDescription(texts: Array<string | undefined>, max = META_DESCRIPTION_MAX): string {
+  const clean = texts.map((t) => (t ?? '').replace(/\s+/g, ' ').trim()).filter(Boolean);
+  if (!clean.length) return '';
+  for (const text of clean) {
+    if (text.length <= max) return text;
+    const sentence = firstSentence(text);
+    if (sentence.length <= max && sentence.length >= 70) return sentence;
+  }
+  const text = clean[0];
+  const cut = text.slice(0, max);
+  const lastSpace = cut.lastIndexOf(' ');
+  const words = (lastSpace > 60 ? cut.slice(0, lastSpace) : cut).replace(/[\s,;:.!?\u2013\u2014-]+$/u, '');
+  return `${words}\u2026`;
+}
+
 // Titles and descriptions for the core public pages, per locale.
 export const SEO_COPY = {
   home: {
@@ -106,12 +132,12 @@ export const SEO_COPY = {
       pt: 'Rutherford.fr | Controlo de cor closed-loop para impressão offset',
     },
     description: {
-      en: 'Closed-loop color control on the offset press you already own. EasySet and IntelliSet users: switch to ColorLoop, same press and console, 3 months free. Free console check for Heidelberg, Komori, Koenig & Bauer, Manroland, Mitsubishi, Ryobi.',
-      fr: 'Contrôle couleur closed-loop sur la presse offset que vous avez déjà. Utilisateurs EasySet et IntelliSet : passez à ColorLoop, même presse et même pupitre, 3 mois gratuits. Validation console gratuite pour Heidelberg, Komori, Koenig & Bauer, Manroland, Mitsubishi, Ryobi.',
-      de: 'Closed-Loop-Farbsteuerung auf der Offset-Druckmaschine, die Sie bereits besitzen. EasySet- und IntelliSet-Anwender: Wechseln Sie zu ColorLoop, gleiche Druckmaschine und gleiches Pult, 3 Monate gratis. Kostenlose Konsolenvalidierung für Heidelberg, Komori, Koenig & Bauer, Manroland, Mitsubishi, Ryobi.',
-      it: 'Controllo colore closed-loop sulla macchina offset che già possiede. Utenti EasySet e IntelliSet: passi a ColorLoop, stessa macchina e stesso pulpito, 3 mesi gratis. Validazione console gratuita per Heidelberg, Komori, Koenig & Bauer, Manroland, Mitsubishi, Ryobi.',
-      es: 'Control del color closed-loop en la prensa offset que ya tiene. Usuarios de EasySet e IntelliSet: pase a ColorLoop, misma prensa y misma consola, 3 meses gratis. Validación de consola gratuita para Heidelberg, Komori, Koenig & Bauer, Manroland, Mitsubishi, Ryobi.',
-      pt: 'Controlo de cor closed-loop na máquina offset que já tem. Utilizadores EasySet e IntelliSet: mude para o ColorLoop, a mesma máquina e a mesma consola, 3 meses grátis. Validação de consola gratuita para Heidelberg, Komori, Koenig & Bauer, Manroland, Mitsubishi, Ryobi.',
+      en: 'Closed-loop color control on the offset press you already own. EasySet and IntelliSet users: switch to ColorLoop, 3 months free. Free console check.',
+      fr: 'Contrôle couleur closed-loop sur votre presse offset. Clients EasySet et IntelliSet : passez à ColorLoop, 3 mois gratuits. Validation console gratuite.',
+      de: 'Closed-Loop-Farbsteuerung für den Offsetdruck. EasySet- und IntelliSet-Anwender: Wechsel zu ColorLoop, 3 Monate gratis. Kostenlose Konsolenvalidierung.',
+      it: 'Controllo colore closed-loop sulla Sua macchina offset. Utenti EasySet e IntelliSet: passi a ColorLoop, 3 mesi gratis. Validazione console gratuita.',
+      es: 'Control del color closed-loop en su prensa offset. Usuarios de EasySet e IntelliSet: pase a ColorLoop, 3 meses gratis. Validación de consola gratuita.',
+      pt: 'Controlo de cor closed-loop na sua máquina offset. Utilizadores EasySet e IntelliSet: mude para o ColorLoop, 3 meses grátis. Validação de consola gratuita.',
     },
   },
   closedLoop: {
@@ -125,7 +151,7 @@ export const SEO_COPY = {
     },
     description: {
       en: 'How closed-loop color control works on an offset press: measure, compare, correct the ink keys automatically. Up to 65% less makeready waste, ISO 12647-2 and G7 held in production, retrofit on any press.',
-      fr: 'Comment fonctionne le contrôle couleur closed-loop sur une presse offset : mesurer, comparer, corriger automatiquement les clés d’encrage. Jusqu’à 65 % de gâche au calage en moins, ISO 12647-2 et G7 tenus en production, retrofit sur toute presse.',
+      fr: 'Comment fonctionne le contrôle couleur closed-loop sur une presse offset : mesurer, comparer, corriger automatiquement les vis d’encrier. Jusqu’à 65 % de gâche au calage en moins, ISO 12647-2 et G7 tenus en production, retrofit sur toute presse.',
       de: 'So funktioniert Closed-Loop-Farbregelung an der Offset-Druckmaschine: messen, vergleichen, Farbzonenschrauben automatisch korrigieren. Bis zu 65 % weniger Makulatur beim Einrichten, ISO 12647-2 und G7 in der Produktion, Nachrüstung auf jeder Maschine.',
       it: 'Come funziona il controllo colore closed-loop su una macchina offset: misurare, confrontare, correggere automaticamente le chiavi di inchiostro. Fino al 65% di scarto di avviamento in meno, ISO 12647-2 e G7 mantenuti in produzione, retrofit su qualsiasi macchina.',
       es: 'Cómo funciona el control del color closed-loop en una prensa offset: medir, comparar, corregir automáticamente las llaves de tinta. Hasta un 65 % menos de desperdicio de puesta a punto, ISO 12647-2 y G7 en producción, retrofit en cualquier prensa.',
@@ -197,7 +223,7 @@ export const SEO_COPY = {
     },
     description: {
       en: 'Clear definitions of the vocabulary of offset color control: makeready, DeltaE, ink keys, G7, ISO 12647-2, closed-loop color control and more, written from the pressroom floor.',
-      fr: 'Des définitions claires du vocabulaire du contrôle couleur offset : calage, DeltaE, clés d’encrage, G7, ISO 12647-2, closed-loop et plus, écrites depuis l’atelier.',
+      fr: 'Des définitions claires du vocabulaire du contrôle couleur offset : calage, DeltaE, vis d’encrier, G7, ISO 12647-2, closed-loop et plus, écrites depuis l’atelier.',
       de: 'Klare Definitionen rund um die Farbsteuerung im Offsetdruck: Einrichten, DeltaE, Farbzonenschrauben, G7, ISO 12647-2, Closed-Loop und mehr, aus der Praxis der Druckerei.',
       it: 'Definizioni chiare del vocabolario del controllo colore offset: avviamento, DeltaE, chiavi di inchiostro, G7, ISO 12647-2, closed-loop e altro, scritte da chi lavora in sala stampa.',
       es: 'Definiciones claras del vocabulario del control del color offset: puesta a punto, DeltaE, llaves de tinta, G7, ISO 12647-2, closed-loop y más, escritas desde la sala de prensa.',

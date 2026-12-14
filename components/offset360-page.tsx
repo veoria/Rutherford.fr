@@ -165,8 +165,8 @@ const featureStatic = [
 ];
 
 const numbersStatic: { prefix: string; value: number; suffix: string }[] = [
-  { prefix: '− ', value: 50, suffix: ' %' },
-  { prefix: '− ', value: 30, suffix: ' %' },
+  { prefix: '− ', value: 65, suffix: ' %' },
+  { prefix: '− ', value: 45, suffix: ' %' },
   { prefix: 'ΔE < ', value: 2, suffix: '' },
   { prefix: '', value: 100, suffix: ' %' },
 ];

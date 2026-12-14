@@ -23,6 +23,40 @@ const CARD_IMAGES: Record<'rutherford' | 'colorloop' | 'veoria', string> = {
   veoria: homeMedia('brand-explainer-section.veoria'),
 };
 
+// Alt text of the three card photos, per locale.
+const CARD_ALTS: Record<Locale, Record<'rutherford' | 'colorloop' | 'veoria', string>> = {
+  en: {
+    rutherford: 'Rutherford closed-loop system installed in a pressroom',
+    colorloop: 'Rutherford color expert at an offset press console',
+    veoria: 'Printed labels in production',
+  },
+  fr: {
+    rutherford: 'Système closed-loop Rutherford installé dans un atelier d’impression',
+    colorloop: 'Expert couleur Rutherford au pupitre d’une presse offset',
+    veoria: 'Étiquettes imprimées en production',
+  },
+  de: {
+    rutherford: 'Rutherford Closed-Loop-System in einer Druckerei',
+    colorloop: 'Farbexperte von Rutherford am Bedienpult einer Offsetdruckmaschine',
+    veoria: 'Gedruckte Etiketten in der Produktion',
+  },
+  it: {
+    rutherford: 'Sistema closed-loop Rutherford installato in sala stampa',
+    colorloop: 'Esperto colore Rutherford al pulpito di una macchina offset',
+    veoria: 'Etichette stampate in produzione',
+  },
+  es: {
+    rutherford: 'Sistema closed-loop de Rutherford instalado en una sala de prensa',
+    colorloop: 'Experto en color de Rutherford en la consola de una prensa offset',
+    veoria: 'Etiquetas impresas en producción',
+  },
+  pt: {
+    rutherford: 'Sistema closed-loop da Rutherford instalado numa gráfica',
+    colorloop: 'Especialista de cor da Rutherford na consola de uma máquina offset',
+    veoria: 'Rótulos impressos em produção',
+  },
+};
+
 export function BrandExplainerSection() {
   const { locale } = useLanguage();
   const t = COPY[locale];
@@ -48,7 +82,7 @@ export function BrandExplainerSection() {
               <div className="brand-explainer-card-media">
                 <img
                   src={CARD_IMAGES[key]}
-                  alt=""
+                  alt={(CARD_ALTS[locale] ?? CARD_ALTS.en)[key]}
                   loading="lazy"
                   className="brand-explainer-card-image"
                 />

@@ -15,8 +15,7 @@ function requestLocale(): Locale {
 
 type SearchParams = { [key: string]: string | string[] | undefined };
 
-// ColorLoop-first variant on the colorloop.ai domain (X-Rite kept discreet,
-// per X-Rite's request); ?colorloop=1 previews it on any host.
+// ColorLoop-first variant on colorloop.* hosts; ?colorloop=1 previews it on any host.
 function isColorloopFocus(searchParams?: SearchParams): boolean {
   if (searchParams?.colorloop !== undefined) return searchParams.colorloop !== '0';
   const host = headers().get('host') ?? '';
@@ -36,13 +35,13 @@ export async function generateMetadata({ searchParams }: { searchParams?: Search
   return {
     title,
     description: t.metaDescription,
-    keywords: ['Offset360', 'Offset 360', 'X-Rite Offset360', 'closed-loop color', 'sheetfed offset', 'IntelliTrax2', 'MeasureColor', 'ColorLoop', 'Rutherford'],
+    keywords: ['Offset360', 'Offset 360', 'closed-loop color', 'sheetfed offset', 'IntelliTrax2', 'MeasureColor', 'ColorLoop', 'Rutherford'],
     openGraph: {
       title,
       description: t.metaDescription,
       type: 'website',
       url: localizedUrl(locale),
-      images: [{ url: '/images/og-offset360.png', width: 1200, height: 630, alt: 'Offset360 — closed-loop color for sheetfed offset' }],
+      images: [{ url: '/images/og-offset360.png', width: 1200, height: 630, alt: 'Offset360, closed-loop color for sheetfed offset' }],
     },
     twitter: {
       card: 'summary_large_image',
@@ -57,9 +56,8 @@ const PRODUCT_JSON_LD = {
   '@context': 'https://schema.org',
   '@type': 'Product',
   name: 'Offset360',
-  brand: { '@type': 'Brand', name: 'X-Rite' },
   description:
-    'Closed-loop color bundle for sheetfed offset: IntelliTrax2 scanning, MeasureColor process control and Rutherford ColorLoop, deployed as one workflow.',
+    'Closed-loop color workflow for sheetfed offset, deployed by Rutherford: IntelliTrax2 scanning, MeasureColor process control and Rutherford ColorLoop closed-loop control.',
   url: 'https://rutherford.fr/offset360',
   image: 'https://rutherford.fr/images/Bundle Rutherford-4.jpg',
 };

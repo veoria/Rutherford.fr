@@ -44,7 +44,7 @@ export type Offset360Copy = {
   ctaSecondary: string;
   breadcrumbHome: string;
   photoAlts: { problem: string };
-  /** ColorLoop-first variant served on go.colorloop.ai (X-Rite kept discreet). */
+  /** ColorLoop-first variant (served on colorloop.* hosts, or with ?colorloop=1). */
   colorloop: { metaTitle: string; heroLede: string; ctaSecondary: string };
 };
 
@@ -52,7 +52,7 @@ export const OFFSET360_COPY: Record<Locale, Offset360Copy> = {
   en: {
     metaTitle: 'Offset360 | Closed-loop color for sheetfed offset',
     metaDescription:
-      'Offset360 is the X-Rite + Rutherford closed-loop bundle for sheetfed offset: IntelliTrax2 scanning, MeasureColor reporting, and Rutherford ColorLoop closed-loop control on the press.',
+      'Offset360 is a closed-loop workflow for sheetfed offset, deployed by Rutherford: IntelliTrax2 scanning, MeasureColor reporting and Rutherford ColorLoop closed-loop control on the press.',
     heroLede: 'The closed-loop bundle for sheetfed offset. Scan, compare, correct, without leaving the console.',
     watchFilm: 'Watch the film',
     talkToExpert: 'Talk to an expert',
@@ -65,7 +65,7 @@ export const OFFSET360_COPY: Record<Locale, Offset360Copy> = {
     ideaEyebrow: 'The idea',
     ideaTitle: 'Three pieces. One loop.',
     ideaLede:
-      'Two best-in-class X-Rite products and one Rutherford software, combined into a single workflow, plus the expert support to keep it performing.',
+      'A scanning system, a process-control platform and Rutherford ColorLoop, combined into a single workflow, plus the expert support to keep it performing.',
     learnMore: 'Learn more',
     bundle: [
       {
@@ -125,13 +125,13 @@ export const OFFSET360_COPY: Record<Locale, Offset360Copy> = {
     roiPrefix: 'up to ',
     roiSub:
       'lower initial cost than a new measurement setup, Offset360 modernizes color control through flexible financing, with no new-press investment.',
-    numberLabels: ['Makeready waste', 'Setup time', 'In-run color stability', 'Traceable sheets'],
+    numberLabels: ['Makeready waste, up to', 'Setup time, up to', 'In-run color stability', 'Traceable sheets'],
     deployEyebrow: 'How we deploy it',
     deployTitle: 'A guided rollout, not a drop-shipment.',
     process: [
       {
         title: 'Connect & collaborate',
-        body: 'X-Rite color experts and Rutherford map your production objectives and your real color challenges, together.',
+        body: 'Rutherford color experts map your production objectives and your real color challenges with you.',
       },
       {
         title: 'Assess & configure',
@@ -177,7 +177,7 @@ export const OFFSET360_COPY: Record<Locale, Offset360Copy> = {
   fr: {
     metaTitle: 'Offset360 | Couleur closed-loop pour offset feuille à feuille',
     metaDescription:
-      'Offset360 est le bundle closed-loop X-Rite + Rutherford pour l’offset feuille à feuille : lecture IntelliTrax2, reporting MeasureColor et contrôle closed-loop Rutherford ColorLoop sur la presse.',
+      'Offset360 est un workflow closed-loop pour l’offset feuille à feuille, déployé par Rutherford : lecture IntelliTrax2, reporting MeasureColor et contrôle closed-loop Rutherford ColorLoop sur la presse.',
     heroLede: 'Le bundle closed-loop pour l’offset feuille à feuille. Mesurer, comparer, corriger, sans quitter le pupitre.',
     watchFilm: 'Voir le film',
     talkToExpert: 'Parlez à un expert',
@@ -190,7 +190,7 @@ export const OFFSET360_COPY: Record<Locale, Offset360Copy> = {
     ideaEyebrow: 'L’idée',
     ideaTitle: 'Trois briques. Un closed-loop.',
     ideaLede:
-      'Deux produits X-Rite de référence et un logiciel Rutherford, réunis dans un seul workflow, plus l’accompagnement expert pour le maintenir performant.',
+      'Un système de lecture, une plateforme de contrôle du process et Rutherford ColorLoop, réunis dans un seul workflow, plus l’accompagnement expert pour le maintenir performant.',
     learnMore: 'En savoir plus',
     bundle: [
       {
@@ -250,13 +250,13 @@ export const OFFSET360_COPY: Record<Locale, Offset360Copy> = {
     roiPrefix: 'jusqu’à ',
     roiSub:
       'de coût initial en moins par rapport à un nouveau système de mesure. Offset360 modernise le contrôle couleur grâce à un financement flexible, sans investir dans une nouvelle presse.',
-    numberLabels: ['Gâche au calage', 'Temps de calage', 'Stabilité couleur en tirage', 'Feuilles traçables'],
+    numberLabels: ['Gâche au calage, jusqu’à', 'Temps de calage, jusqu’à', 'Stabilité couleur en tirage', 'Feuilles traçables'],
     deployEyebrow: 'Le déploiement',
     deployTitle: 'Un déploiement accompagné, pas une simple livraison.',
     process: [
       {
         title: 'Connecter & collaborer',
-        body: 'Les experts couleur X-Rite et Rutherford définissent avec vous vos objectifs de production et vos vrais enjeux couleur.',
+        body: 'Les experts couleur Rutherford définissent avec vous vos objectifs de production et vos vrais enjeux couleur.',
       },
       {
         title: 'Évaluer & configurer',
@@ -302,7 +302,7 @@ export const OFFSET360_COPY: Record<Locale, Offset360Copy> = {
   de: {
     metaTitle: 'Offset360 | Closed-Loop-Farbe für den Bogenoffset',
     metaDescription:
-      'Offset360 ist das X-Rite + Rutherford Closed-Loop-Paket für den Bogenoffset: IntelliTrax2-Messung, MeasureColor-Reporting und Rutherford ColorLoop Closed-Loop-Steuerung an der Druckmaschine.',
+      'Offset360 ist ein Closed-Loop-Workflow für den Bogenoffset, bereitgestellt von Rutherford: IntelliTrax2-Messung, MeasureColor-Reporting und Rutherford ColorLoop Closed-Loop-Steuerung an der Druckmaschine.',
     heroLede: 'Das Closed-Loop-Paket für den Bogenoffset. Messen, vergleichen, korrigieren, ohne das Druckpult zu verlassen.',
     watchFilm: 'Film ansehen',
     talkToExpert: 'Sprechen Sie mit einem Experten',
@@ -315,7 +315,7 @@ export const OFFSET360_COPY: Record<Locale, Offset360Copy> = {
     ideaEyebrow: 'Die Idee',
     ideaTitle: 'Drei Komponenten. Ein Loop.',
     ideaLede:
-      'Zwei führende X-Rite-Produkte und eine Rutherford-Software, vereint in einem Workflow, plus Experten-Support, damit alles leistungsfähig bleibt.',
+      'Ein Scansystem, eine Plattform für die Prozesskontrolle und Rutherford ColorLoop, vereint in einem Workflow, plus Experten-Support, damit alles leistungsfähig bleibt.',
     learnMore: 'Mehr erfahren',
     bundle: [
       {
@@ -375,13 +375,13 @@ export const OFFSET360_COPY: Record<Locale, Offset360Copy> = {
     roiPrefix: 'bis zu ',
     roiSub:
       'geringere Anfangskosten als ein neues Messsystem. Offset360 modernisiert die Farbsteuerung über flexible Finanzierung, ohne Investition in eine neue Druckmaschine.',
-    numberLabels: ['Einrichtungs-Makulatur', 'Einrichtungszeit', 'Farbstabilität im Fortdruck', 'Rückverfolgbare Bogen'],
+    numberLabels: ['Einrichtungs-Makulatur, bis zu', 'Einrichtungszeit, bis zu', 'Farbstabilität im Fortdruck', 'Rückverfolgbare Bogen'],
     deployEyebrow: 'So führen wir es ein',
     deployTitle: 'Ein begleiteter Rollout, keine bloße Lieferung.',
     process: [
       {
         title: 'Verbinden & zusammenarbeiten',
-        body: 'X-Rite-Farbexperten und Rutherford erfassen gemeinsam Ihre Produktionsziele und Ihre realen Farbherausforderungen.',
+        body: 'Die Farbexperten von Rutherford erfassen gemeinsam mit Ihnen Ihre Produktionsziele und Ihre realen Farbherausforderungen.',
       },
       {
         title: 'Bewerten & konfigurieren',
@@ -427,7 +427,7 @@ export const OFFSET360_COPY: Record<Locale, Offset360Copy> = {
   it: {
     metaTitle: 'Offset360 | Colore closed-loop per offset foglio',
     metaDescription:
-      'Offset360 è il bundle closed-loop X-Rite + Rutherford per l’offset foglio: lettura IntelliTrax2, reporting MeasureColor e controllo closed-loop Rutherford ColorLoop sulla macchina.',
+      'Offset360 è un workflow closed-loop per l’offset foglio, implementato da Rutherford: lettura IntelliTrax2, reporting MeasureColor e controllo closed-loop Rutherford ColorLoop sulla macchina.',
     heroLede: 'Il bundle closed-loop per l’offset foglio. Misurare, confrontare, correggere, senza lasciare il pulpito.',
     watchFilm: 'Guarda il video',
     talkToExpert: 'Parla con un esperto',
@@ -440,7 +440,7 @@ export const OFFSET360_COPY: Record<Locale, Offset360Copy> = {
     ideaEyebrow: 'L’idea',
     ideaTitle: 'Tre elementi. Un loop.',
     ideaLede:
-      'Due prodotti X-Rite di riferimento e un software Rutherford, riuniti in un unico workflow, più il supporto esperto per mantenerlo performante.',
+      'Un sistema di lettura, una piattaforma di controllo di processo e Rutherford ColorLoop, riuniti in un unico workflow, più il supporto esperto per mantenerlo performante.',
     learnMore: 'Scopri di più',
     bundle: [
       {
@@ -500,13 +500,13 @@ export const OFFSET360_COPY: Record<Locale, Offset360Copy> = {
     roiPrefix: 'fino al ',
     roiSub:
       'di costo iniziale in meno rispetto a un nuovo sistema di misura. Offset360 modernizza il controllo colore con un finanziamento flessibile, senza investire in una nuova macchina.',
-    numberLabels: ['Scarto di avviamento', 'Tempo di avviamento', 'Stabilità colore in tiratura', 'Fogli tracciabili'],
+    numberLabels: ['Scarto di avviamento, fino al', 'Tempo di avviamento, fino al', 'Stabilità colore in tiratura', 'Fogli tracciabili'],
     deployEyebrow: 'Come lo implementiamo',
     deployTitle: 'Un rollout guidato, non una semplice consegna.',
     process: [
       {
         title: 'Connettere & collaborare',
-        body: 'Gli esperti colore X-Rite e Rutherford mappano i suoi obiettivi di produzione e le vere sfide colore, insieme.',
+        body: 'Gli esperti colore Rutherford mappano con Lei i Suoi obiettivi di produzione e le vere sfide colore.',
       },
       {
         title: 'Valutare & configurare',
@@ -552,7 +552,7 @@ export const OFFSET360_COPY: Record<Locale, Offset360Copy> = {
   es: {
     metaTitle: 'Offset360 | Color closed-loop para offset pliego',
     metaDescription:
-      'Offset360 es el bundle closed-loop X-Rite + Rutherford para offset pliego: lectura IntelliTrax2, informes MeasureColor y control closed-loop Rutherford ColorLoop en la prensa.',
+      'Offset360 es un workflow closed-loop para offset pliego, desplegado por Rutherford: lectura IntelliTrax2, informes MeasureColor y control closed-loop Rutherford ColorLoop en la prensa.',
     heroLede: 'El bundle closed-loop para offset pliego. Medir, comparar, corregir, sin salir de la consola.',
     watchFilm: 'Ver el vídeo',
     talkToExpert: 'Hable con un experto',
@@ -565,7 +565,7 @@ export const OFFSET360_COPY: Record<Locale, Offset360Copy> = {
     ideaEyebrow: 'La idea',
     ideaTitle: 'Tres piezas. Un solo loop.',
     ideaLede:
-      'Dos productos X-Rite de referencia y un software Rutherford, reunidos en un único workflow, más el acompañamiento experto para mantenerlo al máximo rendimiento.',
+      'Un sistema de lectura, una plataforma de control de proceso y Rutherford ColorLoop, reunidos en un único workflow, más el acompañamiento experto para mantenerlo al máximo rendimiento.',
     learnMore: 'Más información',
     bundle: [
       {
@@ -625,13 +625,13 @@ export const OFFSET360_COPY: Record<Locale, Offset360Copy> = {
     roiPrefix: 'hasta un ',
     roiSub:
       'menos de coste inicial que un nuevo sistema de medición. Offset360 moderniza el control del color con financiación flexible, sin invertir en una prensa nueva.',
-    numberLabels: ['Desperdicio de puesta a punto', 'Tiempo de puesta a punto', 'Estabilidad del color en tirada', 'Pliegos trazables'],
+    numberLabels: ['Desperdicio de puesta a punto, hasta', 'Tiempo de puesta a punto, hasta', 'Estabilidad del color en tirada', 'Pliegos trazables'],
     deployEyebrow: 'Cómo lo desplegamos',
     deployTitle: 'Un despliegue acompañado, no una simple entrega.',
     process: [
       {
         title: 'Conectar y colaborar',
-        body: 'Los expertos en color de X-Rite y Rutherford trazan juntos sus objetivos de producción y sus verdaderos retos de color.',
+        body: 'Los expertos en color de Rutherford trazan con usted sus objetivos de producción y sus verdaderos retos de color.',
       },
       {
         title: 'Evaluar y configurar',
@@ -677,7 +677,7 @@ export const OFFSET360_COPY: Record<Locale, Offset360Copy> = {
   pt: {
     metaTitle: 'Offset360 | Cor closed-loop para offset de folha',
     metaDescription:
-      'O Offset360 é o bundle closed-loop X-Rite + Rutherford para offset de folha: leitura IntelliTrax2, relatórios MeasureColor e controlo closed-loop Rutherford ColorLoop na máquina.',
+      'O Offset360 é um workflow closed-loop para offset de folha, implementado pela Rutherford: leitura IntelliTrax2, relatórios MeasureColor e controlo closed-loop Rutherford ColorLoop na máquina.',
     heroLede: 'O bundle closed-loop para offset de folha. Medir, comparar, corrigir, sem sair da consola.',
     watchFilm: 'Ver o vídeo',
     talkToExpert: 'Fale com um especialista',
@@ -690,7 +690,7 @@ export const OFFSET360_COPY: Record<Locale, Offset360Copy> = {
     ideaEyebrow: 'A ideia',
     ideaTitle: 'Três peças. Um loop.',
     ideaLede:
-      'Dois produtos X-Rite de referência e um software Rutherford, reunidos num único workflow, mais o acompanhamento especializado para o manter a render.',
+      'Um sistema de leitura, uma plataforma de controlo de processo e o Rutherford ColorLoop, reunidos num único workflow, mais o acompanhamento especializado para o manter a render.',
     learnMore: 'Saber mais',
     bundle: [
       {
@@ -750,13 +750,13 @@ export const OFFSET360_COPY: Record<Locale, Offset360Copy> = {
     roiPrefix: 'até ',
     roiSub:
       'menos de custo inicial do que um novo sistema de medição. O Offset360 moderniza o controlo de cor com financiamento flexível, sem investir numa máquina nova.',
-    numberLabels: ['Maculatura de acerto', 'Tempo de acerto', 'Estabilidade de cor na tiragem', 'Folhas rastreáveis'],
+    numberLabels: ['Maculatura de acerto, até', 'Tempo de acerto, até', 'Estabilidade de cor na tiragem', 'Folhas rastreáveis'],
     deployEyebrow: 'Como o implementamos',
     deployTitle: 'Uma implementação acompanhada, não uma simples entrega.',
     process: [
       {
         title: 'Ligar & colaborar',
-        body: 'Os especialistas de cor da X-Rite e a Rutherford mapeiam consigo os seus objetivos de produção e os verdadeiros desafios de cor.',
+        body: 'Os especialistas de cor da Rutherford mapeiam consigo os seus objetivos de produção e os verdadeiros desafios de cor.',
       },
       {
         title: 'Avaliar & configurar',

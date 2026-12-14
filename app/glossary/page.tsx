@@ -13,6 +13,8 @@ export function generateMetadata(): Metadata {
     path: '/glossary',
     title: SEO_COPY.glossary.title,
     description: SEO_COPY.glossary.description,
+    // The page-level openGraph replaces the layout's, so the share image is set here.
+    image: { url: '/images/og-home.png', alt: 'Rutherford.fr | Closed-loop color control' },
     keywords: ['offset printing glossary', 'color management terms', 'DeltaE', 'makeready', 'closed-loop color control', 'G7', 'ISO 12647-2'],
   });
 }

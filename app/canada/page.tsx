@@ -4,8 +4,9 @@ import { REGIONS } from '@/data/regions';
 
 const region = REGIONS['canada'];
 
-// Like /usa: North America SEO consolidates on the international domain.
-const CANONICAL = `https://go.colorloop.ai/${region.slug}`;
+// colorloop.ai has no Canada page, so this page is its own canonical on
+// rutherford.fr (and is listed in the rutherford.fr sitemap).
+const CANONICAL = `https://rutherford.fr/${region.slug}`;
 
 export const metadata: Metadata = {
   title: region.metaTitle,
@@ -24,7 +25,7 @@ const JSON_LD = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   name: 'Rutherford',
-  url: 'https://go.colorloop.ai/canada',
+  url: CANONICAL,
   description:
     'Closed-loop color control and CIP3/CIP4 ink presetting for offset printers in Canada. G7-anchored, retrofit to all press brands, support in English and French.',
   areaServed: ['Canada', 'United States'],

@@ -4,9 +4,9 @@ import { categoryLabel } from '@/lib/blog-categories';
 import { SiteFooter } from '@/components/site-footer';
 import { useLanguage, type Locale } from '@/components/language-provider';
 import { SiteNav } from '@/components/site-nav';
-import type { BlogArticle } from '@/lib/blog';
+import type { BlogCard } from '@/lib/blog';
 
-export function BlogIndexPage({ articles }: { articles: BlogArticle[] }) {
+export function BlogIndexPage({ articles }: { articles: BlogCard[] }) {
   const { locale } = useLanguage();
   const copy: Record<Locale, { kicker: string; title: string; subtitle: string; indexed: string; search: string; all: string; noResults: string; dateLocale: string }> = {
     en: { kicker: 'Rutherford Journal', title: 'Our Articles', subtitle: 'News, case studies, product releases, testimonials and practical insights from the print floor.', indexed: 'articles', search: 'Search articles', all: 'All', noResults: 'No articles match your search.', dateLocale: 'en-GB' },
@@ -93,7 +93,7 @@ export function BlogIndexPage({ articles }: { articles: BlogArticle[] }) {
                 return (
                   <a className="blog-row" key={article.slug} href={href} aria-label={title}>
                     <span className="blog-row-media">
-                      {article.image ? <img src={article.image} alt="" loading="lazy" /> : null}
+                      {article.image ? <img src={article.image} alt={title} loading="lazy" /> : null}
                     </span>
                     <span className="blog-row-body">
                       <span className="blog-row-meta">

@@ -8,7 +8,7 @@ export const OFFSET360_FAQ_BY_LOCALE: Record<Locale, Offset360Faq[]> = {
   en: [
     {
       q: 'What is Offset360?',
-      a: 'Offset360 is the X-Rite and Rutherford closed-loop color bundle for sheetfed offset. It pairs IntelliTrax2 scanning, MeasureColor process control and Rutherford ColorLoop closed-loop correction into one press-side workflow.',
+      a: 'Offset360 is a closed-loop color workflow for sheetfed offset, deployed by Rutherford. It pairs IntelliTrax2 scanning, MeasureColor process control and Rutherford ColorLoop closed-loop correction into one press-side workflow.',
     },
     {
       q: 'How is Offset360 different from buying a new press?',
@@ -30,7 +30,7 @@ export const OFFSET360_FAQ_BY_LOCALE: Record<Locale, Offset360Faq[]> = {
   fr: [
     {
       q: 'Qu’est-ce qu’Offset360 ?',
-      a: 'Offset360 est le bundle couleur closed-loop de X-Rite et Rutherford pour l’offset feuille à feuille. Il associe la lecture IntelliTrax2, le contrôle du process MeasureColor et la correction closed-loop Rutherford ColorLoop dans un seul workflow au pied de la presse.',
+      a: 'Offset360 est un workflow couleur closed-loop pour l’offset feuille à feuille, déployé par Rutherford. Il associe la lecture IntelliTrax2, le contrôle du process MeasureColor et la correction closed-loop Rutherford ColorLoop dans un seul workflow au pied de la presse.',
     },
     {
       q: 'En quoi Offset360 diffère-t-il de l’achat d’une nouvelle presse ?',
@@ -52,7 +52,7 @@ export const OFFSET360_FAQ_BY_LOCALE: Record<Locale, Offset360Faq[]> = {
   de: [
     {
       q: 'Was ist Offset360?',
-      a: 'Offset360 ist das Closed-Loop-Farbpaket von X-Rite und Rutherford für den Bogenoffset. Es verbindet IntelliTrax2-Messung, MeasureColor-Prozesskontrolle und die Closed-Loop-Korrektur von Rutherford ColorLoop in einem Workflow direkt an der Druckmaschine.',
+      a: 'Offset360 ist ein Closed-Loop-Farbworkflow für den Bogenoffset, bereitgestellt von Rutherford. Er verbindet IntelliTrax2-Messung, MeasureColor-Prozesskontrolle und die Closed-Loop-Korrektur von Rutherford ColorLoop in einem Workflow direkt an der Druckmaschine.',
     },
     {
       q: 'Worin unterscheidet sich Offset360 vom Kauf einer neuen Druckmaschine?',
@@ -74,7 +74,7 @@ export const OFFSET360_FAQ_BY_LOCALE: Record<Locale, Offset360Faq[]> = {
   it: [
     {
       q: 'Che cos’è Offset360?',
-      a: 'Offset360 è il bundle colore closed-loop di X-Rite e Rutherford per l’offset foglio. Unisce la lettura IntelliTrax2, il controllo di processo MeasureColor e la correzione closed-loop Rutherford ColorLoop in un unico workflow a bordo macchina.',
+      a: 'Offset360 è un workflow colore closed-loop per l’offset foglio, implementato da Rutherford. Unisce la lettura IntelliTrax2, il controllo di processo MeasureColor e la correzione closed-loop Rutherford ColorLoop in un unico workflow a bordo macchina.',
     },
     {
       q: 'In cosa differisce Offset360 dall’acquisto di una nuova macchina da stampa?',
@@ -96,7 +96,7 @@ export const OFFSET360_FAQ_BY_LOCALE: Record<Locale, Offset360Faq[]> = {
   es: [
     {
       q: '¿Qué es Offset360?',
-      a: 'Offset360 es el bundle de color closed-loop de X-Rite y Rutherford para offset pliego. Combina la lectura IntelliTrax2, el control de proceso MeasureColor y la corrección closed-loop de Rutherford ColorLoop en un único workflow junto a la prensa.',
+      a: 'Offset360 es un workflow de color closed-loop para offset pliego, desplegado por Rutherford. Combina la lectura IntelliTrax2, el control de proceso MeasureColor y la corrección closed-loop de Rutherford ColorLoop en un único workflow junto a la prensa.',
     },
     {
       q: '¿En qué se diferencia Offset360 de comprar una prensa nueva?',
@@ -118,7 +118,7 @@ export const OFFSET360_FAQ_BY_LOCALE: Record<Locale, Offset360Faq[]> = {
   pt: [
     {
       q: 'O que é o Offset360?',
-      a: 'O Offset360 é o bundle de cor closed-loop da X-Rite e da Rutherford para offset de folha. Combina a leitura IntelliTrax2, o controlo de processo MeasureColor e a correção closed-loop do Rutherford ColorLoop num único workflow junto à máquina.',
+      a: 'O Offset360 é um workflow de cor closed-loop para offset de folha, implementado pela Rutherford. Combina a leitura IntelliTrax2, o controlo de processo MeasureColor e a correção closed-loop do Rutherford ColorLoop num único workflow junto à máquina.',
     },
     {
       q: 'Em que difere o Offset360 de comprar uma máquina nova?',

@@ -4848,10 +4848,6 @@
       },
       {
         "type": "p",
-        "text": "The free courses in the [Rutherford PPWR Academy](/academy) go through these topics in more detail."
-      },
-      {
-        "type": "p",
         "text": "This article is a simplified summary for training purposes, not legal advice. The binding reference is the official text of Regulation (EU) 2025/40 and its implementing and delegated acts."
       }
     ],
@@ -4975,10 +4971,6 @@
           },
           {
             "type": "p",
-            "text": "Les cours gratuits de la [Rutherford PPWR Academy](/academy) approfondissent ces sujets."
-          },
-          {
-            "type": "p",
             "text": "Cet article est un résumé simplifié à visée pédagogique, pas un avis juridique. La référence qui fait foi est le texte officiel du règlement (UE) 2025/40 et de ses actes d’exécution et délégués."
           }
         ]
@@ -5093,10 +5085,6 @@
               "Prüfen Sie für jeden Recyclingweg, auf den Sie sich stützen, ob er die Schwelle für Recycling in großem Maßstab für dieses Material und diese Verpackungskategorie erreichen kann",
               "Stellen Sie sicher, dass Ihre Produktionsmessdaten exportierbar, zeitgestempelt und einer bestimmten Auflage zuordenbar sind"
             ]
-          },
-          {
-            "type": "p",
-            "text": "Die kostenlosen Kurse der [Rutherford PPWR Academy](/academy) behandeln diese Themen ausführlicher."
           },
           {
             "type": "p",
@@ -5217,10 +5205,6 @@
           },
           {
             "type": "p",
-            "text": "I corsi gratuiti della [Rutherford PPWR Academy](/academy) approfondiscono questi argomenti."
-          },
-          {
-            "type": "p",
             "text": "Questo articolo è una sintesi semplificata a scopo formativo, non una consulenza legale. Il riferimento vincolante è il testo ufficiale del Regolamento (UE) 2025/40 e dei suoi atti di esecuzione e delegati."
           }
         ]
@@ -5338,10 +5322,6 @@
           },
           {
             "type": "p",
-            "text": "Los cursos gratuitos de la [Rutherford PPWR Academy](/academy) tratan estos temas con más detalle."
-          },
-          {
-            "type": "p",
             "text": "Este artículo es un resumen simplificado con fines formativos, no asesoramiento jurídico. La referencia vinculante es el texto oficial del Reglamento (UE) 2025/40 y sus actos de ejecución y delegados."
           }
         ]
@@ -5456,10 +5436,6 @@
               "Para cada via de reciclagem de que depende, verifique se consegue cumprir o limiar de reciclagem em escala para esse material e categoria de embalagem",
               "Garanta que os seus dados de medição da produção são exportáveis, datados e rastreáveis até uma tiragem específica"
             ]
-          },
-          {
-            "type": "p",
-            "text": "Os cursos gratuitos da [Rutherford PPWR Academy](/academy) aprofundam estes temas."
           },
           {
             "type": "p",
@@ -12060,20 +12036,20 @@
   {
     "slug": "offset360-closed-loop-bundle",
     "title": "Offset360",
-    "excerpt": "The X-Rite + Rutherford closed-loop bundle for sheetfed offset. Discover the dedicated page.",
-    "lead": "Offset360 is the X-Rite + Rutherford bundle that pairs IntelliTrax2 scanning, MeasureColor reporting and Rutherford ColorLoop closed-loop control into a single workflow for sheetfed offset printing. The dedicated landing page is at rutherford.fr/offset360.",
+    "excerpt": "A closed-loop workflow for sheetfed offset, deployed by Rutherford. Discover the dedicated page.",
+    "lead": "Offset360 is a closed-loop workflow, deployed by Rutherford, that pairs IntelliTrax2 scanning, MeasureColor reporting and Rutherford ColorLoop closed-loop control for sheetfed offset printing. The dedicated landing page is at rutherford.fr/offset360.",
     "image": "/images/Bundle Rutherford-4.jpg",
     "publishedAt": "2026-05-26",
     "category": "Rutherford Insights",
     "paragraphs": [
       "Offset360 is not a new product. It is a bundle, a packaged way to deploy three best-of-breed pieces of color technology that have lived in different conversations for too long. IntelliTrax2 measures, MeasureColor reports, Rutherford ColorLoop closes the loop on the console. Together they form a single, opinionated workflow for sheetfed offset.",
-      "The bundle was built jointly by X-Rite and Rutherford for a specific reason: most printers already own the measurement device, sometimes the software, but they rarely have a working closed-loop on the press. The result is that color is measured, reports are generated, audits are filed, but the operator still chases the color manually at the start of every job. Offset360 was designed to fix that gap.",
+      "The bundle exists for a specific reason: most printers already own the measurement device, sometimes the software, but they rarely have a working closed-loop on the press. The result is that color is measured, reports are generated, audits are filed, but the operator still chases the color manually at the start of every job. Offset360 was designed to fix that gap.",
       "IntelliTrax2 is the desktop spectrophotometer that does the scanning. It reads a full color bar in under ten seconds, at 45°/0° geometry, supporting M0, M1 and M3 conditions in a single pass. Color bars can go down to 2 mm. It is the de-facto press-side scanner across the European packaging industry.",
       "MeasureColor is the production color management platform, now part of X-Rite since the ColorWare acquisition in November 2024. It aggregates measurement data from the press, the proof and the brand standard, computes ΔE in real time, and produces audit-ready reports in PQX, CXF and CGATS formats. For a brand owner, MeasureColor is the layer that converts press data into something the supply chain can act on.",
       "Rutherford ColorLoop is the closed-loop layer. It takes the deltas computed by MeasureColor, converts them into ink-key corrections, and pushes them directly to the press console. The operator validates and continues. The loop is closed, the color OK is reached faster, and the press stays in spec across the run. ColorLoop is also what makes the bundle press-agnostic, Heidelberg, Komori, Koenig & Bauer, Manroland, Mitsubishi, Ryobi all integrate.",
-      "On the press floor, the impact is measurable on three numbers: makeready waste comes down (typically around 50 percent on shops that adopt the loop discipline), setup time drops by roughly a third because key corrections happen automatically instead of by ear, and in-run color stability holds below ΔE 2 once the loop is running. The fourth, less visible number, is traceability, every sheet, every measurement, every correction is logged.",
+      "On the press floor, the impact is measurable on three numbers: makeready waste comes down (up to 65 percent less waste, the figure published for ColorLoop), makeready time drops by up to 45 percent because key corrections happen automatically instead of by ear, and in-run color stability holds below ΔE 2 once the loop is running. The fourth, less visible number, is traceability, every sheet, every measurement, every correction is logged.",
       "Offset360 is built for packaging converters who serve brand owners with strict color tolerances, for commercial offset shops running short-to-medium jobs where setup time dominates the cost structure, and for brand owners who want certainty that their color is reproducible across plants and suppliers. It works at its best where the entire chain, proof, plate, press, audit, is treated as one system rather than three.",
-      "The dedicated Offset360 landing page on rutherford.fr explains the bundle, the workflow, and the audiences in detail. It also links back to X-Rite's official Offset360 solution page for the product specs, datasheets and the X-Rite side of the support story. If you want to evaluate Offset360 on your own machine, the fastest entry point is the console validation form on rutherford.fr, send a few photos of your console and the press, and we come back with a scope tailored to the machines, the jobs and the brand standards on the floor."
+      "The dedicated Offset360 landing page on rutherford.fr explains the bundle, the workflow, and the audiences in detail. It also links back to X-Rite's official Offset360 solution page for the product specs and datasheets. If you want to evaluate Offset360 on your own machine, the fastest entry point is the console validation form on rutherford.fr, send a few photos of your console and the press, and we come back with a scope tailored to the machines, the jobs and the brand standards on the floor."
     ],
     "originalUrl": "https://rutherford.fr/offset360",
     "sources": [
@@ -12106,8 +12082,8 @@
     "i18n": {
       "fr": {
         "title": "Offset360",
-        "excerpt": "Le bundle closed-loop X-Rite + Rutherford pour l’offset feuille à feuille. Découvrez la page dédiée.",
-        "lead": "Offset360 est le bundle X-Rite + Rutherford qui associe la lecture IntelliTrax2, le reporting MeasureColor et le contrôle closed-loop Rutherford ColorLoop dans un seul workflow pour l’offset feuille à feuille. La page dédiée se trouve sur rutherford.fr/offset360.",
+        "excerpt": "Un workflow closed-loop pour l’offset feuille à feuille, déployé par Rutherford. Découvrez la page dédiée.",
+        "lead": "Offset360 est un workflow closed-loop, déployé par Rutherford, qui associe la lecture IntelliTrax2, le reporting MeasureColor et le contrôle closed-loop Rutherford ColorLoop pour l’offset feuille à feuille. La page dédiée se trouve sur rutherford.fr/offset360.",
         "body": [
           {
             "type": "p",
@@ -12115,7 +12091,7 @@
           },
           {
             "type": "p",
-            "text": "Le bundle a été construit conjointement par X-Rite et Rutherford pour une raison précise : la plupart des imprimeurs possèdent déjà le dispositif de mesure, parfois le logiciel, mais ils disposent rarement d’un closed-loop opérationnel sur la presse. Résultat : la couleur est mesurée, les rapports sont générés, les audits sont classés, mais le conducteur court toujours après la couleur à la main au démarrage de chaque travail. Offset360 a été conçu pour combler ce manque."
+            "text": "Le bundle existe pour une raison précise : la plupart des imprimeurs possèdent déjà le dispositif de mesure, parfois le logiciel, mais ils disposent rarement d’un closed-loop opérationnel sur la presse. Résultat : la couleur est mesurée, les rapports sont générés, les audits sont classés, mais le conducteur court toujours après la couleur à la main au démarrage de chaque travail. Offset360 a été conçu pour combler ce manque."
           },
           {
             "type": "p",
@@ -12131,7 +12107,7 @@
           },
           {
             "type": "p",
-            "text": "Dans l’atelier, l’impact se mesure sur trois chiffres : la gâche au calage diminue (généralement d’environ 50 % chez les imprimeurs qui adoptent la discipline de la boucle), le temps de calage baisse d’environ un tiers parce que les corrections de vis se font automatiquement plutôt qu’à l’œil, et la stabilité couleur en tirage reste sous ΔE 2 une fois la boucle en fonctionnement. Le quatrième chiffre, moins visible, est la traçabilité : chaque feuille, chaque mesure, chaque correction est enregistrée."
+            "text": "Dans l’atelier, l’impact se mesure sur trois chiffres : la gâche au calage diminue (jusqu’à 65 % de gâche en moins, le chiffre publié pour ColorLoop), le temps de calage baisse jusqu’à 45 % parce que les corrections de vis se font automatiquement plutôt qu’à l’œil, et la stabilité couleur en tirage reste sous ΔE 2 une fois la boucle en fonctionnement. Le quatrième chiffre, moins visible, est la traçabilité : chaque feuille, chaque mesure, chaque correction est enregistrée."
           },
           {
             "type": "p",
@@ -12139,14 +12115,14 @@
           },
           {
             "type": "p",
-            "text": "La page dédiée Offset360 sur rutherford.fr détaille le bundle, le workflow et les publics concernés. Elle renvoie aussi vers la page officielle de la solution Offset360 chez X-Rite pour les spécifications produit, les fiches techniques et le volet support côté X-Rite. Si vous souhaitez évaluer Offset360 sur votre propre machine, le point d’entrée le plus rapide est le formulaire de validation console sur rutherford.fr : envoyez quelques photos de votre console et de la presse, et nous revenons vers vous avec un périmètre adapté aux machines, aux travaux et aux standards de marque de votre atelier."
+            "text": "La page dédiée Offset360 sur rutherford.fr détaille le bundle, le workflow et les publics concernés. Elle renvoie aussi vers la page officielle de la solution Offset360 chez X-Rite pour les spécifications produit et les fiches techniques. Si vous souhaitez évaluer Offset360 sur votre propre machine, le point d’entrée le plus rapide est le formulaire de validation console sur rutherford.fr : envoyez quelques photos de votre console et de la presse, et nous revenons vers vous avec un périmètre adapté aux machines, aux travaux et aux standards de marque de votre atelier."
           }
         ]
       },
       "de": {
         "title": "Offset360",
-        "excerpt": "Das Closed-Loop-Paket von X-Rite + Rutherford für den Bogenoffset. Entdecken Sie die eigene Seite.",
-        "lead": "Offset360 ist das Paket von X-Rite + Rutherford, das IntelliTrax2-Scanning, MeasureColor-Reporting und die Closed-Loop-Regelung von Rutherford ColorLoop zu einem einzigen Workflow für den Bogenoffsetdruck verbindet. Die eigene Landingpage finden Sie unter rutherford.fr/offset360.",
+        "excerpt": "Ein Closed-Loop-Workflow für den Bogenoffset, bereitgestellt von Rutherford. Entdecken Sie die eigene Seite.",
+        "lead": "Offset360 ist ein Closed-Loop-Workflow, bereitgestellt von Rutherford, der IntelliTrax2-Scanning, MeasureColor-Reporting und die Closed-Loop-Regelung von Rutherford ColorLoop für den Bogenoffsetdruck verbindet. Die eigene Landingpage finden Sie unter rutherford.fr/offset360.",
         "body": [
           {
             "type": "p",
@@ -12154,7 +12130,7 @@
           },
           {
             "type": "p",
-            "text": "Das Paket wurde von X-Rite und Rutherford aus einem bestimmten Grund gemeinsam entwickelt: Die meisten Druckereien besitzen bereits das Messgerät, manchmal die Software, aber selten einen funktionierenden Closed-Loop an der Maschine. Das Ergebnis: Farbe wird gemessen, Berichte werden erzeugt, Audits werden abgelegt, aber der Bediener läuft der Farbe zu Beginn jedes Auftrags immer noch von Hand hinterher. Offset360 wurde entwickelt, um diese Lücke zu schließen."
+            "text": "Das Paket gibt es aus einem bestimmten Grund: Die meisten Druckereien besitzen bereits das Messgerät, manchmal die Software, aber selten einen funktionierenden Closed-Loop an der Maschine. Das Ergebnis: Farbe wird gemessen, Berichte werden erzeugt, Audits werden abgelegt, aber der Bediener läuft der Farbe zu Beginn jedes Auftrags immer noch von Hand hinterher. Offset360 wurde entwickelt, um diese Lücke zu schließen."
           },
           {
             "type": "p",
@@ -12170,7 +12146,7 @@
           },
           {
             "type": "p",
-            "text": "Im Drucksaal ist die Wirkung an drei Zahlen messbar: Die Einrichtungs-Makulatur sinkt (typischerweise um rund 50 Prozent in Betrieben, die die Regelkreisdisziplin übernehmen), die Einrichtungszeit fällt um etwa ein Drittel, weil die Korrekturen der Farbzonenschrauben automatisch statt nach Gefühl erfolgen, und die Farbstabilität im Fortdruck bleibt unter ΔE 2, sobald der Regelkreis läuft. Die vierte, weniger sichtbare Zahl ist die Rückverfolgbarkeit: Jeder Bogen, jede Messung, jede Korrektur wird protokolliert."
+            "text": "Im Drucksaal ist die Wirkung an drei Zahlen messbar: Die Einrichtungs-Makulatur sinkt (bis zu 65 Prozent weniger Makulatur, die für ColorLoop veröffentlichte Zahl), die Einrichtungszeit fällt um bis zu 45 Prozent, weil die Korrekturen der Farbzonenschrauben automatisch statt nach Gefühl erfolgen, und die Farbstabilität im Fortdruck bleibt unter ΔE 2, sobald der Regelkreis läuft. Die vierte, weniger sichtbare Zahl ist die Rückverfolgbarkeit: Jeder Bogen, jede Messung, jede Korrektur wird protokolliert."
           },
           {
             "type": "p",
@@ -12178,14 +12154,14 @@
           },
           {
             "type": "p",
-            "text": "Die eigene Offset360-Landingpage auf rutherford.fr erklärt das Paket, den Workflow und die Zielgruppen im Detail. Sie verlinkt außerdem auf die offizielle Offset360-Lösungsseite von X-Rite für Produktspezifikationen, Datenblätter und die X-Rite-Seite des Supports. Wenn Sie Offset360 auf Ihrer eigenen Maschine bewerten möchten, ist der schnellste Einstieg das Formular zur Pultvalidierung auf rutherford.fr: Senden Sie ein paar Fotos Ihres Pults und der Maschine, und wir kommen mit einem Umfang zurück, der auf die Maschinen, die Aufträge und die Markenstandards in Ihrem Saal zugeschnitten ist."
+            "text": "Die eigene Offset360-Landingpage auf rutherford.fr erklärt das Paket, den Workflow und die Zielgruppen im Detail. Sie verlinkt außerdem auf die offizielle Offset360-Lösungsseite von X-Rite für Produktspezifikationen und Datenblätter. Wenn Sie Offset360 auf Ihrer eigenen Maschine bewerten möchten, ist der schnellste Einstieg das Formular zur Pultvalidierung auf rutherford.fr: Senden Sie ein paar Fotos Ihres Pults und der Maschine, und wir kommen mit einem Umfang zurück, der auf die Maschinen, die Aufträge und die Markenstandards in Ihrem Saal zugeschnitten ist."
           }
         ]
       },
       "it": {
         "title": "Offset360",
-        "excerpt": "Il pacchetto closed-loop X-Rite + Rutherford per l’offset foglio. Scopri la pagina dedicata.",
-        "lead": "Offset360 è il pacchetto X-Rite + Rutherford che unisce la scansione IntelliTrax2, la reportistica MeasureColor e il controllo closed-loop Rutherford ColorLoop in un unico workflow per la stampa offset foglio. La landing page dedicata è su rutherford.fr/offset360.",
+        "excerpt": "Un workflow closed-loop per l’offset foglio, implementato da Rutherford. Scopri la pagina dedicata.",
+        "lead": "Offset360 è un workflow closed-loop, implementato da Rutherford, che unisce la scansione IntelliTrax2, la reportistica MeasureColor e il controllo closed-loop Rutherford ColorLoop per la stampa offset foglio. La landing page dedicata è su rutherford.fr/offset360.",
         "body": [
           {
             "type": "p",
@@ -12193,7 +12169,7 @@
           },
           {
             "type": "p",
-            "text": "Il pacchetto è stato costruito insieme da X-Rite e Rutherford per una ragione precisa: la maggior parte degli stampatori possiede già il dispositivo di misura, a volte anche il software, ma raramente ha un closed-loop funzionante in macchina. Il risultato è che il colore viene misurato, i report generati, gli audit archiviati, ma l’operatore insegue ancora il colore a mano all’inizio di ogni lavoro. Offset360 è stato pensato per colmare quel divario."
+            "text": "Il pacchetto esiste per una ragione precisa: la maggior parte degli stampatori possiede già il dispositivo di misura, a volte anche il software, ma raramente ha un closed-loop funzionante in macchina. Il risultato è che il colore viene misurato, i report generati, gli audit archiviati, ma l’operatore insegue ancora il colore a mano all’inizio di ogni lavoro. Offset360 è stato pensato per colmare quel divario."
           },
           {
             "type": "p",
@@ -12209,7 +12185,7 @@
           },
           {
             "type": "p",
-            "text": "In sala stampa l’impatto si misura su tre numeri: lo scarto di avviamento cala (in genere intorno al 50% negli stabilimenti che adottano la disciplina del closed-loop), il tempo di avviamento scende di circa un terzo perché le correzioni delle chiavi avvengono in automatico invece che a orecchio, e la stabilità del colore in tiratura resta sotto ΔE 2 una volta che l’anello è in funzione. Il quarto numero, meno visibile, è la tracciabilità: ogni foglio, ogni misura, ogni correzione viene registrata."
+            "text": "In sala stampa l’impatto si misura su tre numeri: lo scarto di avviamento cala (fino al 65% di scarto in meno, la cifra pubblicata per ColorLoop), il tempo di avviamento scende fino al 45% perché le correzioni delle chiavi avvengono in automatico invece che a orecchio, e la stabilità del colore in tiratura resta sotto ΔE 2 una volta che l’anello è in funzione. Il quarto numero, meno visibile, è la tracciabilità: ogni foglio, ogni misura, ogni correzione viene registrata."
           },
           {
             "type": "p",
@@ -12217,14 +12193,14 @@
           },
           {
             "type": "p",
-            "text": "La landing page dedicata a Offset360 su rutherford.fr spiega nel dettaglio il pacchetto, il workflow e i destinatari. Rimanda anche alla pagina ufficiale della soluzione Offset360 di X-Rite per le specifiche di prodotto, le schede tecniche e il lato X-Rite dell’assistenza. Per valutare Offset360 sulla propria macchina, il punto d’ingresso più rapido è il modulo di validazione del pulpito su rutherford.fr: bastano qualche foto del pulpito e della macchina, e rispondiamo con una proposta su misura per le macchine, i lavori e gli standard dei brand presenti in reparto."
+            "text": "La landing page dedicata a Offset360 su rutherford.fr spiega nel dettaglio il pacchetto, il workflow e i destinatari. Rimanda anche alla pagina ufficiale della soluzione Offset360 di X-Rite per le specifiche di prodotto e le schede tecniche. Per valutare Offset360 sulla propria macchina, il punto d’ingresso più rapido è il modulo di validazione del pulpito su rutherford.fr: bastano qualche foto del pulpito e della macchina, e rispondiamo con una proposta su misura per le macchine, i lavori e gli standard dei brand presenti in reparto."
           }
         ]
       },
       "es": {
         "title": "Offset360",
-        "excerpt": "El paquete closed-loop X-Rite + Rutherford para offset de pliego. Descubra la página dedicada.",
-        "lead": "Offset360 es el paquete X-Rite + Rutherford que reúne el escaneo IntelliTrax2, los informes de MeasureColor y el control closed-loop de Rutherford ColorLoop en un único flujo de trabajo para la impresión offset de pliego. La página dedicada está en rutherford.fr/offset360.",
+        "excerpt": "Un flujo de trabajo closed-loop para offset de pliego, desplegado por Rutherford. Descubra la página dedicada.",
+        "lead": "Offset360 es un flujo de trabajo closed-loop, desplegado por Rutherford, que reúne el escaneo IntelliTrax2, los informes de MeasureColor y el control closed-loop de Rutherford ColorLoop para la impresión offset de pliego. La página dedicada está en rutherford.fr/offset360.",
         "body": [
           {
             "type": "p",
@@ -12232,7 +12208,7 @@
           },
           {
             "type": "p",
-            "text": "El paquete lo construyeron conjuntamente X-Rite y Rutherford por una razón concreta: la mayoría de los impresores ya tienen el dispositivo de medición, a veces el software, pero rara vez tienen un closed-loop operativo en la prensa. El resultado es que el color se mide, se generan informes, se archivan auditorías, pero el maquinista sigue persiguiendo el color a mano al principio de cada trabajo. Offset360 se diseñó para cerrar esa brecha."
+            "text": "El paquete existe por una razón concreta: la mayoría de los impresores ya tienen el dispositivo de medición, a veces el software, pero rara vez tienen un closed-loop operativo en la prensa. El resultado es que el color se mide, se generan informes, se archivan auditorías, pero el maquinista sigue persiguiendo el color a mano al principio de cada trabajo. Offset360 se diseñó para cerrar esa brecha."
           },
           {
             "type": "p",
@@ -12248,7 +12224,7 @@
           },
           {
             "type": "p",
-            "text": "En la sala de prensa, el impacto se mide en tres números: el desperdicio de puesta a punto baja (normalmente en torno a un 50 % en los talleres que adoptan la disciplina del lazo), el tiempo de puesta a punto se reduce aproximadamente un tercio porque las correcciones de llaves se hacen automáticamente y no de oído, y la estabilidad del color en tirada se mantiene por debajo de ΔE 2 una vez que el lazo está en marcha. El cuarto número, menos visible, es la trazabilidad: cada pliego, cada medición, cada corrección quedan registrados."
+            "text": "En la sala de prensa, el impacto se mide en tres números: el desperdicio de puesta a punto baja (hasta un 65 % menos de desperdicio, la cifra publicada para ColorLoop), el tiempo de puesta a punto se reduce hasta un 45 % porque las correcciones de llaves se hacen automáticamente y no de oído, y la estabilidad del color en tirada se mantiene por debajo de ΔE 2 una vez que el lazo está en marcha. El cuarto número, menos visible, es la trazabilidad: cada pliego, cada medición, cada corrección quedan registrados."
           },
           {
             "type": "p",
@@ -12256,14 +12232,14 @@
           },
           {
             "type": "p",
-            "text": "La página dedicada a Offset360 en rutherford.fr explica el paquete, el flujo de trabajo y los públicos en detalle. También enlaza con la página oficial de la solución Offset360 de X-Rite para las especificaciones del producto, las fichas técnicas y la parte de X-Rite del soporte. Si quiere evaluar Offset360 en su propia máquina, la entrada más rápida es el formulario de validación de consola en rutherford.fr: envíe unas fotos de su consola y de la prensa, y le responderemos con un alcance adaptado a las máquinas, los trabajos y los estándares de marca de su taller."
+            "text": "La página dedicada a Offset360 en rutherford.fr explica el paquete, el flujo de trabajo y los públicos en detalle. También enlaza con la página oficial de la solución Offset360 de X-Rite para las especificaciones del producto y las fichas técnicas. Si quiere evaluar Offset360 en su propia máquina, la entrada más rápida es el formulario de validación de consola en rutherford.fr: envíe unas fotos de su consola y de la prensa, y le responderemos con un alcance adaptado a las máquinas, los trabajos y los estándares de marca de su taller."
           }
         ]
       },
       "pt": {
         "title": "Offset360",
-        "excerpt": "O pacote closed-loop X-Rite + Rutherford para o offset de folha. Descubra a página dedicada.",
-        "lead": "O Offset360 é o pacote X-Rite + Rutherford que reúne a leitura IntelliTrax2, os relatórios MeasureColor e o controlo closed-loop Rutherford ColorLoop num único workflow para a impressão offset de folha. A página dedicada está em rutherford.fr/offset360.",
+        "excerpt": "Um workflow closed-loop para o offset de folha, implementado pela Rutherford. Descubra a página dedicada.",
+        "lead": "O Offset360 é um workflow closed-loop, implementado pela Rutherford, que reúne a leitura IntelliTrax2, os relatórios MeasureColor e o controlo closed-loop Rutherford ColorLoop para a impressão offset de folha. A página dedicada está em rutherford.fr/offset360.",
         "body": [
           {
             "type": "p",
@@ -12271,7 +12247,7 @@
           },
           {
             "type": "p",
-            "text": "O pacote foi construído em conjunto pela X-Rite e pela Rutherford por uma razão concreta: a maioria das gráficas já tem o equipamento de medição, por vezes o software, mas raramente tem um closed-loop a funcionar na máquina. O resultado é que a cor é medida, os relatórios são gerados, as auditorias são arquivadas, mas o operador continua a perseguir a cor à mão no início de cada trabalho. O Offset360 foi concebido para fechar essa lacuna."
+            "text": "O pacote existe por uma razão concreta: a maioria das gráficas já tem o equipamento de medição, por vezes o software, mas raramente tem um closed-loop a funcionar na máquina. O resultado é que a cor é medida, os relatórios são gerados, as auditorias são arquivadas, mas o operador continua a perseguir a cor à mão no início de cada trabalho. O Offset360 foi concebido para fechar essa lacuna."
           },
           {
             "type": "p",
@@ -12287,7 +12263,7 @@
           },
           {
             "type": "p",
-            "text": "Na sala de impressão, o impacto mede-se em três números: a maculatura de acerto desce (normalmente cerca de 50 por cento nas gráficas que adotam a disciplina do ciclo), o tempo de acerto cai aproximadamente um terço porque as correções das chaves acontecem automaticamente em vez de a olho, e a estabilidade da cor em tiragem mantém-se abaixo de ΔE 2 assim que o ciclo está em funcionamento. O quarto número, menos visível, é a rastreabilidade: cada folha, cada medição, cada correção fica registada."
+            "text": "Na sala de impressão, o impacto mede-se em três números: a maculatura de acerto desce (até 65 por cento menos maculatura, o número publicado para o ColorLoop), o tempo de acerto cai até 45 por cento porque as correções das chaves acontecem automaticamente em vez de a olho, e a estabilidade da cor em tiragem mantém-se abaixo de ΔE 2 assim que o ciclo está em funcionamento. O quarto número, menos visível, é a rastreabilidade: cada folha, cada medição, cada correção fica registada."
           },
           {
             "type": "p",
@@ -12295,7 +12271,7 @@
           },
           {
             "type": "p",
-            "text": "A página dedicada ao Offset360 em rutherford.fr explica em detalhe o pacote, o workflow e os públicos a que se destina. Remete também para a página oficial da solução Offset360 da X-Rite, com as especificações do produto, as fichas técnicas e a vertente X-Rite do suporte. Se quiser avaliar o Offset360 na sua própria máquina, o ponto de entrada mais rápido é o formulário de validação de consola em rutherford.fr: envie algumas fotografias da consola e da máquina, e voltamos com um âmbito ajustado às máquinas, aos trabalhos e aos padrões de marca presentes na sala."
+            "text": "A página dedicada ao Offset360 em rutherford.fr explica em detalhe o pacote, o workflow e os públicos a que se destina. Remete também para a página oficial da solução Offset360 da X-Rite, com as especificações do produto e as fichas técnicas. Se quiser avaliar o Offset360 na sua própria máquina, o ponto de entrada mais rápido é o formulário de validação de consola em rutherford.fr: envie algumas fotografias da consola e da máquina, e voltamos com um âmbito ajustado às máquinas, aos trabalhos e aos padrões de marca presentes na sala."
           }
         ]
       }

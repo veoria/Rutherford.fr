@@ -3,10 +3,10 @@ import { ColorLoopPage } from '@/components/colorloop-page';
 import { COLORLOOP_FAQ } from '@/data/colorloop-faq';
 import '@/app/offset360/offset360.css';
 
-// ColorLoop product page. Canonical lives on the international ColorLoop
-// domain (go.colorloop.ai), same strategy as /usa and /canada; rutherford.fr
-// serves the mirror. colorloop.ai (root) stays reserved for the user platform.
-const CANONICAL = 'https://go.colorloop.ai/colorloop';
+// ColorLoop product page. The official ColorLoop page is colorloop.ai (Hugues,
+// 14 Dec 2026): it holds the latest content and figures, so the canonical points
+// at its root, the product page; rutherford.fr/colorloop serves the mirror.
+const CANONICAL = 'https://colorloop.ai/';
 
 export const metadata: Metadata = {
   title: 'ColorLoop | AI-powered color control for offset printing',
@@ -40,7 +40,7 @@ const SOFTWARE_JSON_LD = {
   applicationCategory: 'BusinessApplication',
   operatingSystem: 'Windows 11',
   url: CANONICAL,
-  sameAs: ['https://colorloop.ai/', 'https://rutherford.fr/colorloop'],
+  sameAs: ['https://rutherford.fr/colorloop'],
   description:
     'AI-powered color control software for offset sheetfed printing. Automates job setup, optimizes makeready with adaptive corrections and learns continuously, with complete MeasureColor and IntelliTrax2 integration.',
   publisher: {

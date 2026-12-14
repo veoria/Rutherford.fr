@@ -34,6 +34,10 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      // English lives at the root (no /en prefix): old or guessed /en URLs land on the same page.
+      { source: '/en', destination: '/', permanent: true },
+      { source: '/en/:path*', destination: '/:path*', permanent: true },
+
       { source: '/products.html', destination: '/#colorloop', permanent: true },
       {
         source: '/products-cip3-preset-and-closed-loop-for-packaging-commercial-printer-offset-sheetfed.html',
