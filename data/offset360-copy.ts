@@ -41,7 +41,6 @@ export type Offset360Copy = {
   ctaTitle: string;
   ctaBody: string;
   ctaPrimary: string;
-  ctaSecondary: string;
   breadcrumbHome: string;
   photoAlts: { problem: string };
   /** ColorLoop-first variant (served on colorloop.* hosts, or with ?colorloop=1). */
@@ -125,7 +124,7 @@ export const OFFSET360_COPY: Record<Locale, Offset360Copy> = {
     roiPrefix: 'up to ',
     roiSub:
       'lower initial cost than a new measurement setup, Offset360 modernizes color control through flexible financing, with no new-press investment.',
-    numberLabels: ['Makeready waste, up to', 'Setup time, up to', 'In-run color stability', 'Traceable sheets'],
+    numberLabels: ['Makeready waste', 'Setup time', 'In-run color stability', 'Traceable sheets'],
     deployEyebrow: 'How we deploy it',
     deployTitle: 'A guided rollout, not a drop-shipment.',
     process: [
@@ -162,7 +161,6 @@ export const OFFSET360_COPY: Record<Locale, Offset360Copy> = {
     ctaBody:
       'Every uncontrolled makeready costs sheets, ink and press time. Check your press eligibility for free: a few photos, two minutes, answer within one business day.',
     ctaPrimary: 'Test your eligibility for free',
-    ctaSecondary: 'Learn more on X-Rite',
     breadcrumbHome: 'Home',
     photoAlts: {
       problem: 'Operator checking a printed sheet at the console, IntelliTrax2 scanner in the foreground',
@@ -250,7 +248,7 @@ export const OFFSET360_COPY: Record<Locale, Offset360Copy> = {
     roiPrefix: 'jusqu’à ',
     roiSub:
       'de coût initial en moins par rapport à un nouveau système de mesure. Offset360 modernise le contrôle couleur grâce à un financement flexible, sans investir dans une nouvelle presse.',
-    numberLabels: ['Gâche au calage, jusqu’à', 'Temps de calage, jusqu’à', 'Stabilité couleur en tirage', 'Feuilles traçables'],
+    numberLabels: ['Gâche au calage', 'Temps de calage', 'Stabilité couleur en tirage', 'Feuilles traçables'],
     deployEyebrow: 'Le déploiement',
     deployTitle: 'Un déploiement accompagné, pas une simple livraison.',
     process: [
@@ -287,7 +285,6 @@ export const OFFSET360_COPY: Record<Locale, Offset360Copy> = {
     ctaBody:
       'Chaque calage non maîtrisé coûte des feuilles, de l’encre et du temps machine. Testez gratuitement l’éligibilité de votre presse : quelques photos, deux minutes, réponse sous un jour ouvré.',
     ctaPrimary: 'Testez gratuitement votre éligibilité',
-    ctaSecondary: 'En savoir plus sur X-Rite',
     breadcrumbHome: 'Accueil',
     photoAlts: {
       problem: 'Opérateur contrôlant une feuille imprimée au pupitre, scanner IntelliTrax2 au premier plan',
@@ -375,7 +372,7 @@ export const OFFSET360_COPY: Record<Locale, Offset360Copy> = {
     roiPrefix: 'bis zu ',
     roiSub:
       'geringere Anfangskosten als ein neues Messsystem. Offset360 modernisiert die Farbsteuerung über flexible Finanzierung, ohne Investition in eine neue Druckmaschine.',
-    numberLabels: ['Einrichtungs-Makulatur, bis zu', 'Einrichtungszeit, bis zu', 'Farbstabilität im Fortdruck', 'Rückverfolgbare Bogen'],
+    numberLabels: ['Einrichtungs-Makulatur', 'Einrichtungszeit', 'Farbstabilität im Fortdruck', 'Rückverfolgbare Bogen'],
     deployEyebrow: 'So führen wir es ein',
     deployTitle: 'Ein begleiteter Rollout, keine bloße Lieferung.',
     process: [
@@ -412,7 +409,6 @@ export const OFFSET360_COPY: Record<Locale, Offset360Copy> = {
     ctaBody:
       'Jedes unkontrollierte Einrichten kostet Bogen, Farbe und Maschinenzeit. Prüfen Sie kostenlos die Eignung Ihrer Druckmaschine: ein paar Fotos, zwei Minuten, Antwort innerhalb eines Werktags.',
     ctaPrimary: 'Eignung kostenlos prüfen',
-    ctaSecondary: 'Mehr auf X-Rite erfahren',
     breadcrumbHome: 'Startseite',
     photoAlts: {
       problem: 'Bediener prüft einen Druckbogen am Druckpult, IntelliTrax2-Scanner im Vordergrund',
@@ -500,7 +496,7 @@ export const OFFSET360_COPY: Record<Locale, Offset360Copy> = {
     roiPrefix: 'fino al ',
     roiSub:
       'di costo iniziale in meno rispetto a un nuovo sistema di misura. Offset360 modernizza il controllo colore con un finanziamento flessibile, senza investire in una nuova macchina.',
-    numberLabels: ['Scarto di avviamento, fino al', 'Tempo di avviamento, fino al', 'Stabilità colore in tiratura', 'Fogli tracciabili'],
+    numberLabels: ['Scarto di avviamento', 'Tempo di avviamento', 'Stabilità colore in tiratura', 'Fogli tracciabili'],
     deployEyebrow: 'Come lo implementiamo',
     deployTitle: 'Un rollout guidato, non una semplice consegna.',
     process: [
@@ -537,7 +533,6 @@ export const OFFSET360_COPY: Record<Locale, Offset360Copy> = {
     ctaBody:
       'Ogni avviamento non controllato costa fogli, inchiostro e tempo macchina. Verifichi gratuitamente l’idoneità della sua macchina: qualche foto, due minuti, risposta entro un giorno lavorativo.',
     ctaPrimary: 'Verifica gratuita di idoneità',
-    ctaSecondary: 'Scopri di più su X-Rite',
     breadcrumbHome: 'Home',
     photoAlts: {
       problem: 'Operatore che controlla un foglio stampato al pulpito, scanner IntelliTrax2 in primo piano',
@@ -625,7 +620,7 @@ export const OFFSET360_COPY: Record<Locale, Offset360Copy> = {
     roiPrefix: 'hasta un ',
     roiSub:
       'menos de coste inicial que un nuevo sistema de medición. Offset360 moderniza el control del color con financiación flexible, sin invertir en una prensa nueva.',
-    numberLabels: ['Desperdicio de puesta a punto, hasta', 'Tiempo de puesta a punto, hasta', 'Estabilidad del color en tirada', 'Pliegos trazables'],
+    numberLabels: ['Desperdicio de puesta a punto', 'Tiempo de puesta a punto', 'Estabilidad del color en tirada', 'Pliegos trazables'],
     deployEyebrow: 'Cómo lo desplegamos',
     deployTitle: 'Un despliegue acompañado, no una simple entrega.',
     process: [
@@ -662,7 +657,6 @@ export const OFFSET360_COPY: Record<Locale, Offset360Copy> = {
     ctaBody:
       'Cada puesta a punto sin control cuesta pliegos, tinta y tiempo de máquina. Compruebe gratis si su prensa es apta: unas fotos, dos minutos, respuesta en un día laborable.',
     ctaPrimary: 'Compruebe gratis si su prensa es apta',
-    ctaSecondary: 'Más información en X-Rite',
     breadcrumbHome: 'Inicio',
     photoAlts: {
       problem: 'Operario comprobando un pliego impreso en la consola, escáner IntelliTrax2 en primer plano',
@@ -750,7 +744,7 @@ export const OFFSET360_COPY: Record<Locale, Offset360Copy> = {
     roiPrefix: 'até ',
     roiSub:
       'menos de custo inicial do que um novo sistema de medição. O Offset360 moderniza o controlo de cor com financiamento flexível, sem investir numa máquina nova.',
-    numberLabels: ['Maculatura de acerto, até', 'Tempo de acerto, até', 'Estabilidade de cor na tiragem', 'Folhas rastreáveis'],
+    numberLabels: ['Maculatura de acerto', 'Tempo de acerto', 'Estabilidade de cor na tiragem', 'Folhas rastreáveis'],
     deployEyebrow: 'Como o implementamos',
     deployTitle: 'Uma implementação acompanhada, não uma simples entrega.',
     process: [
@@ -787,7 +781,6 @@ export const OFFSET360_COPY: Record<Locale, Offset360Copy> = {
     ctaBody:
       'Cada acerto sem controlo custa folhas, tinta e tempo de máquina. Verifique gratuitamente a elegibilidade da sua máquina: algumas fotos, dois minutos, resposta num dia útil.',
     ctaPrimary: 'Teste gratuitamente a sua elegibilidade',
-    ctaSecondary: 'Saber mais na X-Rite',
     breadcrumbHome: 'Início',
     photoAlts: {
       problem: 'Operador a verificar uma folha impressa na consola, scanner IntelliTrax2 em primeiro plano',

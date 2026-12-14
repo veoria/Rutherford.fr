@@ -12047,9 +12047,9 @@
       "IntelliTrax2 is the desktop spectrophotometer that does the scanning. It reads a full color bar in under ten seconds, at 45°/0° geometry, supporting M0, M1 and M3 conditions in a single pass. Color bars can go down to 2 mm. It is the de-facto press-side scanner across the European packaging industry.",
       "MeasureColor is the production color management platform, now part of X-Rite since the ColorWare acquisition in November 2024. It aggregates measurement data from the press, the proof and the brand standard, computes ΔE in real time, and produces audit-ready reports in PQX, CXF and CGATS formats. For a brand owner, MeasureColor is the layer that converts press data into something the supply chain can act on.",
       "Rutherford ColorLoop is the closed-loop layer. It takes the deltas computed by MeasureColor, converts them into ink-key corrections, and pushes them directly to the press console. The operator validates and continues. The loop is closed, the color OK is reached faster, and the press stays in spec across the run. ColorLoop is also what makes the bundle press-agnostic, Heidelberg, Komori, Koenig & Bauer, Manroland, Mitsubishi, Ryobi all integrate.",
-      "On the press floor, the impact is measurable on three numbers: makeready waste comes down (up to 65 percent less waste, the figure published for ColorLoop), makeready time drops by up to 45 percent because key corrections happen automatically instead of by ear, and in-run color stability holds below ΔE 2 once the loop is running. The fourth, less visible number, is traceability, every sheet, every measurement, every correction is logged.",
+      "On the press floor, the impact is measurable on three numbers: makeready waste comes down (typically around 50 percent on shops that adopt the loop discipline), setup time drops by roughly a third because key corrections happen automatically instead of by ear, and in-run color stability holds below ΔE 2 once the loop is running. The fourth, less visible number, is traceability, every sheet, every measurement, every correction is logged.",
       "Offset360 is built for packaging converters who serve brand owners with strict color tolerances, for commercial offset shops running short-to-medium jobs where setup time dominates the cost structure, and for brand owners who want certainty that their color is reproducible across plants and suppliers. It works at its best where the entire chain, proof, plate, press, audit, is treated as one system rather than three.",
-      "The dedicated Offset360 landing page on rutherford.fr explains the bundle, the workflow, and the audiences in detail. It also links back to X-Rite's official Offset360 solution page for the product specs and datasheets. If you want to evaluate Offset360 on your own machine, the fastest entry point is the console validation form on rutherford.fr, send a few photos of your console and the press, and we come back with a scope tailored to the machines, the jobs and the brand standards on the floor."
+      "The dedicated Offset360 landing page on rutherford.fr explains the bundle, the workflow, and the audiences in detail. If you want to evaluate Offset360 on your own machine, the fastest entry point is the console validation form on rutherford.fr, send a few photos of your console and the press, and we come back with a scope tailored to the machines, the jobs and the brand standards on the floor."
     ],
     "originalUrl": "https://rutherford.fr/offset360",
     "sources": [
@@ -12107,7 +12107,7 @@
           },
           {
             "type": "p",
-            "text": "Dans l’atelier, l’impact se mesure sur trois chiffres : la gâche au calage diminue (jusqu’à 65 % de gâche en moins, le chiffre publié pour ColorLoop), le temps de calage baisse jusqu’à 45 % parce que les corrections de vis se font automatiquement plutôt qu’à l’œil, et la stabilité couleur en tirage reste sous ΔE 2 une fois la boucle en fonctionnement. Le quatrième chiffre, moins visible, est la traçabilité : chaque feuille, chaque mesure, chaque correction est enregistrée."
+            "text": "Dans l’atelier, l’impact se mesure sur trois chiffres : la gâche au calage diminue (généralement d’environ 50 % chez les imprimeurs qui adoptent la discipline de la boucle), le temps de calage baisse d’environ un tiers parce que les corrections de vis se font automatiquement plutôt qu’à l’œil, et la stabilité couleur en tirage reste sous ΔE 2 une fois la boucle en fonctionnement. Le quatrième chiffre, moins visible, est la traçabilité : chaque feuille, chaque mesure, chaque correction est enregistrée."
           },
           {
             "type": "p",
@@ -12115,7 +12115,7 @@
           },
           {
             "type": "p",
-            "text": "La page dédiée Offset360 sur rutherford.fr détaille le bundle, le workflow et les publics concernés. Elle renvoie aussi vers la page officielle de la solution Offset360 chez X-Rite pour les spécifications produit et les fiches techniques. Si vous souhaitez évaluer Offset360 sur votre propre machine, le point d’entrée le plus rapide est le formulaire de validation console sur rutherford.fr : envoyez quelques photos de votre console et de la presse, et nous revenons vers vous avec un périmètre adapté aux machines, aux travaux et aux standards de marque de votre atelier."
+            "text": "La page dédiée Offset360 sur rutherford.fr détaille le bundle, le workflow et les publics concernés. Si vous souhaitez évaluer Offset360 sur votre propre machine, le point d’entrée le plus rapide est le formulaire de validation console sur rutherford.fr : envoyez quelques photos de votre console et de la presse, et nous revenons vers vous avec un périmètre adapté aux machines, aux travaux et aux standards de marque de votre atelier."
           }
         ]
       },
@@ -12146,7 +12146,7 @@
           },
           {
             "type": "p",
-            "text": "Im Drucksaal ist die Wirkung an drei Zahlen messbar: Die Einrichtungs-Makulatur sinkt (bis zu 65 Prozent weniger Makulatur, die für ColorLoop veröffentlichte Zahl), die Einrichtungszeit fällt um bis zu 45 Prozent, weil die Korrekturen der Farbzonenschrauben automatisch statt nach Gefühl erfolgen, und die Farbstabilität im Fortdruck bleibt unter ΔE 2, sobald der Regelkreis läuft. Die vierte, weniger sichtbare Zahl ist die Rückverfolgbarkeit: Jeder Bogen, jede Messung, jede Korrektur wird protokolliert."
+            "text": "Im Drucksaal ist die Wirkung an drei Zahlen messbar: Die Einrichtungs-Makulatur sinkt (typischerweise um rund 50 Prozent in Betrieben, die die Regelkreisdisziplin übernehmen), die Einrichtungszeit fällt um etwa ein Drittel, weil die Korrekturen der Farbzonenschrauben automatisch statt nach Gefühl erfolgen, und die Farbstabilität im Fortdruck bleibt unter ΔE 2, sobald der Regelkreis läuft. Die vierte, weniger sichtbare Zahl ist die Rückverfolgbarkeit: Jeder Bogen, jede Messung, jede Korrektur wird protokolliert."
           },
           {
             "type": "p",
@@ -12154,7 +12154,7 @@
           },
           {
             "type": "p",
-            "text": "Die eigene Offset360-Landingpage auf rutherford.fr erklärt das Paket, den Workflow und die Zielgruppen im Detail. Sie verlinkt außerdem auf die offizielle Offset360-Lösungsseite von X-Rite für Produktspezifikationen und Datenblätter. Wenn Sie Offset360 auf Ihrer eigenen Maschine bewerten möchten, ist der schnellste Einstieg das Formular zur Pultvalidierung auf rutherford.fr: Senden Sie ein paar Fotos Ihres Pults und der Maschine, und wir kommen mit einem Umfang zurück, der auf die Maschinen, die Aufträge und die Markenstandards in Ihrem Saal zugeschnitten ist."
+            "text": "Die eigene Offset360-Landingpage auf rutherford.fr erklärt das Paket, den Workflow und die Zielgruppen im Detail. Wenn Sie Offset360 auf Ihrer eigenen Maschine bewerten möchten, ist der schnellste Einstieg das Formular zur Pultvalidierung auf rutherford.fr: Senden Sie ein paar Fotos Ihres Pults und der Maschine, und wir kommen mit einem Umfang zurück, der auf die Maschinen, die Aufträge und die Markenstandards in Ihrem Saal zugeschnitten ist."
           }
         ]
       },
@@ -12185,7 +12185,7 @@
           },
           {
             "type": "p",
-            "text": "In sala stampa l’impatto si misura su tre numeri: lo scarto di avviamento cala (fino al 65% di scarto in meno, la cifra pubblicata per ColorLoop), il tempo di avviamento scende fino al 45% perché le correzioni delle chiavi avvengono in automatico invece che a orecchio, e la stabilità del colore in tiratura resta sotto ΔE 2 una volta che l’anello è in funzione. Il quarto numero, meno visibile, è la tracciabilità: ogni foglio, ogni misura, ogni correzione viene registrata."
+            "text": "In sala stampa l’impatto si misura su tre numeri: lo scarto di avviamento cala (in genere intorno al 50% negli stabilimenti che adottano la disciplina del closed-loop), il tempo di avviamento scende di circa un terzo perché le correzioni delle chiavi avvengono in automatico invece che a orecchio, e la stabilità del colore in tiratura resta sotto ΔE 2 una volta che l’anello è in funzione. Il quarto numero, meno visibile, è la tracciabilità: ogni foglio, ogni misura, ogni correzione viene registrata."
           },
           {
             "type": "p",
@@ -12193,7 +12193,7 @@
           },
           {
             "type": "p",
-            "text": "La landing page dedicata a Offset360 su rutherford.fr spiega nel dettaglio il pacchetto, il workflow e i destinatari. Rimanda anche alla pagina ufficiale della soluzione Offset360 di X-Rite per le specifiche di prodotto e le schede tecniche. Per valutare Offset360 sulla propria macchina, il punto d’ingresso più rapido è il modulo di validazione del pulpito su rutherford.fr: bastano qualche foto del pulpito e della macchina, e rispondiamo con una proposta su misura per le macchine, i lavori e gli standard dei brand presenti in reparto."
+            "text": "La landing page dedicata a Offset360 su rutherford.fr spiega nel dettaglio il pacchetto, il workflow e i destinatari. Per valutare Offset360 sulla propria macchina, il punto d’ingresso più rapido è il modulo di validazione del pulpito su rutherford.fr: bastano qualche foto del pulpito e della macchina, e rispondiamo con una proposta su misura per le macchine, i lavori e gli standard dei brand presenti in reparto."
           }
         ]
       },
@@ -12224,7 +12224,7 @@
           },
           {
             "type": "p",
-            "text": "En la sala de prensa, el impacto se mide en tres números: el desperdicio de puesta a punto baja (hasta un 65 % menos de desperdicio, la cifra publicada para ColorLoop), el tiempo de puesta a punto se reduce hasta un 45 % porque las correcciones de llaves se hacen automáticamente y no de oído, y la estabilidad del color en tirada se mantiene por debajo de ΔE 2 una vez que el lazo está en marcha. El cuarto número, menos visible, es la trazabilidad: cada pliego, cada medición, cada corrección quedan registrados."
+            "text": "En la sala de prensa, el impacto se mide en tres números: el desperdicio de puesta a punto baja (normalmente en torno a un 50 % en los talleres que adoptan la disciplina del lazo), el tiempo de puesta a punto se reduce aproximadamente un tercio porque las correcciones de llaves se hacen automáticamente y no de oído, y la estabilidad del color en tirada se mantiene por debajo de ΔE 2 una vez que el lazo está en marcha. El cuarto número, menos visible, es la trazabilidad: cada pliego, cada medición, cada corrección quedan registrados."
           },
           {
             "type": "p",
@@ -12232,7 +12232,7 @@
           },
           {
             "type": "p",
-            "text": "La página dedicada a Offset360 en rutherford.fr explica el paquete, el flujo de trabajo y los públicos en detalle. También enlaza con la página oficial de la solución Offset360 de X-Rite para las especificaciones del producto y las fichas técnicas. Si quiere evaluar Offset360 en su propia máquina, la entrada más rápida es el formulario de validación de consola en rutherford.fr: envíe unas fotos de su consola y de la prensa, y le responderemos con un alcance adaptado a las máquinas, los trabajos y los estándares de marca de su taller."
+            "text": "La página dedicada a Offset360 en rutherford.fr explica el paquete, el flujo de trabajo y los públicos en detalle. Si quiere evaluar Offset360 en su propia máquina, la entrada más rápida es el formulario de validación de consola en rutherford.fr: envíe unas fotos de su consola y de la prensa, y le responderemos con un alcance adaptado a las máquinas, los trabajos y los estándares de marca de su taller."
           }
         ]
       },
@@ -12263,7 +12263,7 @@
           },
           {
             "type": "p",
-            "text": "Na sala de impressão, o impacto mede-se em três números: a maculatura de acerto desce (até 65 por cento menos maculatura, o número publicado para o ColorLoop), o tempo de acerto cai até 45 por cento porque as correções das chaves acontecem automaticamente em vez de a olho, e a estabilidade da cor em tiragem mantém-se abaixo de ΔE 2 assim que o ciclo está em funcionamento. O quarto número, menos visível, é a rastreabilidade: cada folha, cada medição, cada correção fica registada."
+            "text": "Na sala de impressão, o impacto mede-se em três números: a maculatura de acerto desce (normalmente cerca de 50 por cento nas gráficas que adotam a disciplina do ciclo), o tempo de acerto cai aproximadamente um terço porque as correções das chaves acontecem automaticamente em vez de a olho, e a estabilidade da cor em tiragem mantém-se abaixo de ΔE 2 assim que o ciclo está em funcionamento. O quarto número, menos visível, é a rastreabilidade: cada folha, cada medição, cada correção fica registada."
           },
           {
             "type": "p",
@@ -12271,7 +12271,7 @@
           },
           {
             "type": "p",
-            "text": "A página dedicada ao Offset360 em rutherford.fr explica em detalhe o pacote, o workflow e os públicos a que se destina. Remete também para a página oficial da solução Offset360 da X-Rite, com as especificações do produto e as fichas técnicas. Se quiser avaliar o Offset360 na sua própria máquina, o ponto de entrada mais rápido é o formulário de validação de consola em rutherford.fr: envie algumas fotografias da consola e da máquina, e voltamos com um âmbito ajustado às máquinas, aos trabalhos e aos padrões de marca presentes na sala."
+            "text": "A página dedicada ao Offset360 em rutherford.fr explica em detalhe o pacote, o workflow e os públicos a que se destina. Se quiser avaliar o Offset360 na sua própria máquina, o ponto de entrada mais rápido é o formulário de validação de consola em rutherford.fr: envie algumas fotografias da consola e da máquina, e voltamos com um âmbito ajustado às máquinas, aos trabalhos e aos padrões de marca presentes na sala."
           }
         ]
       }
