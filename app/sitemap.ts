@@ -3,6 +3,7 @@ import { articleLocales, getAllArticles } from '@/lib/blog';
 import { ALL_COURSES } from '@/data/academy-courses';
 import { PRESS_BRANDS_PAGES } from '@/data/press-brands';
 import { ALL_REGIONS } from '@/data/regions';
+import { SITE_LOCALES } from '@/lib/site-locales';
 import { ACADEMY_ENABLED } from '@/lib/features';
 
 const BASE = 'https://rutherford.fr';
@@ -39,7 +40,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes = [
     { path: '/', changeFrequency: 'weekly' as const, priority: 1 },
     { path: '/offset360', changeFrequency: 'monthly' as const, priority: 0.9 },
-    { path: '/colorconnect', changeFrequency: 'monthly' as const, priority: 0.9, locales: ['zh', 'th'] },
+    { path: '/colorconnect', changeFrequency: 'monthly' as const, priority: 0.9, locales: SITE_LOCALES },
     { path: '/closed-loop-color-control', changeFrequency: 'monthly' as const, priority: 0.9, locales: ['fr'] },
     { path: '/console-validation', changeFrequency: 'monthly' as const, priority: 0.9 },
     { path: '/roi', changeFrequency: 'monthly' as const, priority: 0.8 },
@@ -81,5 +82,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
-  return [...staticRoutes, ...brandRoutes, ...courseRoutes, ...articleRoutes, ...regionRoutes];
+  // List each translated URL as its own <loc> with the complete reciprocal
+  // set. x-default and en share one URL. Region hubs have no translations.
+  const routes = [...staticRoutes, ...brandRoutes, ...courseRoutes, ...articleRoutes];
+  const localized = routes.flatMap((route) => {
+    const urls = new Set([route.url, ...Object.values(route.alternates?.languages ?? {})]);
+    return Array.from(urls, (url) => ({ ...route, url: String(url) }));
+  });
+  return [...localized, ...regionRoutes];
 }

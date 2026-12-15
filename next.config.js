@@ -27,7 +27,8 @@ const nextConfig = {
   async headers() {
     return [
       { source: '/:path*', headers: SECURITY_HEADERS },
-      { source: '/colorconnect-demo/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
+      { source: '/api/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
+      { source: '/colorconnect-demo/view', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
       // Long-lived caching for static content images (served raw from /public).
       // Not "immutable": paths are reused when an image is replaced, so we keep a
       // revalidation window instead of pinning a year.
@@ -62,6 +63,8 @@ const nextConfig = {
       { source: '/blog.html', destination: '/blog', permanent: true },
       { source: '/whats-about-extended-gamut.html', destination: '/blog/extended-gamut-from-lefrancq', permanent: true },
 
+      { source: '/colorconnect.html', destination: '/colorconnect', permanent: true },
+      { source: '/:lang(fr|de|it|es|pt|zh|th)/colorconnect.html', destination: '/:lang/colorconnect', permanent: true },
       // Catch-all for legacy *.html URLs — but never swallow the Google
       // Search Console verification file (served statically from /public).
       { source: '/:path((?!google[0-9a-f]+).*).html', destination: '/', permanent: true },

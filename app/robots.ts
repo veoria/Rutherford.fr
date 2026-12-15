@@ -11,6 +11,7 @@ const AI_CRAWLERS = [
   'OAI-SearchBot',
   'ChatGPT-User',
   'ClaudeBot',
+  'Claude-SearchBot',
   'Claude-Web',
   'anthropic-ai',
   'PerplexityBot',

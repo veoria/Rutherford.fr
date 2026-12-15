@@ -2,7 +2,7 @@
 
 import '@/app/offset360/offset360.css';
 import './colorconnect-page.css';
-import { colorConnectCopy } from './colorconnect-copy';
+import { analysisCopy, colorConnectCopy } from './colorconnect-copy';
 import { ColorConnectImac } from './colorconnect-imac';
 import { ColorConnectDiagram } from './colorconnect-diagram';
 import Script from 'next/script';
@@ -305,6 +305,7 @@ type PortalVariant = 'diagram' | 'ui' | 'photos' | 'renders';
 export function ColorConnectPage() {
   const { siteLocale: locale } = useLanguage();
   const cc = demoCopy[locale];
+  const prefix = locale === 'en' ? '' : '/' + locale;
   const page = colorConnectCopy(locale);
   const tutoRef = useRef<HTMLVideoElement>(null);
   const tourRef = useRef<HTMLDivElement>(null);
@@ -427,6 +428,10 @@ export function ColorConnectPage() {
         <div className="cc-readers">
           {createElement('colorconnect-tour', { key: 'roles-' + locale, lang: locale, 'aria-label': cc.roles })}
           <div id="cc-analyses">
+            <div className="o360-narrow" style={{ marginBottom: 28 }}>
+              <h3 className="o360-h3">{cc.analysis}</h3>
+              <p className="o360-lede">{analysisCopy[locale]}</p>
+            </div>
             {createElement('colorconnect-tour', { key: 'analysis-' + locale, lang: locale, 'data-view': 'analyses', 'aria-label': cc.analysis })}
           </div>
         </div>
@@ -500,7 +505,7 @@ export function ColorConnectPage() {
                 <p className="cc-group-by">{page?.by ?? 'by'} {g.by}</p>
                 <p className="cc-group-body">{page?.products[index].body ?? g.body}</p>
                 {g.soon && <p className="cc-group-soon">{page?.soon ?? g.soon}</p>}
-                <a className="cc-group-link" href={g.link.href} {...(g.link.href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}>
+                <a className="cc-group-link" href={g.link.href.startsWith('/') ? prefix + g.link.href : g.link.href} {...(g.link.href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}>
                   {page?.products[index].link ?? g.link.label} <span aria-hidden="true">›</span>
                 </a>
               </li>
@@ -535,7 +540,7 @@ export function ColorConnectPage() {
             <a className="o360-btn o360-btn-primary" href={DEMO_URL} target="_blank" rel="noreferrer">
               {page?.book ?? 'Book a demo'}
             </a>
-            <a className="o360-btn o360-btn-ghost" href="/console-validation">
+            <a className="o360-btn o360-btn-ghost" href={prefix + '/console-validation'}>
               {page?.check ?? 'Check your press, free'}
             </a>
           </div>

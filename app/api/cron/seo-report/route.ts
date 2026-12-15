@@ -17,6 +17,7 @@ const KEY_PAGES: { label: string; url: string }[] = [
   { label: 'Home', url: `${SITE}/` },
   { label: 'Offset360', url: `${SITE}/offset360` },
   { label: 'ColorLoop', url: `${SITE}/colorloop` },
+  { label: 'ColorConnect', url: `${SITE}/colorconnect` },
   { label: 'ROI', url: `${SITE}/roi` },
   { label: 'Blog', url: `${SITE}/blog` },
 ];
@@ -69,7 +70,12 @@ export async function GET(request: NextRequest) {
   ]);
 
   const urlCount = sitemap.ok ? (sitemap.body.match(/<loc>/g) || []).length : 0;
-  const aiBotsOpen = robots.ok && robots.body.includes('GPTBot') && robots.body.includes('ClaudeBot');
+  const aiBotsOpen = robots.ok && ['OAI-SearchBot', 'Claude-SearchBot', 'PerplexityBot'].every((bot) =>
+    robots.body.split(/\r?\n\s*\r?\n/).some((group) => {
+      const lines = group.split(/\r?\n/);
+      return lines.includes('User-Agent: ' + bot) && lines.includes('Allow: /') && !lines.includes('Disallow: /');
+    }),
+  );
   const llmsArticles = llms.ok ? (llms.body.match(/^- \[/gm) || []).length : 0;
 
   const okBadge = (ok: boolean, label: string) =>
@@ -97,13 +103,13 @@ export async function GET(request: NextRequest) {
         .join('')}
     </table>
     <p style="margin:16px 0 8px">
-      ${okBadge(sitemap.ok, 'Sitemap')} ${okBadge(robots.ok, 'Robots')} ${okBadge(llms.ok, 'llms.txt')} ${okBadge(aiBotsOpen, 'Bots IA')}
+      ${okBadge(sitemap.ok, 'Sitemap')} ${okBadge(robots.ok, 'Robots')} ${okBadge(llms.ok, 'llms.txt')} ${okBadge(aiBotsOpen, 'Recherche IA (robots.txt)')}
     </p>
     <ul style="color:#544C46;line-height:1.6">
       <li>${urlCount} URLs dans le sitemap</li>
       <li>${llmsArticles} entrees listees dans llms.txt</li>
     </ul>
-    <p style="color:#9A8E82;font-size:12px">Rapport automatique du lundi matin (cron Vercel). Pages suivies : home, /offset360, /colorloop, /roi, /blog.</p>
+    <p style="color:#9A8E82;font-size:12px">Rapport automatique du lundi matin (cron Vercel). Pages suivies : home, /offset360, /colorloop, /colorconnect, /roi, /blog.</p>
   </div>`;
 
   await sendMail({
