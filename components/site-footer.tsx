@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
-import { useLanguage, type Locale } from '@/components/language-provider';
+import { useLanguage, type SiteLocale } from '@/components/language-provider';
 import { SocialLinks } from '@/components/social-links';
 import type { SocialLink } from '@/components/social-links';
 import COPY_DATA from '@/data/home/site-footer.json';
@@ -12,14 +12,16 @@ import { colorloopProductUrl, VEORIA_URL } from '@/lib/group-sites';
 
 // The language selector lives in the footer now (country is auto-detected, so
 // the header no longer needs it). FR first to match the design.
-const NAV_PREFIX_LOCALES = ['fr', 'de', 'it', 'es', 'pt'];
-const FOOTER_LANGS: { code: Locale; label: string }[] = [
+import { isSiteLocale } from '@/lib/site-locales';
+const FOOTER_LANGS: { code: SiteLocale; label: string }[] = [
   { code: 'fr', label: 'FR' },
   { code: 'en', label: 'EN' },
   { code: 'de', label: 'DE' },
   { code: 'it', label: 'IT' },
   { code: 'es', label: 'ES' },
   { code: 'pt', label: 'PT' },
+  { code: 'zh', label: '中文' },
+  { code: 'th', label: 'ไทย' },
 ];
 
 const socialLinks: SocialLink[] = [
@@ -50,21 +52,21 @@ type Copy = {
   companyLabels: Record<CompanyKey, string>;
 };
 
-const COPY = COPY_DATA as Record<Locale, Copy>;
+const COPY = COPY_DATA as Record<SiteLocale, Copy>;
 
 export function SiteFooter() {
-  const { locale, setLocale } = useLanguage();
+  const { siteLocale: locale, setLocale } = useLanguage();
   const router = useRouter();
   const pathname = usePathname() || '/';
   const t = COPY[locale];
   const year = new Date().getFullYear();
 
   const navSeg = pathname.split('/')[1];
-  const basePath = NAV_PREFIX_LOCALES.includes(navSeg) ? pathname.slice(navSeg.length + 1) || '/' : pathname;
-  const switchLocale = (code: Locale) => {
+  const basePath = navSeg !== 'en' && isSiteLocale(navSeg) ? pathname.slice(navSeg.length + 1) || '/' : pathname;
+  const switchLocale = (code: SiteLocale) => {
     const target = code === 'en' ? basePath || '/' : `/${code}${basePath === '/' ? '' : basePath}`;
     setLocale(code);
-    router.push(target);
+    router.push(target + window.location.search + window.location.hash);
   };
 
   const lhref = (path: string) => (locale === 'en' ? path : `/${locale}${path}`);
@@ -177,7 +179,7 @@ export function SiteFooter() {
             <div className="footer-lang-pills">
               {FOOTER_LANGS.map((option) => (
                 <button
-                  key={option.code}
+                  key={option.code} lang={option.code}
                   type="button"
                   className={`footer-lang-pill ${option.code === locale ? 'is-active' : ''}`}
                   aria-pressed={option.code === locale}
@@ -195,8 +197,8 @@ export function SiteFooter() {
               <span>© {year} Rutherford.fr.</span> <span>{t.rights}</span>
             </p>
             <p className="footer-legal-links">
-              <a href="/confidentialite">Confidentialité</a>
-              <a href="/mentions-legales">Mentions légales</a>
+              <a href="/confidentialite">{locale === 'zh' ? '隐私政策' : locale === 'th' ? 'นโยบายความเป็นส่วนตัว' : 'Confidentialité'}</a>
+              <a href="/mentions-legales">{locale === 'zh' ? '法律声明' : locale === 'th' ? 'ข้อมูลทางกฎหมาย' : 'Mentions légales'}</a>
             </p>
           </div>
         </div>

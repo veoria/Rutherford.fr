@@ -1,6 +1,7 @@
 'use client';
 
-import { useLanguage, type Locale } from '@/components/language-provider';
+import { useLanguage, type SiteLocale } from '@/components/language-provider';
+import { localizeHref } from '@/lib/home-links';
 import { homeMedia } from '@/lib/home-media';
 import COPY_DATA from '@/data/home/brand-explainer-section.json';
 
@@ -15,7 +16,7 @@ type Copy = {
   veoria: CardCopy;
 };
 
-const COPY = COPY_DATA as Record<Locale, Copy>;
+const COPY = COPY_DATA as Record<SiteLocale, Copy>;
 
 const CARD_IMAGES: Record<'rutherford' | 'colorloop' | 'veoria', string> = {
   rutherford: homeMedia('brand-explainer-section.rutherford'),
@@ -24,8 +25,8 @@ const CARD_IMAGES: Record<'rutherford' | 'colorloop' | 'veoria', string> = {
 };
 
 export function BrandExplainerSection() {
-  const { locale } = useLanguage();
-  const t = COPY[locale];
+  const { siteLocale } = useLanguage();
+  const t = COPY[siteLocale];
 
   const cards: Array<{ key: 'rutherford' | 'colorloop' | 'veoria'; content: CardCopy }> = [
     { key: 'rutherford', content: t.rutherford },
@@ -61,7 +62,7 @@ export function BrandExplainerSection() {
                       const external = content.href.startsWith('http');
                       return (
                         <a
-                          href={content.href}
+                          href={localizeHref(content.href, siteLocale)}
                           {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}
                         >
                           {content.title}
@@ -79,7 +80,7 @@ export function BrandExplainerSection() {
                     return (
                       <a
                         className="brand-explainer-card-cta"
-                        href={content.href}
+                        href={localizeHref(content.href, siteLocale)}
                         {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}
                       >
                         {content.ctaLabel} <span aria-hidden="true">→</span>

@@ -1,10 +1,24 @@
 // Plain data module (no 'use client') so it can be used by BOTH the client
 // Offset360Page component (visible FAQ) and the server route (FAQPage JSON-LD).
-import type { Locale } from '@/components/language-provider';
+import type { SiteLocale } from '@/components/language-provider';
 
 export type Offset360Faq = { q: string; a: string };
 
-export const OFFSET360_FAQ_BY_LOCALE: Record<Locale, Offset360Faq[]> = {
+export const OFFSET360_FAQ_BY_LOCALE: Record<SiteLocale, Offset360Faq[]> = {
+  zh: [
+    { q: '什么是 Offset360？', a: 'Offset360 是 X-Rite 与 Rutherford 为单张纸胶印推出的闭环色彩控制套装。它将 IntelliTrax2 扫描、MeasureColor 过程控制和 Rutherford ColorLoop 闭环调墨整合到同一个机旁工作流程中。' },
+    { q: '安装 Offset360 与购买新印刷机有什么区别？', a: 'Offset360 为现有印刷机增加联网的机旁测色和自动墨键调节功能。只需购置新印刷机的部分成本，就能实现闭环色彩控制。' },
+    { q: 'Offset360 能适配各品牌印刷机吗？', a: '可以。Offset360 采用开放式设计，适配各品牌印刷机和不同工作流程，无需绑定单一供应商或整体更换设备。' },
+    { q: 'Offset360 包含哪些产品和服务？', a: '套装包含 IntelliTrax2 扫描系统、MeasureColor 报告功能和 Rutherford ColorLoop 闭环控制系统，由同一团队负责整体部署与技术支持。' },
+    { q: 'Offset360 的费用是多少？', a: '与购置全新的测量系统相比，Offset360 初期投入更低，并提供灵活的融资方案。申请免费检查控制台兼容性，即可获取适合您印刷机的报价。' },
+  ],
+  th: [
+    { q: 'Offset360 คืออะไร', a: 'Offset360 เป็นชุดควบคุมสีแบบวงปิดจาก X-Rite และ Rutherford สำหรับงานออฟเซตป้อนแผ่น รวมการสแกนด้วย IntelliTrax2 การควบคุมกระบวนการด้วย MeasureColor และการปรับหมึกแบบวงปิดด้วย Rutherford ColorLoop ไว้ในขั้นตอนเดียวที่หน้าเครื่องพิมพ์' },
+    { q: 'ติดตั้ง Offset360 ต่างจากซื้อเครื่องพิมพ์ใหม่อย่างไร', a: 'Offset360 เพิ่มระบบวัดสีหน้าเครื่องและการปรับคีย์หมึกอัตโนมัติให้เครื่องพิมพ์ที่คุณมีอยู่ จึงใช้ระบบควบคุมสีแบบวงปิดได้ด้วยงบเพียงส่วนหนึ่งของราคาเครื่องพิมพ์ใหม่' },
+    { q: 'Offset360 ใช้กับเครื่องพิมพ์ได้ทุกยี่ห้อไหม', a: 'ได้ Offset360 เป็นระบบเปิดที่รองรับเครื่องพิมพ์ทุกยี่ห้อและทุกขั้นตอนการผลิต โดยไม่ผูกกับผู้ผลิตรายเดียวหรือเปลี่ยนระบบเดิมทั้งหมด' },
+    { q: 'ชุด Offset360 มีอะไรบ้าง', a: 'มีระบบสแกน IntelliTrax2 ระบบรายงานผล MeasureColor และระบบควบคุมสีแบบวงปิด Rutherford ColorLoop พร้อมบริการติดตั้งและดูแลทั้งชุด' },
+    { q: 'Offset360 ราคาเท่าไร', a: 'Offset360 ใช้เงินลงทุนเริ่มต้นน้อยกว่าการซื้อระบบวัดสีใหม่และมีทางเลือกด้านการเงินที่ยืดหยุ่น ขอตรวจสอบคอนโซลฟรีเพื่อรับใบเสนอราคาที่ตรงกับเครื่องพิมพ์ของคุณ' },
+  ],
   en: [
     {
       q: 'What is Offset360?',

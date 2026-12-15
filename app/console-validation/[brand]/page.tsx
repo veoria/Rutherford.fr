@@ -1,3 +1,5 @@
+import { headers } from 'next/headers';
+import { validationFaq } from '@/components/console-validation-faq';
 import type { Metadata } from 'next';
 import { brandConsoleSeo, localeUrl, localizedMetadata, requestLocale } from '@/lib/seo';
 import type { Locale } from '@/components/language-provider';
@@ -37,12 +39,15 @@ export default function BrandConsoleValidationRoute({ params }: { params: RouteP
   if (!source) notFound();
 
   const locale = requestLocale();
+  const site = headers().get('x-site-locale');
+  const extra = site === 'zh' || site === 'th' ? site : undefined;
   const brand = localizePressBrand(source, locale);
 
+  const faq = extra ? validationFaq(extra, brand) : brand.faq;
   const faqJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: brand.faq.map((item) => ({
+    mainEntity: faq.map((item) => ({
       '@type': 'Question',
       name: item.q,
       acceptedAnswer: { '@type': 'Answer', text: item.a },
@@ -53,9 +58,9 @@ export default function BrandConsoleValidationRoute({ params }: { params: RouteP
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Rutherford.fr', item: localeUrl('/', locale) },
-      { '@type': 'ListItem', position: 2, name: BREADCRUMB_PARENT[locale], item: localeUrl('/console-validation', locale) },
-      { '@type': 'ListItem', position: 3, name: brand.name, item: localeUrl(`/console-validation/${brand.slug}`, locale) },
+      { '@type': 'ListItem', position: 1, name: 'Rutherford.fr', item: localeUrl('/', extra ?? locale) },
+      { '@type': 'ListItem', position: 2, name: extra === 'th' ? 'ตรวจสอบคอนโซล' : extra === 'zh' ? '控制台兼容性' : BREADCRUMB_PARENT[locale], item: localeUrl('/console-validation', extra ?? locale) },
+      { '@type': 'ListItem', position: 3, name: brand.name, item: localeUrl(`/console-validation/${brand.slug}`, extra ?? locale) },
     ],
   };
 
@@ -70,7 +75,7 @@ export default function BrandConsoleValidationRoute({ params }: { params: RouteP
           presses: brand.presses,
           machinePlaceholder: brand.machinePlaceholder,
         }}
-        faq={brand.faq}
+        faq={faq}
       />
     </>
   );

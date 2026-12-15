@@ -4,7 +4,7 @@ import { subscribeNewsletterInPipedrive } from '@/lib/pipedrive';
 export const dynamic = 'force-dynamic';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const LOCALES = ['en', 'fr', 'de', 'it', 'es', 'pt'];
+const LOCALES = ['en', 'fr', 'de', 'it', 'es', 'pt', 'zh', 'th'];
 
 /**
  * Public newsletter signup. Requires the consent flag; a filled honeypot field

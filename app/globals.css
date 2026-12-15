@@ -5439,6 +5439,7 @@ a.blog-card-image:hover img {
 }
 .footer-lang-pills {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 .footer-lang-pill {
@@ -17332,7 +17333,7 @@ textarea.cv-input { resize: vertical; min-height: 74px; }
 
 /* The six language pills need 330 px: on screens narrower than 375 px they share the width. */
 @media (max-width: 374px) {
-  .footer-lang-pills { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; width: 100%; }
+  .footer-lang-pills { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; width: 100%; }
   .footer-lang-pill { min-width: 0; padding: 0; }
 }
 

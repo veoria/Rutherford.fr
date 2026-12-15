@@ -123,14 +123,47 @@ const TITLE_WIDE =
   'How ColorConnect works: ColorConnect runs on your own server and shows the live press floor. Prepress files become jobs, presets go to offset presses with ColorLoop and to flexo presses with DeltaOne, live data comes back, and your team and customers follow every job.';
 const TITLE_ERP = ' Coming soon: links to your ERP, ink kitchen and stock.';
 
-function SoonCaption({ cx, y }: { cx: number; y: number }) {
+const diagrams = {
+  en: {
+    ...T, wide: TITLE_WIDE,
+    tall: 'How ColorConnect works, from prepress to the presses and back to your people.',
+    future: TITLE_ERP, erp: 'ERP, ink kitchen and stock', soon: 'Coming soon',
+    jobs: 'jobs', presets: 'presets', data: 'live data',
+    server: ['Runs on your own server, in your print shop.'],
+    serverTall: ['Runs on your own server,', 'in your print shop.'],
+  },
+  zh: {
+    pre: { title: '印前', lines: ['将 PDF 和 CIP3 文件放入文件夹，', '系统自动生成工单和油墨清单。'] },
+    off: { title: '胶印机', lines: ['ColorLoop 在控制台测量印张，', '根据结果调整墨键开度。'] },
+    flx: { title: '柔印机和标签印刷机', lines: ['DeltaOne 在线测量每种油墨，', '无需停机。'] },
+    ppl: { title: '团队和客户', lines: ['在任意屏幕上实时跟踪各个工单，', '查看相应的 PPWR 证明材料。'] },
+    wide: 'ColorConnect 运行在印厂自己的服务器上，实时显示车间状态。系统将印前文件转换为工单，向配备 ColorLoop 的胶印机和配备 DeltaOne 的柔印机发送预设值。团队和客户可根据实时回传的数据跟踪每个工单。',
+    tall: 'ColorConnect 将印前工单发送到印刷机，再将生产数据回传给团队。',
+    future: '未来还可连接 ERP、配墨间和库存管理系统。', erp: 'ERP、配墨间和库存', soon: '即将推出',
+    jobs: '工单', presets: '预设值', data: '实时数据',
+    server: ['运行在印厂自己的服务器上。'], serverTall: ['运行在印厂自己的服务器上。'],
+  },
+  th: {
+    pre: { title: 'งานก่อนพิมพ์', lines: ['วางไฟล์ PDF และ CIP3 ในโฟลเดอร์', 'ระบบสร้างใบงานพร้อมรายการหมึก'] },
+    off: { title: 'เครื่องพิมพ์ออฟเซต', lines: ['ColorLoop วัดแผ่นพิมพ์', 'และปรับคีย์หมึกที่แผงควบคุม'] },
+    flx: { title: 'เครื่องเฟล็กโซและเครื่องพิมพ์ฉลาก', lines: ['DeltaOne วัดหมึกทุกสีระหว่างพิมพ์', 'โดยไม่ต้องหยุดเครื่อง'] },
+    ppl: { title: 'ทีมงานและลูกค้า', lines: ['ติดตามทุกงานได้ทันทีจากทุกหน้าจอ', 'พร้อมหลักฐาน PPWR ของแต่ละงาน'] },
+    wide: 'ColorConnect ทำงานบนเซิร์ฟเวอร์ของโรงพิมพ์และแสดงสถานะการผลิตแบบเรียลไทม์ ระบบสร้างใบงานจากไฟล์ก่อนพิมพ์ ส่งค่าตั้งต้นไปยังเครื่องออฟเซตที่ใช้ ColorLoop และเครื่องเฟล็กโซที่ใช้ DeltaOne แล้วส่งข้อมูลการผลิตกลับมาให้ทีมงานและลูกค้าติดตามทุกงาน',
+    tall: 'ColorConnect ส่งงานจากฝ่ายเตรียมพิมพ์ไปยังเครื่องพิมพ์และส่งข้อมูลการผลิตกลับถึงทีมงาน',
+    future: ' เร็ว ๆ นี้จะเชื่อมต่อกับระบบ ERP ห้องผสมหมึก และคลังสินค้าได้', erp: 'ERP ห้องผสมหมึก และคลังสินค้า', soon: 'เร็ว ๆ นี้',
+    jobs: 'ใบงาน', presets: 'ค่าตั้งต้น', data: 'ข้อมูลสด',
+    server: ['ทำงานบนเซิร์ฟเวอร์ของคุณในโรงพิมพ์'], serverTall: ['ทำงานบนเซิร์ฟเวอร์ของคุณ', 'ภายในโรงพิมพ์'],
+  },
+};
+
+function SoonCaption({ cx, y, copy }: { cx: number; y: number; copy: typeof diagrams.en }) {
   return (
     <g>
       <text x={cx} y={y} textAnchor="middle" className="ccd-title ccd-soon-title">
-        ERP, ink kitchen and stock
+        {copy.erp}
       </text>
       <text x={cx} y={y + 23} textAnchor="middle" className="ccd-soon-tag">
-        Coming soon
+        {copy.soon}
       </text>
     </g>
   );
@@ -146,17 +179,18 @@ function ErpGroup({ cx, cy, r, size, gap }: { cx: number; cy: number; r: number;
   );
 }
 
-export function ColorConnectDiagram({ erp = true }: { erp?: boolean }) {
+export function ColorConnectDiagram({ erp = true, locale = 'en' }: { erp?: boolean; locale?: string }) {
+  const copy = locale === 'zh' || locale === 'th' ? diagrams[locale] : diagrams.en;
   const dy = erp ? ERP_H : 0;
   return (
     <div className="ccd">
       {/* wide layout */}
       <svg className="ccd-wide" viewBox={`0 0 1280 ${620 + dy}`} role="img" aria-labelledby="ccd-title-wide">
-        <title id="ccd-title-wide">{TITLE_WIDE + (erp ? TITLE_ERP : '')}</title>
+        <title id="ccd-title-wide">{copy.wide + (erp ? copy.future : '')}</title>
         {erp && (
           <g>
             <ErpGroup cx={630} cy={58} r={36} size={40} gap={88} />
-            <SoonCaption cx={630} y={130} />
+            <SoonCaption copy={copy} cx={630} y={130} />
             <SoonLink d={`M630 170 V${170 + dy}`} />
           </g>
         )}
@@ -165,36 +199,36 @@ export function ColorConnectDiagram({ erp = true }: { erp?: boolean }) {
         <Flow id="ccd-w-off" d="M808 250 C870 250 866 140 924 140" back />
         <Flow id="ccd-w-flx" d="M808 330 C870 330 866 468 924 468" back />
         <Flow id="ccd-w-ppl" d="M452 340 C350 340 340 470 248 470" dur={2.4} />
-        <Label x={300} y={168} text="jobs" />
-        <Label x={852} y={290} text="presets" />
-        <Label x={852} y={308} text="live data" back />
+        <Label x={300} y={168} text={copy.jobs} />
+        <Label x={852} y={290} text={copy.presets} />
+        <Label x={852} y={308} text={copy.data} back />
 
         <Icon name="filePdf" cx={150} cy={148} r={58} size={64} />
-        <Caption cx={150} y={246} {...T.pre} />
+        <Caption cx={150} y={246} {...copy.pre} />
 
-        <Display id="ccd-w-tv" cx={630} top={170} w={356} logoY={430} lineY={496} lines={['Runs on your own server, in your print shop.']} />
+        <Display id="ccd-w-tv" cx={630} top={170} w={356} logoY={430} lineY={496} lines={copy.server} />
 
         <OffsetSchematic x={930} y={80} w={330} id="ccd-w-sheet" />
         <Tag x={947} y={214} text="ColorLoop" />
-        <Caption cx={1095} y={246} {...T.off} />
+        <Caption cx={1095} y={246} {...copy.off} />
 
         <FlexoSchematic x={930} y={420} w={330} id="ccd-w-web" />
         <Tag x={1223} y={530} text="DeltaOne" />
-        <Caption cx={1095} y={562} {...T.flx} />
+        <Caption cx={1095} y={562} {...copy.flx} />
 
         <Icon name="usersThree" cx={104} cy={470} r={44} size={50} />
         <Icon name="handshake" cx={196} cy={470} r={44} size={50} />
-        <Caption cx={150} y={562} {...T.ppl} />
+        <Caption cx={150} y={562} {...copy.ppl} />
         </g>
       </svg>
 
       {/* vertical layout for phones */}
       <svg className="ccd-tall" viewBox={`0 0 360 ${1290 + dy}`} role="img" aria-labelledby="ccd-title-tall">
-        <title id="ccd-title-tall">{`How ColorConnect works, from prepress to the presses and back to your people.${erp ? ' Coming soon: links to your ERP, ink kitchen and stock.' : ''}`}</title>
+        <title id="ccd-title-tall">{copy.tall + (erp ? copy.future : '')}</title>
         {erp && (
           <g>
             <ErpGroup cx={180} cy={50} r={34} size={38} gap={80} />
-            <SoonCaption cx={180} y={118} />
+            <SoonCaption copy={copy} cx={180} y={118} />
             <SoonLink d={`M282 72 C344 120 344 ${380} 300 ${262 + dy}`} />
           </g>
         )}
@@ -202,26 +236,26 @@ export function ColorConnectDiagram({ erp = true }: { erp?: boolean }) {
         <Flow id="ccd-t-pre" d="M180 200 V262" dur={1.6} />
         <Flow id="ccd-t-press" d="M180 576 V624" back dur={1.8} />
         <Flow id="ccd-t-ppl" d="M180 1074 V1104" dur={1.6} />
-        <Label x={196} y={236} text="jobs" anchor="start" />
-        <Label x={196} y={596} text="presets" anchor="start" />
-        <Label x={196} y={614} text="live data" back anchor="start" />
+        <Label x={196} y={236} text={copy.jobs} anchor="start" />
+        <Label x={196} y={596} text={copy.presets} anchor="start" />
+        <Label x={196} y={614} text={copy.data} back anchor="start" />
 
         <Icon name="filePdf" cx={180} cy={58} r={46} size={52} />
-        <Caption cx={180} y={136} {...T.pre} />
+        <Caption cx={180} y={136} {...copy.pre} />
 
-        <Display id="ccd-t-tv" cx={180} top={262} w={330} logoY={482} lineY={530} lines={['Runs on your own server,', 'in your print shop.']} />
+        <Display id="ccd-t-tv" cx={180} top={262} w={330} logoY={482} lineY={530} lines={copy.serverTall} />
 
         <OffsetSchematic x={15} y={640} w={330} id="ccd-t-sheet" />
         <Tag x={32} y={774} text="ColorLoop" />
-        <Caption cx={180} y={804} {...T.off} />
+        <Caption cx={180} y={804} {...copy.off} />
 
         <FlexoSchematic x={15} y={880} w={330} id="ccd-t-web" />
         <Tag x={308} y={990} text="DeltaOne" />
-        <Caption cx={180} y={1016} {...T.flx} />
+        <Caption cx={180} y={1016} {...copy.flx} />
 
         <Icon name="usersThree" cx={138} cy={1146} r={38} size={44} />
         <Icon name="handshake" cx={222} cy={1146} r={38} size={44} />
-        <Caption cx={180} y={1218} {...T.ppl} />
+        <Caption cx={180} y={1218} {...copy.ppl} />
         </g>
       </svg>
     </div>

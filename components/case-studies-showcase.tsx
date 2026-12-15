@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useLanguage, type Locale } from '@/components/language-provider';
+import { useLanguage, type SiteLocale } from '@/components/language-provider';
 import COPY_DATA from '@/data/home/case-studies-showcase.json';
 
 type CaseKey =
@@ -56,7 +56,7 @@ type Copy = {
   cases: Record<CaseKey, CaseCopy>;
 };
 
-const COPY = COPY_DATA as Record<Locale, Copy>;
+const COPY = COPY_DATA as Record<SiteLocale, Copy>;
 
 function CaseMedia({
   study,
@@ -69,6 +69,8 @@ function CaseMedia({
   onPlay: () => void;
   ctaLabel: string;
 }) {
+  const { siteLocale } = useLanguage();
+  const videoTitle = siteLocale === 'zh' || siteLocale === 'th' ? `${study.company} · ${COPY[siteLocale].kicker}` : study.videoTitle;
   const [src, setSrc] = useState(thumbnail(study.videoId));
 
   useEffect(() => {
@@ -80,7 +82,7 @@ function CaseMedia({
       <div className="case-study-media case-study-media-playing">
         <iframe
           src={`https://www.youtube-nocookie.com/embed/${study.videoId}?autoplay=1&rel=0&modestbranding=1`}
-          title={study.videoTitle}
+          title={videoTitle}
           loading="lazy"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           referrerPolicy="strict-origin-when-cross-origin"
@@ -99,7 +101,7 @@ function CaseMedia({
     >
       <img
         src={src}
-        alt={study.videoTitle}
+        alt={videoTitle}
         loading="lazy"
         className="case-study-thumb"
         onError={() => {
@@ -118,8 +120,8 @@ function CaseMedia({
 }
 
 export function CaseStudiesShowcase() {
-  const { locale } = useLanguage();
-  const t = COPY[locale];
+  const { siteLocale } = useLanguage();
+  const t = COPY[siteLocale];
   const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
 

@@ -20,9 +20,14 @@ const nextConfig = {
     formats: ['image/avif', 'image/webp'],
     minimumCacheTTL: 31536000,
   },
+  // The reader has an extensionless URL so legacy .html redirects stay intact.
+  async rewrites() {
+    return [{ source: '/colorconnect-demo/view', destination: '/colorconnect-demo/view.html' }];
+  },
   async headers() {
     return [
       { source: '/:path*', headers: SECURITY_HEADERS },
+      { source: '/colorconnect-demo/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
       // Long-lived caching for static content images (served raw from /public).
       // Not "immutable": paths are reused when an image is replaced, so we keep a
       // revalidation window instead of pinning a year.

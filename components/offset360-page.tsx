@@ -183,7 +183,7 @@ function Check() {
 
 export function Offset360Page({ colorloopFocus = false }: { colorloopFocus?: boolean }) {
   const rootRef = useRef<HTMLElement>(null);
-  const { locale } = useLanguage();
+  const { siteLocale: locale } = useLanguage();
   const t = OFFSET360_COPY[locale] ?? OFFSET360_COPY.en;
   const faq = OFFSET360_FAQ_BY_LOCALE[locale] ?? OFFSET360_FAQ_BY_LOCALE.en;
   // ColorLoop-first variant (go.colorloop.ai): Rutherford ColorLoop leads,

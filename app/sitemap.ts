@@ -28,7 +28,10 @@ function entry({ path, changeFrequency, priority, lastModified, locales }: Entry
     ...(lastModified ? { lastModified } : {}),
     changeFrequency,
     priority,
-    alternates: { languages: languages(path, locales) },
+    alternates: { languages: languages(path, locales ?? (
+      ['/', '/offset360', '/console-validation', '/roi', '/glossary', '/blog', '/contact', '/support'].includes(path) ||
+      path.startsWith('/console-validation/') ? [...PREFIX_LOCALES, 'zh', 'th'] : PREFIX_LOCALES
+    )) },
   };
 }
 
@@ -36,8 +39,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes = [
     { path: '/', changeFrequency: 'weekly' as const, priority: 1 },
     { path: '/offset360', changeFrequency: 'monthly' as const, priority: 0.9 },
-    // English only: hreflang lists en + x-default.
-    { path: '/colorconnect', changeFrequency: 'monthly' as const, priority: 0.9, locales: [] },
+    { path: '/colorconnect', changeFrequency: 'monthly' as const, priority: 0.9, locales: ['zh', 'th'] },
     { path: '/closed-loop-color-control', changeFrequency: 'monthly' as const, priority: 0.9, locales: ['fr'] },
     { path: '/console-validation', changeFrequency: 'monthly' as const, priority: 0.9 },
     { path: '/roi', changeFrequency: 'monthly' as const, priority: 0.8 },

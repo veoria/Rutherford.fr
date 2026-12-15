@@ -2,12 +2,12 @@
 
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
-import { type Locale, useLanguage } from '@/components/language-provider';
+import { type SiteLocale, useLanguage } from '@/components/language-provider';
 import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 import { ACADEMY_ENABLED } from '@/lib/features';
 import { colorloopProductUrl } from '@/lib/group-sites';
 
-const NAV_PREFIX_LOCALES = ['fr', 'de', 'it', 'es', 'pt'];
+
 
 type SiteNavProps = {
   current?: 'home' | 'colorconnect' | 'roi' | 'blog' | 'console-validation' | 'support' | 'academy' | 'account' | 'admin';
@@ -27,7 +27,7 @@ const initials = (name: string | null, email: string): string => {
 };
 
 export function SiteNav({ current = 'home', brand = 'rutherford' }: SiteNavProps) {
-  const { locale } = useLanguage();
+  const { siteLocale: locale } = useLanguage();
   // Prefix internal marketing links with the current locale so navigation stays in-language.
   const lhref = (path: string) =>
     locale === 'en' || !path.startsWith('/') ? path : `/${locale}${path === '/' ? '' : path}`;
@@ -73,7 +73,7 @@ export function SiteNav({ current = 'home', brand = 'rutherford' }: SiteNavProps
   }, []);
 
   const navLabels: Record<
-    Locale,
+    SiteLocale,
     {
       home: string;
       colorloop: string;
@@ -114,6 +114,16 @@ export function SiteNav({ current = 'home', brand = 'rutherford' }: SiteNavProps
       home: 'Inicio', colorloop: 'ColorLoop', roi: 'ROI', cases: 'Casos prácticos', blog: 'Blog',
       academy: 'Academy', support: 'Soporte', console: 'Validación de consola', contact: 'Contacto',
       openNav: 'Abrir navegación', mainNav: 'Navegación principal', signIn: 'Iniciar sesión', account: 'Mi cuenta',
+    },
+    zh: {
+      home: '首页', colorloop: 'ColorLoop', roi: '投资回报', cases: '客户案例', blog: '博客',
+      academy: '学院', support: '技术支持', console: '控制台兼容性', contact: '联系我们',
+      openNav: '打开导航', mainNav: '主导航', signIn: '登录', account: '我的账户',
+    },
+    th: {
+      home: 'หน้าแรก', colorloop: 'ColorLoop', roi: 'ROI', cases: 'กรณีศึกษา', blog: 'บทความ',
+      academy: 'บทเรียน', support: 'ช่วยเหลือ', console: 'ตรวจสอบคอนโซล', contact: 'ติดต่อ',
+      openNav: 'เปิดเมนู', mainNav: 'เมนูหลัก', signIn: 'เข้าสู่ระบบ', account: 'บัญชีของฉัน',
     },
     pt: {
       home: 'Início', colorloop: 'ColorLoop', roi: 'ROI', cases: 'Casos de sucesso', blog: 'Blog',
@@ -177,7 +187,7 @@ export function SiteNav({ current = 'home', brand = 'rutherford' }: SiteNavProps
             onClick={() => setOpen(false)}
           >
             ColorConnect
-            <span className="nav-badge-new">New</span>
+            <span className="nav-badge-new">{locale === 'zh' ? '新' : locale === 'th' ? 'ใหม่' : 'New'}</span>
           </a>
           <a className={current === 'roi' ? 'is-current' : undefined} href={lhref('/roi')} onClick={() => setOpen(false)}>
             {labels.roi}

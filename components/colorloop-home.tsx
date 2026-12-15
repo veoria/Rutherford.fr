@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { useLanguage, type Locale } from '@/components/language-provider';
+import { useLanguage, type Locale, type SiteLocale } from '@/components/language-provider';
 import { SiteNav } from '@/components/site-nav';
 import HOME_LAYOUT from '@/data/home/layout.json';
 import { homeLink } from '@/lib/home-links';
@@ -10,6 +10,7 @@ import PPWR_COPY from '@/data/home/ppwr-section.json';
 import { STORY_MARKUP } from '@/components/colorloop-story-markup';
 import { HERO_BOOT, HERO_DOTS } from '@/components/colorloop-hero-markup';
 import { ROI_MARKUP } from '@/components/colorloop-roi-markup';
+import BLOG_COPY from '@/data/home/blog-preview-section.json';
 import ARTICLES from '@/data/blog-articles.json';
 import './colorloop-home.css';
 
@@ -34,7 +35,7 @@ function colorloopUrl(locale: Locale, page = '') {
   const prefix = CL_LOCALES.includes(locale) ? `/${locale}` : '';
   return `https://colorloop.ai${prefix}/${page}`;
 }
-function localPath(locale: Locale, path: string) {
+function localPath(locale: SiteLocale, path: string) {
   return locale === 'en' ? path : `/${locale}${path}`;
 }
 
@@ -63,6 +64,7 @@ type Copy = {
   clipsLead: string;
   clipsLink: string;
   playFilm: string;
+  clipTitles?: [string, string, string];
   warnLabel: string;
   warnTitle: string;
   warnMark: string;
@@ -399,11 +401,113 @@ const PT: Copy = {
   whoLink: 'Ler o guia closed-loop',
 };
 
-const COPY: Record<Locale, Copy> = { en: EN, fr: FR, de: DE, it: IT, es: ES, pt: PT };
+const ZH: Copy = {
+  title: ['已在使用 Rutherford？', '升级到 ColorLoop'],
+  lead: '沿用原有印刷机和控制台。',
+  promo3: '免费使用 3 个月',
+  primary: '升级到 ColorLoop',
+  secondary: '初次了解 Rutherford？',
+  dotsAlt: 'ColorLoop 的五个墨点，分别为红色、粉色、蓝色、黄色和绿色',
+  pressesLabel: '兼容以下印刷机',
+  clipsTitle: '走进印刷车间',
+  clipsLead: '已在 30 多个国家安装 1,000 多套系统。',
+  clipsLink: '观看客户分享',
+  playFilm: '播放视频',
+  clipTitles: ['Speedmaster XL 与 ColorLoop', '曼罗兰印刷机上的 ColorLoop', '海德堡速霸印刷机上的 ColorLoop'],
+  warnLabel: '《网络韧性法案》',
+  warnTitle: '网络攻击更容易利用旧版软件的漏洞',
+  warnMark: '网络攻击',
+  warnBody: '人工智能让网络攻击来得更快。EasySet‑EasyLoop 和 IntelliSet‑IntelliLoop 都缺少相应的防护。',
+  warnAnswer: 'ColorLoop 内置安全防护，并持续更新。',
+  warn: [
+    ['《网络韧性法案》', '欧盟第 2024/2847 号法规对联网软件提出安全要求。漏洞报告义务自 2026 年 9 月 11 日起适用，主要义务自 2027 年 12 月 11 日起适用。'],
+    ['包含软件更新', '订阅包含软件、更新和技术支持。'],
+  ],
+  warnNote: '按欧盟《网络韧性法案》的要求设计。',
+  warnCta: '升级到 ColorLoop',
+  cfgTitle: '配置您的 ColorLoop',
+  cfgLead: '选好订阅方案、电脑和印刷机数量后，请提交控制台兼容性检查申请。Rutherford 将核对设备配置，并致电您安排升级。',
+  cfgPlan: '订阅方案',
+  cfgYearly: ['按年订阅', '每台印刷机每年 €5,300，未含税'],
+  cfgMonthly: ['按月订阅', '每台印刷机每月 €590，未含税，可随时取消'],
+  promo: '优惠 · 免费使用 3 个月',
+  cfgPc: '电脑',
+  cfgPcMine: ['使用现有电脑', '在您现有的 Windows 10 或 11 电脑上安装 ColorLoop。'],
+  cfgPcOurs: ['ColorLoop 专用电脑', '联想 ThinkCentre M90a，搭载 Windows 11，预装 ColorLoop。每台一次性加收 €1,650。'],
+  cfgPresses: '印刷机数量',
+  cfgToday: '今日应付（未含税）',
+  cfgThenYear: '之后每年 {x}',
+  cfgThenMonth: '之后每月 {x}',
+  cfgLicense: '您仍保留原有的 Rutherford 软件许可。',
+  orderCta: '在线订购',
+  checkCta: '申请检查控制台兼容性',
+  orderNote: '在线订购可锁定优惠。我们会与您一起安排安装。',
+  meetCta: '预约电话或视频会议',
+  regulationCta: '了解 PPWR Connect',
+  articlesTitle: '博客文章',
+  articlesAll: '查看全部文章',
+  whoTitle: '专注胶印闭环色彩控制 25 年',
+  whoBody: 'Rutherford 将色彩测量设备与胶印机控制台连接起来，支持海德堡 Prinect 和 CP2000、小森、高宝 ErgoTronic、曼罗兰 ColorPilot、三菱和利优比。',
+  whoStats: [['25+', '年经验'], ['30+', '个国家'], ['1,000+', '套系统已安装']],
+  whoLink: '阅读闭环控制指南',
+};
+
+const TH: Copy = {
+  title: ['ใช้ Rutherford อยู่ใช่ไหม', 'เปลี่ยนมาใช้ ColorLoop'],
+  lead: 'ใช้เครื่องพิมพ์และคอนโซลเดิมได้',
+  promo3: 'ใช้ฟรี 3 เดือน',
+  primary: 'เปลี่ยนมาใช้ ColorLoop',
+  secondary: 'เพิ่งรู้จัก Rutherford ใช่ไหม',
+  dotsAlt: 'จุดหมึกทั้งห้าของ ColorLoop สีแดง ชมพู น้ำเงิน เหลือง และเขียว',
+  pressesLabel: 'เครื่องพิมพ์ที่รองรับ',
+  clipsTitle: 'ดูการใช้งานบนเครื่องพิมพ์จริง',
+  clipsLead: 'ติดตั้งแล้วกว่า 1,000 ระบบในกว่า 30 ประเทศ',
+  clipsLink: 'ฟังประสบการณ์จากลูกค้า',
+  playFilm: 'เล่นวิดีโอ',
+  clipTitles: ['Speedmaster XL กับ ColorLoop', 'ColorLoop บนเครื่อง Manroland', 'ColorLoop บนเครื่อง Heidelberg Speedmaster'],
+  warnLabel: 'กฎหมายว่าด้วยความมั่นคงปลอดภัยทางไซเบอร์ของสหภาพยุโรป',
+  warnTitle: 'การโจมตีทางไซเบอร์ทำได้ง่ายขึ้นเมื่อใช้ซอฟต์แวร์เก่า',
+  warnMark: 'การโจมตีทางไซเบอร์',
+  warnBody: 'AI ช่วยให้การโจมตีทางไซเบอร์รวดเร็วขึ้น ทั้ง EasySet‑EasyLoop และ IntelliSet‑IntelliLoop ยังขาดการป้องกันภัยเหล่านี้',
+  warnAnswer: 'ColorLoop มีระบบป้องกันและอัปเดตอย่างต่อเนื่องเพื่อความปลอดภัยของคุณ',
+  warn: [
+    ['Cyber Resilience Act', 'ข้อบังคับสหภาพยุโรป 2024/2847 กำหนดให้ซอฟต์แวร์ที่เชื่อมต่อเครือข่ายต้องมีความปลอดภัย โดยเริ่มรายงานช่องโหว่ตั้งแต่ 11 กันยายน ค.ศ. 2026 และปฏิบัติตามข้อกำหนดหลักตั้งแต่ 11 ธันวาคม ค.ศ. 2027'],
+    ['รวมการอัปเดต', 'ค่าสมาชิกรวมซอฟต์แวร์ การอัปเดต และบริการช่วยเหลือ'],
+  ],
+  warnNote: 'ออกแบบตามกฎหมาย Cyber Resilience Act ของสหภาพยุโรป',
+  warnCta: 'เปลี่ยนมาใช้ ColorLoop',
+  cfgTitle: 'เลือกชุด ColorLoop ของคุณ',
+  cfgLead: 'เลือกแผนสมาชิก คอมพิวเตอร์ และจำนวนเครื่องพิมพ์ จากนั้นส่งคำขอตรวจสอบคอนโซล ทีม Rutherford จะตรวจสอบอุปกรณ์และโทรกลับเพื่อนัดหมายการติดตั้ง',
+  cfgPlan: 'แผนสมาชิก',
+  cfgYearly: ['รายปี', '€5,300 ต่อเครื่องต่อปี ไม่รวมภาษีมูลค่าเพิ่ม'],
+  cfgMonthly: ['รายเดือน', '€590 ต่อเครื่องต่อเดือน ไม่รวมภาษีมูลค่าเพิ่ม ยกเลิกได้ทุกเมื่อ'],
+  promo: 'โปรโมชัน · ฟรี 3 เดือน',
+  cfgPc: 'คอมพิวเตอร์',
+  cfgPcMine: ['ใช้คอมพิวเตอร์เดิม', 'ติดตั้ง ColorLoop บนเครื่องเดิมที่ใช้ Windows 10 หรือ 11'],
+  cfgPcOurs: ['คอมพิวเตอร์ ColorLoop', 'Lenovo ThinkCentre M90a พร้อม Windows 11 และ ColorLoop จ่ายเพิ่มครั้งเดียว €1,650 ต่อเครื่อง'],
+  cfgPresses: 'จำนวนเครื่องพิมพ์',
+  cfgToday: 'ชำระวันนี้ ไม่รวมภาษีมูลค่าเพิ่ม',
+  cfgThenYear: 'จากนั้นจ่ายปีละ {x}',
+  cfgThenMonth: 'จากนั้นจ่ายเดือนละ {x}',
+  cfgLicense: 'คุณยังคงถือสิทธิ์ใช้งาน Rutherford เดิม',
+  orderCta: 'สั่งซื้อออนไลน์',
+  checkCta: 'ขอตรวจสอบคอนโซล',
+  orderNote: 'สั่งซื้อออนไลน์เพื่อจองข้อเสนอ ทีมงานจะวางแผนการติดตั้งร่วมกับคุณทุกครั้ง',
+  meetCta: 'นัดคุยทางโทรศัพท์หรือวิดีโอ',
+  regulationCta: 'รู้จัก PPWR Connect',
+  articlesTitle: 'บทความจากบล็อก',
+  articlesAll: 'ดูบทความทั้งหมด',
+  whoTitle: '25 ปีของการควบคุมสีแบบวงปิดในงานพิมพ์ออฟเซต',
+  whoBody: 'Rutherford เชื่อมระบบวัดสีเข้ากับคอนโซลเครื่องพิมพ์ออฟเซต ทั้ง Heidelberg Prinect และ CP2000, Komori, Koenig & Bauer ErgoTronic, Manroland ColorPilot, Mitsubishi และ Ryobi',
+  whoStats: [['25+', 'ปี'], ['30+', 'ประเทศ'], ['1,000+', 'ระบบที่ติดตั้ง']],
+  whoLink: 'อ่านคู่มือระบบควบคุมสีแบบวงปิด',
+};
+
+const COPY: Record<SiteLocale, Copy> = { en: EN, fr: FR, de: DE, it: IT, es: ES, pt: PT, zh: ZH, th: TH };
 
 function useCopy() {
-  const { locale } = useLanguage();
-  return { locale, t: COPY[locale], upgradeUrl: colorloopUrl(locale, 'rutherford-customers#subscribe') };
+  const { locale, siteLocale } = useLanguage();
+  return { locale: siteLocale, fallbackLocale: locale, t: COPY[siteLocale], upgradeUrl: colorloopUrl(locale, 'rutherford-customers#subscribe') };
 }
 
 /* ---------- colorloop.ai's scripts: plain script tags, appended once the markup is on the page ---------- */
@@ -463,11 +567,11 @@ function Story({ locale }: { locale: Locale }) {
 /* ---------- Prepare your ColorLoop: plan, PC, presses, then order ---------- */
 const PRICE = { yearly: 5300, monthly: 590, pc: 1650 };
 
-function Configurator({ locale, t, upgradeUrl, checkUrl }: { locale: Locale; t: Copy; upgradeUrl: string; checkUrl: string }) {
+function Configurator({ locale, t, upgradeUrl, checkUrl }: { locale: SiteLocale; t: Copy; upgradeUrl: string; checkUrl: string }) {
   const [plan, setPlan] = useState<'yearly' | 'monthly'>('yearly');
   const [pc, setPc] = useState<'mine' | 'ours'>('ours');
   const [presses, setPresses] = useState(1);
-  const money = (n: number) => (locale === 'en' ? `€${n.toLocaleString('en-US')}` : `${n.toLocaleString(locale === 'fr' ? 'fr-FR' : 'de-DE')} €`);
+  const money = (n: number) => (locale === 'en' || locale === 'zh' || locale === 'th' ? `€${n.toLocaleString('en-US')}` : `${n.toLocaleString(locale === 'fr' ? 'fr-FR' : 'de-DE')} €`);
   const recurring = (plan === 'yearly' ? PRICE.yearly : PRICE.monthly) * presses;
   const today = recurring + (pc === 'ours' ? PRICE.pc * presses : 0);
   const then = (plan === 'yearly' ? t.cfgThenYear : t.cfgThenMonth).replace('{x}', money(recurring));
@@ -529,7 +633,7 @@ function Configurator({ locale, t, upgradeUrl, checkUrl }: { locale: Locale; t: 
 /* ---------- PPWR and DPP, as plain text ---------- */
 function Regulation() {
   const { locale, t } = useCopy();
-  const c = (PPWR_COPY as Record<Locale, { title: string; tagline: string; ppwrTitle: string; ppwrBody: string; dppTitle: string; dppBody: string }>)[locale];
+  const c = (PPWR_COPY as Record<SiteLocale, { title: string; tagline: string; ppwrTitle: string; ppwrBody: string; dppTitle: string; dppBody: string }>)[locale];
   return (
     <section className="clh-reg" id="ppwr" aria-labelledby="clh-reg-title">
       <div className="clh-wrap clh-reg-grid">
@@ -548,7 +652,7 @@ function Regulation() {
 }
 
 /* ---------- ROI: colorloop.ai's estimator (FX), verbatim ---------- */
-function Roi({ locale, checkUrl }: { locale: Locale; checkUrl: string }) {
+function Roi({ locale, checkUrl }: { locale: SiteLocale; checkUrl: string }) {
   const html = ROI_MARKUP[locale].replace('https://rutherford.fr/console-validation', checkUrl);
   useScripts(['/colorloop-story/press-schematic.js', '/colorloop-story/pricing-roi.js']);
   return (
@@ -566,6 +670,8 @@ const LATEST = (ARTICLES as Article[]).filter((a) => !a.review).sort((a, b) => (
 
 function Articles() {
   const { locale, t } = useCopy();
+  const previews: Record<string, Pick<Article, 'category' | 'title' | 'excerpt'>> =
+    locale === 'zh' || locale === 'th' ? BLOG_COPY[locale].previews : {};
   const fmt = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' });
   return (
     <section className="clh-articles" id="articles" aria-labelledby="clh-articles-title">
@@ -578,11 +684,12 @@ function Articles() {
                 <img src={a.image} alt="" loading="lazy" width={240} height={160} />
                 <div>
                   <p className="clh-post-meta">
-                    <span>{a.category}</span>
+                    <span>{previews[a.slug]?.category ?? a.category}</span>
+                    {locale === 'zh' || locale === 'th' ? <span>{BLOG_COPY[locale].inEnglish}</span> : null}
                     {a.publishedAt ? <time dateTime={a.publishedAt}>{fmt.format(new Date(a.publishedAt))}</time> : null}
                   </p>
-                  <h3>{a.i18n?.[locale]?.title ?? a.title}</h3>
-                  <p className="clh-post-excerpt">{a.i18n?.[locale]?.excerpt ?? a.excerpt}</p>
+                  <h3>{previews[a.slug]?.title ?? a.i18n?.[locale]?.title ?? a.title}</h3>
+                  <p className="clh-post-excerpt">{previews[a.slug]?.excerpt ?? a.i18n?.[locale]?.excerpt ?? a.excerpt}</p>
                 </div>
               </a>
             </article>
@@ -659,8 +766,8 @@ function WarnArt({ cta, href }: { cta: string; href: string }) {
 }
 
 export function ColorLoopHome({ tone = 'light' }: { tone?: 'night' | 'light' }) {
-  const { locale, t, upgradeUrl } = useCopy();
-  const discoverUrl = colorloopUrl(locale);
+  const { locale, fallbackLocale, t, upgradeUrl } = useCopy();
+  const discoverUrl = colorloopUrl(fallbackLocale);
   const checkUrl = localPath(locale, '/console-validation');
   const layout = HOME_LAYOUT as { order: string[]; hidden: string[] };
   const order = ORDER.filter((id) => !layout.hidden.includes(id));
@@ -681,7 +788,7 @@ export function ColorLoopHome({ tone = 'light' }: { tone?: 'night' | 'light' }) 
               {t.title[0]}
               <br />
               {t.title[1]}
-              <span className="clh-dot" aria-hidden="true">.</span>
+              <span className="clh-dot" aria-hidden="true">{locale === 'zh' ? '。' : '.'}</span>
             </h1>
             <p className="clh-lead">{t.lead} <span className="clh-promo clh-promo-hero">{t.promo3}</span></p>
             <div className="clh-actions">
@@ -715,11 +822,11 @@ export function ColorLoopHome({ tone = 'light' }: { tone?: 'night' | 'light' }) 
               </a>
             </div>
             <ul className="clh-clip-list">
-              {CLIPS.map((c) => (
+              {CLIPS.map((c, i) => (
                 <li key={c.yt}>
-                  <a className="clh-clip" href={`https://www.youtube.com/shorts/${c.yt}`} target="_blank" rel="noopener" aria-label={`${t.playFilm}: ${c.title}, ${c.length}`}>
+                  <a className="clh-clip" href={`https://www.youtube.com/shorts/${c.yt}`} target="_blank" rel="noopener" aria-label={`${t.playFilm}: ${t.clipTitles?.[i] ?? c.title}, ${c.length}`}>
                     <video muted loop playsInline preload="none" poster={`${IMG}/clips/${c.file}-poster.webp`} data-src={`${IMG}/clips/${c.file}.mp4`} aria-hidden="true" tabIndex={-1} />
-                    <span className="clh-clip-t"><i aria-hidden="true" /><b>{c.title}</b><span>{c.length}</span></span>
+                    <span className="clh-clip-t"><i aria-hidden="true" /><b>{t.clipTitles?.[i] ?? c.title}</b><span>{c.length}</span></span>
                   </a>
                 </li>
               ))}
@@ -757,7 +864,7 @@ export function ColorLoopHome({ tone = 'light' }: { tone?: 'night' | 'light' }) 
       <Configurator locale={locale} t={t} upgradeUrl={upgradeUrl} checkUrl={checkUrl} />
 
       {order.map((id) => {
-        if (id === 'roi') return <Roi key={id} locale={locale} checkUrl={checkUrl} />;
+        if (id === 'roi') return <Roi key={locale} locale={locale} checkUrl={checkUrl} />;
         if (id === 'articles') return <Articles key={id} />;
         const Section = SECTIONS[id as keyof typeof SECTIONS];
         return Section ? <Section key={id} /> : null;

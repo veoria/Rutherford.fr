@@ -1,15 +1,15 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { Offset360Page } from '@/components/offset360-page';
-import type { Locale } from '@/components/language-provider';
+import type { SiteLocale } from '@/components/language-provider';
 import { OFFSET360_COPY } from '@/data/offset360-copy';
 import { OFFSET360_FAQ_BY_LOCALE } from '@/data/offset360-faq';
 import './offset360.css';
 
 const BASE = 'https://rutherford.fr';
 
-function requestLocale(): Locale {
-  const locale = (headers().get('x-locale') as Locale) || 'en';
+function requestLocale(): SiteLocale {
+  const locale = (headers().get('x-site-locale') as SiteLocale) || 'en';
   return OFFSET360_COPY[locale] ? locale : 'en';
 }
 
@@ -23,7 +23,7 @@ function isColorloopFocus(searchParams?: SearchParams): boolean {
   return host.includes('colorloop.');
 }
 
-function localizedUrl(locale: Locale): string {
+function localizedUrl(locale: SiteLocale): string {
   return locale === 'en' ? `${BASE}/offset360` : `${BASE}/${locale}/offset360`;
 }
 

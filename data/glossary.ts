@@ -1,4 +1,4 @@
-import type { Locale } from '@/components/language-provider';
+import type { SiteLocale } from '@/components/language-provider';
 
 // Offset color management glossary (SEO/GEO playbook, phase 2).
 // GEO rule: every definition is self-contained (2-3 sentences that stand on
@@ -8,8 +8,8 @@ import type { Locale } from '@/components/language-provider';
 
 export type GlossaryTerm = {
   slug: string;
-  name: Record<Locale, string>;
-  def: Record<Locale, string>;
+  name: Record<SiteLocale, string>;
+  def: Record<SiteLocale, string>;
   /** Optional internal page that develops the topic. */
   href?: string;
 };
@@ -18,6 +18,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     slug: 'closed-loop-color-control',
     name: {
+      zh: '闭环色彩控制',
+      th: 'การควบคุมสีแบบวงปิด',
       en: 'Closed-loop color control',
       fr: 'Closed-loop (contrôle couleur en closed-loop)',
       de: 'Closed-Loop-Farbregelung',
@@ -26,6 +28,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
       pt: 'Controlo de cor closed-loop',
     },
     def: {
+      zh: '扫描仪测量印张，软件将结果与目标值比较，自动调整各区墨键。Rutherford 已在 30 多个国家的 1,000 多台印刷机上部署 ColorLoop 等闭环系统。',
+      th: 'เครื่องสแกนวัดแผ่นพิมพ์ ซอฟต์แวร์เปรียบเทียบค่ากับเป้าหมายแล้วปรับคีย์หมึกอัตโนมัติ Rutherford ติดตั้งระบบอย่าง ColorLoop บนเครื่องพิมพ์กว่า 1,000 เครื่องในกว่า 30 ประเทศ',
       en: 'Closed-loop color control is a cycle where a scanning device measures the printed sheet, software compares the measurements to the target values and the ink keys are corrected automatically, without manual input. Rutherford has deployed closed-loop systems such as ColorLoop on more than 1,000 presses in over 30 countries.',
       fr: 'Le closed-loop est un cycle où un dispositif de mesure scanne la feuille imprimée, où le logiciel compare les mesures aux valeurs cibles et où les vis d’encrier sont corrigées automatiquement, sans intervention manuelle. Rutherford a déployé des systèmes closed-loop comme ColorLoop sur plus de 1 000 presses dans plus de 30 pays.',
       de: 'Closed-Loop-Farbregelung ist ein Zyklus, in dem ein Messgerät den gedruckten Bogen scannt, die Software die Messwerte mit den Zielwerten vergleicht und die Farbzonenschrauben automatisch korrigiert werden, ohne manuellen Eingriff. Rutherford hat Closed-Loop-Systeme wie ColorLoop auf über 1.000 Druckmaschinen in mehr als 30 Ländern installiert.',
@@ -38,6 +42,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     slug: 'makeready',
     name: {
+      zh: '调机',
+      th: 'การตั้งเครื่อง',
       en: 'Makeready',
       fr: 'Calage',
       de: 'Einrichten',
@@ -46,6 +52,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
       pt: 'Acerto',
     },
     def: {
+      zh: '从上一工单结束到下一工单印出首张合格品的准备过程，包括装版、上纸、预设墨量和调色。自动色彩控制可将调机时间最多缩短 45%。',
+      th: 'ช่วงตั้งแต่งานก่อนจบจนได้แผ่นดีแผ่นแรกของงานถัดไป รวมการขึ้นเพลต เตรียมกระดาษ ตั้งหมึกและปรับสี ระบบควบคุมสีอัตโนมัติช่วยลดเวลาได้สูงสุด 45%',
       en: 'Makeready is the setup phase between the end of one job and the first sellable sheet of the next: plates, paper, ink presetting and color adjustment. It is where offset printers lose the most time and paper; automated color control can cut makeready time by up to 45%.',
       fr: 'Le calage est la phase de réglage entre la fin d’un travail et la première bonne feuille du suivant : plaques, papier, préréglage d’encrage et mise en couleur. C’est là que les imprimeurs offset perdent le plus de temps et de papier ; un contrôle couleur automatisé peut réduire le temps de calage jusqu’à 45 %.',
       de: 'Das Einrichten ist die Rüstphase zwischen dem Ende eines Auftrags und dem ersten verkaufsfähigen Bogen des nächsten: Druckplatten, Papier, Farbvoreinstellung und Farbabstimmung. Hier verlieren Offsetdruckereien die meiste Zeit und das meiste Papier; eine automatisierte Farbsteuerung kann die Einrichtungszeit um bis zu 45 % senken.',
@@ -58,6 +66,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     slug: 'makeready-waste',
     name: {
+      zh: '调机废张',
+      th: 'กระดาษเสียระหว่างตั้งเครื่อง',
       en: 'Makeready waste',
       fr: 'Gâche au calage',
       de: 'Einrichtungs-Makulatur',
@@ -66,6 +76,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
       pt: 'Maculatura de acerto',
     },
     def: {
+      zh: '开印后，在颜色达标前印出并丢弃的纸张。传统调机每单可能消耗 200 至 500 张，ColorLoop 等闭环系统可将这类损耗最多减少 65%。',
+      th: 'แผ่นที่พิมพ์ทิ้งก่อนสีถึงเป้าหมาย โดยทั่วไปอาจเสีย 200 ถึง 500 แผ่นต่องาน ระบบวงปิดอย่าง ColorLoop ช่วยลดได้สูงสุด 65%',
       en: 'Makeready waste is the paper printed and thrown away before color reaches the target at the start of a run. A conventional makeready can burn 200 to 500 sheets per job; closed-loop systems like ColorLoop reduce that waste by up to 65% by reaching target color in the first few sheets.',
       fr: 'La gâche au calage est le papier imprimé puis jeté avant que la couleur atteigne la cible en début de tirage. Un calage classique peut consommer 200 à 500 feuilles par travail ; les systèmes closed-loop comme ColorLoop réduisent cette gâche jusqu’à 65 % en atteignant la couleur cible dès les premières feuilles.',
       de: 'Einrichtungs-Makulatur ist das Papier, das zu Beginn eines Auftrags bedruckt und weggeworfen wird, bevor die Farbe den Zielwert erreicht. Ein konventionelles Einrichten kann 200 bis 500 Bogen pro Auftrag kosten; Closed-Loop-Systeme wie ColorLoop reduzieren diese Makulatur um bis zu 65 %, weil die Zielfarbe schon nach wenigen Bogen erreicht ist.',
@@ -78,6 +90,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     slug: 'ink-key',
     name: {
+      zh: '墨键',
+      th: 'คีย์หมึก',
       en: 'Ink key',
       fr: 'Vis d’encrier',
       de: 'Farbzonenschraube',
@@ -86,6 +100,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
       pt: 'Chave de tinta',
     },
     def: {
+      zh: '胶印机墨斗上的电动调节装置，每个墨键控制一个墨区的供墨量。预设和闭环控制能自动调节每个机组的数十个墨键。',
+      th: 'สกรูขับด้วยมอเตอร์ตามแนวรางหมึก แต่ละตัวควบคุมปริมาณหมึกในหนึ่งโซน ระบบตั้งค่าล่วงหน้าและวงปิดช่วยปรับคีย์หลายสิบตัวต่อหน่วยพิมพ์',
       en: 'Ink keys are the motorized screws along the ink fountain of an offset press: each one meters how much ink flows into its zone of the sheet. Setting dozens of keys per unit by hand is slow and subjective, which is why presetting and closed-loop correction automate them.',
       fr: 'Les vis d’encrier sont les vis motorisées le long de l’encrier d’une presse offset : chacune dose la quantité d’encre qui alimente sa zone de la feuille. Régler des dizaines de vis par groupe à la main est lent et subjectif ; c’est pourquoi le préréglage et la correction en closed-loop les automatisent.',
       de: 'Farbzonenschrauben sind die motorisierten Stellschrauben am Farbkasten einer Offsetmaschine: Jede dosiert die Farbmenge für ihre Zone des Bogens. Dutzende Schrauben pro Werk von Hand einzustellen ist langsam und subjektiv, deshalb automatisieren Voreinstellung und Closed-Loop-Korrektur diese Arbeit.',
@@ -97,6 +113,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     slug: 'ink-zone',
     name: {
+      zh: '墨区',
+      th: 'โซนหมึก',
       en: 'Ink zone',
       fr: 'Zone d’encrage',
       de: 'Farbzone',
@@ -105,6 +123,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
       pt: 'Zona de tinta',
     },
     def: {
+      zh: '由一个墨键控制的印张纵向区域，通常宽 25 至 40 毫米。40 英寸印刷机的每个机组约有 32 个墨区，软件分别计算调整量。',
+      th: 'แนวบนแผ่นพิมพ์ที่คีย์หมึกหนึ่งตัวควบคุม มักกว้าง 25 ถึง 40 มม. เครื่องขนาด 40 นิ้วมีราว 32 โซนต่อหน่วยพิมพ์ ซอฟต์แวร์คำนวณค่าปรับแยกแต่ละโซน',
       en: 'An ink zone is the vertical strip of the sheet controlled by one ink key, typically 25 to 40 mm wide. A 40-inch press has around 32 zones per printing unit, and color control software calculates a correction for each zone independently.',
       fr: 'Une zone d’encrage est la bande verticale de la feuille contrôlée par une vis d’encrier, large de 25 à 40 mm en général. Une presse 102 compte environ 32 zones par groupe d’impression, et le logiciel de contrôle couleur calcule une correction pour chaque zone indépendamment.',
       de: 'Eine Farbzone ist der vertikale Streifen des Bogens, den eine Farbzonenschraube steuert, in der Regel 25 bis 40 mm breit. Eine 102er-Maschine hat rund 32 Zonen pro Druckwerk, und die Farbsteuerungssoftware berechnet für jede Zone eine eigene Korrektur.',
@@ -116,6 +136,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     slug: 'ink-presetting',
     name: {
+      zh: '墨量预设',
+      th: 'การตั้งหมึกล่วงหน้า',
       en: 'Ink presetting',
       fr: 'Préréglage d’encrage',
       de: 'Farbvoreinstellung',
@@ -124,6 +146,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
       pt: 'Pré-ajuste de tinta',
     },
     def: {
+      zh: '开机前，系统根据印版各区的油墨覆盖率计算墨键初始开度。使用印前 CIP3 或 CIP4 数据能让首张颜色接近目标，减少后续微调。',
+      th: 'ระบบใช้ข้อมูลพื้นที่หมึกจากไฟล์ CIP3 หรือ CIP4 ของฝ่ายเตรียมพิมพ์คำนวณช่องเปิดคีย์หมึกก่อนเดินเครื่อง ช่วยให้แผ่นแรกใกล้สีเป้าหมายและลดการปรับแก้',
       en: 'Ink presetting computes the starting position of every ink key from the ink coverage of the plates, before the press starts. Fed with CIP3 / CIP4 data from prepress, a good preset brings the first sheet close to color and leaves the closed loop only fine corrections to make.',
       fr: 'Le préréglage d’encrage calcule la position de départ de chaque vis d’encrier à partir du taux de couverture des plaques, avant le démarrage de la presse. Alimenté par les données CIP3 / CIP4 du prépresse, un bon préréglage amène la première feuille près de la couleur et ne laisse au closed-loop que des corrections fines.',
       de: 'Die Farbvoreinstellung berechnet die Startposition jeder Farbzonenschraube aus der Farbdeckung der Druckplatten, bevor die Maschine anläuft. Mit CIP3-/CIP4-Daten aus der Vorstufe bringt eine gute Voreinstellung den ersten Bogen nah an die Zielfarbe, und der Closed Loop muss nur noch fein korrigieren.',
@@ -135,6 +159,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     slug: 'cip3-cip4',
     name: {
+      zh: 'CIP3 / CIP4',
+      th: 'CIP3 / CIP4',
       en: 'CIP3 / CIP4',
       fr: 'CIP3 / CIP4',
       de: 'CIP3 / CIP4',
@@ -143,6 +169,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
       pt: 'CIP3 / CIP4',
     },
     def: {
+      zh: '印刷行业传递生产数据的规范，CIP4 承接 CIP3。印前系统可通过 PPF 或 JDF 文件将各墨区的覆盖率传给印刷机控制台，用于自动预设墨量。',
+      th: 'มาตรฐานส่งข้อมูลจากฝ่ายเตรียมพิมพ์ไปยังแผงควบคุมผ่านไฟล์ PPF หรือ JDF เพื่อใช้พื้นที่หมึกแต่ละโซนตั้งหมึกอัตโนมัติ CIP4 พัฒนาต่อจาก CIP3',
       en: 'CIP3 and its successor CIP4 are industry standards that carry prepress data (mainly ink coverage per zone, as PPF or JDF files) to the press console for automatic ink presetting. Virtually every modern sheetfed and heatset press can consume CIP3 data.',
       fr: 'CIP3 et son successeur CIP4 sont les standards qui transportent les données du prépresse (principalement le taux de couverture par zone, en fichiers PPF ou JDF) vers la console de la presse pour le préréglage automatique de l’encrage. Pratiquement toutes les presses feuille et heatset modernes lisent les données CIP3.',
       de: 'CIP3 und sein Nachfolger CIP4 sind Industriestandards, die Vorstufendaten (vor allem die Farbdeckung pro Zone, als PPF- oder JDF-Dateien) an das Druckpult übertragen, für die automatische Farbvoreinstellung. Praktisch jede moderne Bogen- und Heatset-Maschine kann CIP3-Daten verarbeiten.',
@@ -154,6 +182,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     slug: 'delta-e',
     name: {
+      zh: '色差（ΔE）',
+      th: 'ความต่างสี (ΔE)',
       en: 'DeltaE (ΔE)',
       fr: 'DeltaE (ΔE)',
       de: 'DeltaE (ΔE)',
@@ -162,6 +192,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
       pt: 'DeltaE (ΔE)',
     },
     def: {
+      zh: 'ΔE 表示两种颜色在 CIELAB 空间中的差异。0 表示相同，约为 2 时许多人开始察觉差别。印刷合同常要求相对于标准样的 ΔE00 小于 3，具体以合同为准。',
+      th: 'ค่าแสดงความต่างของสองสีในปริภูมิ CIELAB ค่า 0 หมายถึงสีตรงกัน หลายคนเริ่มสังเกตความต่างที่ราว 2 สัญญางานพิมพ์มักกำหนดให้ ΔE00 เทียบกับสีอ้างอิงต่ำกว่า 3',
       en: 'DeltaE is the standard measure of the difference between two colors in the CIELAB space: 0 means identical, and around 2 is the threshold most observers start to notice. Print contracts commonly require DeltaE 2000 below 3 against the reference; closed-loop control holds production inside that tolerance sheet after sheet.',
       fr: 'Le DeltaE est la mesure standard de l’écart entre deux couleurs dans l’espace CIELAB : 0 signifie identique, et autour de 2 se situe le seuil que la plupart des observateurs commencent à percevoir. Les cahiers des charges imposent souvent un DeltaE 2000 inférieur à 3 par rapport à la référence ; le closed-loop maintient la production dans cette tolérance feuille après feuille.',
       de: 'DeltaE ist das Standardmaß für den Abstand zwischen zwei Farben im CIELAB-Raum: 0 bedeutet identisch, und ab etwa 2 beginnen die meisten Betrachter einen Unterschied zu sehen. Druckverträge fordern häufig ein DeltaE 2000 unter 3 gegenüber der Referenz; die Closed-Loop-Regelung hält die Produktion Bogen für Bogen in dieser Toleranz.',
@@ -174,6 +206,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     slug: 'cielab',
     name: {
+      zh: 'CIELAB（L*a*b*）',
+      th: 'CIELAB (L*a*b*)',
       en: 'CIELAB (L*a*b*)',
       fr: 'CIELAB (L*a*b*)',
       de: 'CIELAB (L*a*b*)',
@@ -182,6 +216,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
       pt: 'CIELAB (L*a*b*)',
     },
     def: {
+      zh: '与设备无关的色彩空间。L* 表示明度，a* 表示红绿轴，b* 表示黄蓝轴。印刷机、打样设备和测量仪器可据此比较颜色并计算色差。',
+      th: 'ปริภูมิสีที่ไม่ขึ้นกับอุปกรณ์ L* แสดงความสว่าง a* เป็นแกนแดง–เขียว และ b* เป็นแกนเหลือง–น้ำเงิน ใช้เทียบงานปรู๊ฟกับงานพิมพ์และคำนวณ ΔE',
       en: 'CIELAB is the device-independent color space used in the graphic arts: L* describes lightness, a* the red-green axis and b* the yellow-blue axis. Because it models human vision rather than ink or light, it is the common language between proofs, presses and measurement devices, and the space where DeltaE is computed.',
       fr: 'Le CIELAB est l’espace colorimétrique indépendant des périphériques utilisé dans les arts graphiques : L* décrit la clarté, a* l’axe rouge-vert et b* l’axe jaune-bleu. Parce qu’il modélise la vision humaine plutôt que l’encre ou la lumière, c’est la langue commune entre épreuves, presses et dispositifs de mesure, et l’espace où se calcule le DeltaE.',
       de: 'CIELAB ist der geräteunabhängige Farbraum der grafischen Industrie: L* beschreibt die Helligkeit, a* die Rot-Grün-Achse und b* die Gelb-Blau-Achse. Weil er das menschliche Sehen modelliert und nicht Farbe oder Licht, ist er die gemeinsame Sprache zwischen Proofs, Druckmaschinen und Messgeräten und der Raum, in dem DeltaE berechnet wird.',
@@ -193,6 +229,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     slug: 'spectrophotometer',
     name: {
+      zh: '分光光度计',
+      th: 'เครื่องสเปกโตรโฟโตมิเตอร์',
       en: 'Spectrophotometer',
       fr: 'Spectrophotomètre',
       de: 'Spektralfotometer',
@@ -201,6 +239,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
       pt: 'Espectrofotómetro',
     },
     def: {
+      zh: '测量印刷色块在不同波长下的反射率。由此可求出 CIELAB 坐标和密度，并与参考色比较得出 ΔE。',
+      th: 'วัดการสะท้อนแสงของแถบสีตามความยาวคลื่น ใช้คำนวณค่า CIELAB และความหนาแน่น รวมถึงหาค่า ΔE เมื่อเทียบกับสีอ้างอิง',
       en: 'A spectrophotometer measures the full reflectance spectrum of a printed patch, from which CIELAB values, density and DeltaE are derived. It is the reference instrument for color quality in print, far more complete than a densitometer that only reads ink density.',
       fr: 'Un spectrophotomètre mesure le spectre de réflectance complet d’une plage imprimée, dont on dérive les valeurs CIELAB, la densité et le DeltaE. C’est l’instrument de référence pour la qualité couleur en imprimerie, bien plus complet qu’un densitomètre qui ne lit que la densité d’encre.',
       de: 'Ein Spektralfotometer misst das vollständige Reflexionsspektrum eines gedruckten Messfelds, aus dem CIELAB-Werte, Dichte und DeltaE abgeleitet werden. Es ist das Referenzinstrument für die Farbqualität im Druck, deutlich vollständiger als ein Densitometer, das nur die Farbdichte liest.',
@@ -212,6 +252,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     slug: 'scanning-spectrophotometer',
     name: {
+      zh: '扫描式分光光度计',
+      th: 'เครื่องวัดสีแบบสแกน',
       en: 'Scanning spectrophotometer',
       fr: 'Spectrophotomètre à balayage',
       de: 'Scannendes Spektralfotometer',
@@ -220,6 +262,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
       pt: 'Espectrofotómetro de leitura automática',
     },
     def: {
+      zh: '自动读取印张上的整条测控条。X-Rite IntelliTrax2 可在 15 秒内扫描 40 英寸印张，并将测量值传给 ColorLoop 等闭环软件。',
+      th: 'อ่านแถบควบคุมสีทั้งแถบโดยอัตโนมัติ X-Rite IntelliTrax2 สแกนแผ่นพิมพ์ขนาด 40 นิ้วได้ในเวลาไม่ถึง 15 วินาที แล้วส่งค่าให้ซอฟต์แวร์วงปิดอย่าง ColorLoop',
       en: 'A scanning spectrophotometer reads the whole color bar of a sheet automatically in seconds, instead of patch-by-patch hand measurement. Instruments like X-Rite IntelliTrax2 scan a 40-inch sheet in under 15 seconds and feed the measurements straight into closed-loop software such as ColorLoop.',
       fr: 'Un spectrophotomètre à balayage lit automatiquement toute la barre de contrôle d’une feuille en quelques secondes, au lieu d’une mesure manuelle plage par plage. Des instruments comme le X-Rite IntelliTrax2 scannent une feuille 102 en moins de 15 secondes et alimentent directement un logiciel closed-loop comme ColorLoop.',
       de: 'Ein scannendes Spektralfotometer liest den gesamten Farbkontrollstreifen eines Bogens automatisch in Sekunden, statt Feld für Feld von Hand zu messen. Geräte wie das X-Rite IntelliTrax2 scannen einen 102er-Bogen in unter 15 Sekunden und speisen die Messwerte direkt in Closed-Loop-Software wie ColorLoop ein.',
@@ -232,6 +276,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     slug: 'ink-density',
     name: {
+      zh: '油墨密度',
+      th: 'ความหนาแน่นหมึก',
       en: 'Ink density',
       fr: 'Densité d’encre',
       de: 'Farbdichte',
@@ -240,6 +286,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
       pt: 'Densidade de tinta',
     },
     def: {
+      zh: '实地色块的光学密度反映其吸光程度，与墨膜厚度有关。机长通过墨键调节墨量来控制密度，CIELAB 和 ΔE 则用于描述颜色及其差异。',
+      th: 'ค่าการดูดกลืนแสงของพื้นที่สีทึบสัมพันธ์กับความหนาฟิล์มหมึก ช่างพิมพ์ปรับปริมาณหมึกด้วยคีย์หมึก ส่วน CIELAB และ ΔE ใช้บอกสีและความต่างสี',
       en: 'Ink density measures how much light a solid ink patch absorbs, which correlates with ink film thickness on the sheet. Density is what the press operator actually adjusts through the ink keys, while CIELAB and DeltaE describe the color the customer sees; modern color control connects the two.',
       fr: 'La densité d’encre mesure la quantité de lumière absorbée par un aplat, ce qui reflète l’épaisseur du film d’encre sur la feuille. La densité est ce que le conducteur ajuste réellement via les vis d’encrier, tandis que le CIELAB et le DeltaE décrivent la couleur que voit le client ; le contrôle couleur moderne relie les deux.',
       de: 'Die Farbdichte misst, wie viel Licht ein Volltonfeld absorbiert, was mit der Farbschichtdicke auf dem Bogen korreliert. Die Dichte ist das, was der Bediener über die Farbzonenschrauben tatsächlich verstellt, während CIELAB und DeltaE die Farbe beschreiben, die der Kunde sieht; moderne Farbsteuerung verbindet beides.',
@@ -251,6 +299,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     slug: 'dot-gain',
     name: {
+      zh: '网点扩大（TVI）',
+      th: 'เม็ดสกรีนบวม (TVI)',
       en: 'Dot gain (TVI)',
       fr: 'Engraissement du point (TVI)',
       de: 'Tonwertzunahme (TVI)',
@@ -259,6 +309,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
       pt: 'Ganho de ponto (TVI)',
     },
     def: {
+      zh: '受油墨铺展和光学效应影响，印张上的网点阶调值比印版上的高。ISO 12647-2 规定目标曲线。扩大过度会使图像偏暗、层次不清。',
+      th: 'ค่าโทนบนแผ่นพิมพ์เพิ่มจากเพลตเพราะหมึกแผ่และผลทางแสง ISO 12647-2 กำหนดเส้นโค้งเป้าหมาย หากเพิ่มมากเกินไปภาพจะมืดและขาดรายละเอียด',
       en: 'Dot gain, or tone value increase (TVI), is the growth of halftone dots between the plate and the printed sheet, caused by ink spread and optical effects. Standards like ISO 12647-2 define target TVI curves; uncontrolled dot gain makes images darker and muddier than the proof.',
       fr: 'L’engraissement du point, ou augmentation de la valeur tonale (TVI), est le grossissement des points de trame entre la plaque et la feuille imprimée, causé par l’étalement de l’encre et des effets optiques. Les normes comme l’ISO 12647-2 définissent des courbes de TVI cibles ; un engraissement non maîtrisé rend les images plus sombres et plus bouchées que l’épreuve.',
       de: 'Die Tonwertzunahme (TVI) ist das Anwachsen der Rasterpunkte zwischen Druckplatte und gedrucktem Bogen, verursacht durch Farbausbreitung und optische Effekte. Normen wie ISO 12647-2 definieren Ziel-TVI-Kurven; eine unkontrollierte Tonwertzunahme macht Bilder dunkler und stumpfer als den Proof.',
@@ -270,6 +322,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     slug: 'gray-balance',
     name: {
+      zh: '灰平衡',
+      th: 'สมดุลสีเทา',
       en: 'Gray balance',
       fr: 'Équilibre des gris',
       de: 'Graubalance',
@@ -278,6 +332,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
       pt: 'Equilíbrio de cinzas',
     },
     def: {
+      zh: '在特定纸张和印刷机上，以适当比例的青、品红、黄三色油墨印出中性灰。灰色容易显现偏色，因此灰平衡是 G7 校准的基础。',
+      th: 'สัดส่วนหมึกไซแอน มาเจนตา และเหลืองที่ทำให้ได้สีเทากลางบนเครื่องและกระดาษที่ใช้ สีเทาช่วยให้เห็นสีเพี้ยนได้ง่ายและเป็นพื้นฐานของวิธี G7',
       en: 'Gray balance is the specific combination of cyan, magenta and yellow that produces a neutral gray on a given press and paper. It is the foundation of the G7 method: when grays are neutral, the whole reproduction tends to look right, and any color cast is immediately visible.',
       fr: 'L’équilibre des gris est la combinaison précise de cyan, magenta et jaune qui produit un gris neutre sur une presse et un papier donnés. C’est le fondement de la méthode G7 : quand les gris sont neutres, l’ensemble de la reproduction paraît juste, et toute dominante colorée devient immédiatement visible.',
       de: 'Die Graubalance ist die genaue Kombination aus Cyan, Magenta und Gelb, die auf einer bestimmten Maschine und einem bestimmten Papier ein neutrales Grau ergibt. Sie ist die Grundlage der G7-Methode: Sind die Grautöne neutral, wirkt die gesamte Reproduktion stimmig, und jeder Farbstich fällt sofort auf.',
@@ -289,6 +345,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     slug: 'g7',
     name: {
+      zh: 'G7',
+      th: 'G7',
       en: 'G7',
       fr: 'G7',
       de: 'G7',
@@ -297,6 +355,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
       pt: 'G7',
     },
     def: {
+      zh: 'Idealliance 推出的校准方法，在北美广泛使用。以中性灰外观和阶调为基准，帮助不同地区的印刷机获得视觉上一致的印刷效果。',
+      th: 'วิธีสอบเทียบของ Idealliance ที่นิยมในอเมริกาเหนือ ใช้ลักษณะสีเทากลางและโทนภาพเป็นเกณฑ์เพื่อให้งานจากต่างเครื่องและต่างโรงพิมพ์ดูสอดคล้องกัน',
       en: 'G7 is the Idealliance calibration method, dominant in North America, that aligns presses on a shared neutral gray appearance and tonality rather than on fixed density values. Two G7-calibrated presses on different continents produce visually matching sheets, which is why global brands specify it.',
       fr: 'Le G7 est la méthode de calibration d’Idealliance, dominante en Amérique du Nord, qui aligne les presses sur une même apparence de gris neutre et une même tonalité plutôt que sur des densités fixes. Deux presses calibrées G7 sur des continents différents produisent des feuilles visuellement concordantes ; c’est pourquoi les marques mondiales l’exigent.',
       de: 'G7 ist die Kalibriermethode von Idealliance, dominierend in Nordamerika, die Druckmaschinen auf ein gemeinsames neutrales Grau und eine gemeinsame Tonalität ausrichtet statt auf feste Dichtewerte. Zwei G7-kalibrierte Maschinen auf verschiedenen Kontinenten liefern visuell übereinstimmende Bogen; deshalb schreiben globale Marken G7 vor.',
@@ -309,6 +369,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     slug: 'iso-12647-2',
     name: {
+      zh: 'ISO 12647-2',
+      th: 'ISO 12647-2',
       en: 'ISO 12647-2',
       fr: 'ISO 12647-2',
       de: 'ISO 12647-2',
@@ -317,6 +379,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
       pt: 'ISO 12647-2',
     },
     def: {
+      zh: '涵盖单张纸胶印和热固型轮转胶印的国际标准。规定原色的 CIELAB 值、公差、TVI 曲线及测量条件，也是 PSO 等认证的依据。',
+      th: 'มาตรฐานสากลสำหรับออฟเซตป้อนแผ่นและป้อนม้วนแบบอบร้อน กำหนดค่า CIELAB ของแม่สี ค่าคลาดเคลื่อน เส้นโค้ง TVI และสภาวะการวัด ใช้เป็นพื้นฐานของการรับรอง PSO',
       en: 'ISO 12647-2 is the international standard for sheetfed and heatset offset: it fixes the CIELAB values of the primaries, tolerances, TVI curves and measurement conditions for standardized production. It is the reference in Europe and the basis of certifications such as PSO.',
       fr: 'L’ISO 12647-2 est la norme internationale de l’offset feuille et heatset : elle fixe les valeurs CIELAB des primaires, les tolérances, les courbes de TVI et les conditions de mesure d’une production standardisée. C’est la référence en Europe et la base de certifications comme le PSO.',
       de: 'ISO 12647-2 ist die internationale Norm für Bogen- und Heatset-Offsetdruck: Sie legt die CIELAB-Werte der Primärfarben, Toleranzen, TVI-Kurven und Messbedingungen einer standardisierten Produktion fest. Sie ist die Referenz in Europa und die Grundlage von Zertifizierungen wie PSO.',
@@ -329,6 +393,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     slug: 'color-bar',
     name: {
+      zh: '印刷测控条',
+      th: 'แถบควบคุมสี',
       en: 'Color bar',
       fr: 'Barre de contrôle',
       de: 'Farbkontrollstreifen',
@@ -337,6 +403,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
       pt: 'Barra de controlo',
     },
     def: {
+      zh: '印在纸边的一排色块，包含实地、网点、叠印和灰平衡等测量区。扫描式分光光度计读取测控条后，系统即可评估各墨区的状态。',
+      th: 'แถวช่องสีที่พิมพ์ริมแผ่น มีสีทึบ สกรีน สีพิมพ์ทับ และสีเทา เครื่องวัดสีแบบสแกนอ่านแถบนี้เพื่อตรวจสภาพแต่ละโซนหมึก',
       en: 'A color bar is the strip of measurement patches (solids, tints, overprints, gray balance) printed along the edge of the sheet, one patch per ink zone. It is what the scanning spectrophotometer reads to know the state of every zone; without a color bar there is no automated color control.',
       fr: 'La barre de contrôle est la bande de plages de mesure (aplats, tramés, superpositions, équilibre des gris) imprimée le long du bord de la feuille, une plage par zone d’encrage. C’est elle que lit le spectrophotomètre à balayage pour connaître l’état de chaque zone ; sans barre de contrôle, pas de contrôle couleur automatisé.',
       de: 'Der Farbkontrollstreifen ist die Reihe von Messfeldern (Volltöne, Raster, Übereinanderdrucke, Graubalance) am Bogenrand, ein Feld pro Farbzone. Ihn liest das scannende Spektralfotometer, um den Zustand jeder Zone zu kennen; ohne Kontrollstreifen gibt es keine automatisierte Farbsteuerung.',
@@ -348,6 +416,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     slug: 'ok-sheet',
     name: {
+      zh: '签样张',
+      th: 'แผ่นพิมพ์อนุมัติ',
       en: 'OK sheet',
       fr: 'Bon à rouler',
       de: 'OK-Bogen',
@@ -356,6 +426,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
       pt: 'Folha OK',
     },
     def: {
+      zh: '调机结束时由客户或领班确认的合格印张，是整批生产的颜色基准。闭环系统保存其测量值，用于自动调整后续印张的颜色。',
+      th: 'แผ่นที่ลูกค้าหรือหัวหน้ากะอนุมัติเมื่อสิ้นสุดการตั้งเครื่อง ระบบวงปิดบันทึกค่าสีของแผ่นนี้เป็นเกณฑ์อ้างอิงตลอดงาน',
       en: 'The OK sheet is the sheet approved at the end of makeready, by the customer or the shift leader, that becomes the color reference for the whole run. Closed-loop systems store its measured values and steer every following sheet back to that reference automatically.',
       fr: 'Le bon à rouler est la feuille approuvée en fin de calage, par le client ou le chef d’équipe, qui devient la référence couleur de tout le tirage. Les systèmes closed-loop enregistrent ses valeurs mesurées et ramènent automatiquement chaque feuille suivante vers cette référence.',
       de: 'Der OK-Bogen ist der am Ende des Einrichtens freigegebene Bogen, vom Kunden oder Schichtleiter, der zur Farbreferenz des gesamten Auftrags wird. Closed-Loop-Systeme speichern seine Messwerte und führen jeden folgenden Bogen automatisch zu dieser Referenz zurück.',
@@ -367,6 +439,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     slug: 'spot-color',
     name: {
+      zh: '专色',
+      th: 'สีพิเศษ',
       en: 'Spot color',
       fr: 'Ton direct',
       de: 'Sonderfarbe',
@@ -375,6 +449,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
       pt: 'Cor direta',
     },
     def: {
+      zh: '按特定配方调制并单独印刷的油墨，常以 PANTONE 色号为参考。包装上的品牌色通常采用专色，且对 ΔE 的要求较严。',
+      th: 'หมึกที่ผสมตามสูตรเฉพาะและพิมพ์แยกเป็นอีกสี มักอ้างอิงรหัส PANTONE สีแบรนด์บนบรรจุภัณฑ์มักใช้สีพิเศษที่กำหนดค่า ΔE ไว้แคบ',
       en: 'A spot color is an ink mixed to a specific recipe (often a PANTONE reference) and printed as its own ink, instead of being simulated with CMYK. Brand colors on packaging are usually spot colors, with tight DeltaE tolerances that make measurement and closed-loop control essential.',
       fr: 'Un ton direct est une encre fabriquée selon une recette précise (souvent une référence PANTONE) et imprimée comme encre à part entière, au lieu d’être simulée en CMJN. Les couleurs de marque en packaging sont le plus souvent des tons directs, avec des tolérances DeltaE serrées qui rendent la mesure et le closed-loop indispensables.',
       de: 'Eine Sonderfarbe ist eine nach einer genauen Rezeptur gemischte Druckfarbe (oft eine PANTONE-Referenz), die als eigene Farbe gedruckt wird, statt mit CMYK simuliert zu werden. Markenfarben auf Verpackungen sind meist Sonderfarben, mit engen DeltaE-Toleranzen, die Messung und Closed-Loop-Regelung unverzichtbar machen.',
@@ -386,6 +462,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     slug: 'pantone',
     name: {
+      zh: 'PANTONE',
+      th: 'PANTONE',
       en: 'PANTONE',
       fr: 'PANTONE',
       de: 'PANTONE',
@@ -394,6 +472,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
       pt: 'PANTONE',
     },
     def: {
+      zh: '印刷行业常用的色彩参考体系，收录数千种具有编号、配方和 Lab 参考值的颜色。ColorLoop Pack 支持包装印刷中的 PANTONE 专色微调。',
+      th: 'ระบบอ้างอิงสีในอุตสาหกรรมการพิมพ์ มีสีหลายพันสีพร้อมรหัส สูตรผสม และค่า Lab โดย ColorLoop Pack ช่วยปรับสี PANTONE สำหรับงานบรรจุภัณฑ์',
       en: 'PANTONE is the reference color language of the graphic arts: thousands of numbered colors with defined recipes and lab values, so a designer in Paris and a printer in Toronto talk about exactly the same color. ColorLoop Pack includes PANTONE fine-tuning for packaging work.',
       fr: 'PANTONE est le langage couleur de référence des arts graphiques : des milliers de couleurs numérotées avec recettes et valeurs Lab définies, pour qu’un designer à Paris et un imprimeur à Toronto parlent exactement de la même couleur. ColorLoop Pack inclut l’ajustement fin PANTONE pour le packaging.',
       de: 'PANTONE ist die Referenz-Farbsprache der grafischen Industrie: Tausende nummerierte Farben mit definierten Rezepturen und Lab-Werten, damit ein Designer in Paris und eine Druckerei in Toronto über exakt dieselbe Farbe sprechen. ColorLoop Pack enthält die PANTONE-Feinabstimmung für Verpackungen.',
@@ -405,6 +485,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     slug: 'extended-gamut',
     name: {
+      zh: '扩展色域印刷（ECG）',
+      th: 'การพิมพ์ขยายขอบเขตสี (ECG)',
       en: 'Extended gamut (ECG)',
       fr: 'Gamme étendue (ECG)',
       de: 'Erweiterter Farbraum (ECG)',
@@ -413,6 +495,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
       pt: 'Gama estendida (ECG)',
     },
     def: {
+      zh: '在 CMYK 基础上加入橙、绿、紫三色，用固定油墨组合再现多种专色，减少换墨。此工艺对色彩稳定性要求高，常配合闭环控制。',
+      th: 'เพิ่มหมึกส้ม เขียว และม่วงในชุด CMYK เพื่อจำลองสีพิเศษหลายสีโดยลดการเปลี่ยนหมึก ต้องรักษาสีให้คงที่จึงมักใช้ระบบวงปิดร่วมด้วย',
       en: 'Extended color gamut printing adds orange, green and violet to CMYK to reproduce most spot colors from a fixed ink set, eliminating ink changes between jobs. It demands very stable, measured color on press, which is why converters adopting ECG pair it with closed-loop control.',
       fr: 'L’impression en gamme étendue ajoute orange, vert et violet au CMJN pour reproduire la plupart des tons directs à partir d’un jeu d’encres fixe, supprimant les changements d’encre entre travaux. Elle exige une couleur très stable et mesurée en presse ; c’est pourquoi les converters qui adoptent l’ECG l’associent au closed-loop.',
       de: 'Der Druck im erweiterten Farbraum ergänzt CMYK um Orange, Grün und Violett, um die meisten Sonderfarben aus einem festen Farbsatz zu reproduzieren und Farbwechsel zwischen Aufträgen zu vermeiden. Er verlangt sehr stabile, gemessene Farbe an der Maschine; deshalb kombinieren Verarbeiter ECG mit Closed-Loop-Regelung.',
@@ -424,6 +508,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     slug: 'measurement-conditions',
     name: {
+      zh: 'M0、M1、M2、M3 测量条件',
+      th: 'สภาวะการวัด M0 / M1 / M2 / M3',
       en: 'M0 / M1 / M2 / M3 measurement conditions',
       fr: 'Conditions de mesure M0 / M1 / M2 / M3',
       de: 'Messbedingungen M0 / M1 / M2 / M3',
@@ -432,6 +518,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
       pt: 'Condições de medição M0 / M1 / M2 / M3',
     },
     def: {
+      zh: 'ISO 13655 规定的测量条件。M0 采用传统钨丝灯条件，M1 规定紫外线成分，M2 滤除紫外线，M3 使用偏振光。比较测量值前应核对条件，尤其是含荧光增白剂的纸张。',
+      th: 'ISO 13655 กำหนดสภาวะการวัดแสง M0 ใช้หลอดทังสเตนแบบเดิม M1 กำหนดปริมาณยูวี M2 ตัดยูวี และ M3 ใช้แสงโพลาไรซ์ ควรเทียบค่าภายใต้สภาวะเดียวกัน โดยเฉพาะกระดาษที่มีสารเพิ่มความขาว',
       en: 'M0 to M3 are the ISO 13655 measurement conditions that define the light used by a spectrophotometer: M0 legacy tungsten, M1 with defined UV content (required by ISO 12647-2 for papers with optical brighteners), M2 UV-cut and M3 polarized. Comparing values measured under different M conditions is a classic source of color disputes.',
       fr: 'M0 à M3 sont les conditions de mesure de l’ISO 13655 qui définissent la lumière utilisée par un spectrophotomètre : M0 tungstène historique, M1 avec contenu UV défini (exigé par l’ISO 12647-2 pour les papiers azurés), M2 sans UV et M3 polarisé. Comparer des valeurs mesurées sous des conditions M différentes est une source classique de litiges couleur.',
       de: 'M0 bis M3 sind die Messbedingungen der ISO 13655, die das Licht eines Spektralfotometers definieren: M0 klassisches Wolframlicht, M1 mit definiertem UV-Anteil (von ISO 12647-2 für optisch aufgehellte Papiere gefordert), M2 UV-Cut und M3 polarisiert. Werte aus unterschiedlichen M-Bedingungen zu vergleichen ist eine klassische Quelle von Farbstreitigkeiten.',
@@ -444,6 +532,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     slug: 'icc-profile',
     name: {
+      zh: 'ICC 特性文件',
+      th: 'โปรไฟล์ ICC',
       en: 'ICC profile',
       fr: 'Profil ICC',
       de: 'ICC-Profil',
@@ -452,6 +542,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
       pt: 'Perfil ICC',
     },
     def: {
+      zh: '描述显示器、打样机或印刷机如何再现颜色的标准文件，用于设备间的颜色转换。胶印可依据 FOGRA51 或 GRACoL 等印刷条件选用相应输出特性文件。',
+      th: 'ไฟล์มาตรฐานที่อธิบายการแสดงหรือพิมพ์สีของอุปกรณ์ เพื่อแปลงสีระหว่างจอ เครื่องปรู๊ฟ และเครื่องพิมพ์ งานออฟเซตเลือกโปรไฟล์ตามสภาพการพิมพ์ เช่น FOGRA51 หรือ GRACoL',
       en: 'An ICC profile is a standardized file describing how a device (monitor, proofer, press) reproduces color, so color can be converted reliably between devices. In offset, output profiles like FOGRA51 or GRACoL define the target the press is expected to match on a given paper.',
       fr: 'Un profil ICC est un fichier normalisé décrivant comment un périphérique (écran, système d’épreuve, presse) reproduit la couleur, pour convertir la couleur de façon fiable d’un périphérique à l’autre. En offset, des profils de sortie comme FOGRA51 ou GRACoL définissent la cible que la presse doit atteindre sur un papier donné.',
       de: 'Ein ICC-Profil ist eine standardisierte Datei, die beschreibt, wie ein Gerät (Monitor, Proofer, Druckmaschine) Farbe wiedergibt, damit Farbe zuverlässig zwischen Geräten konvertiert werden kann. Im Offsetdruck definieren Ausgabeprofile wie FOGRA51 oder GRACoL das Ziel, das die Maschine auf einem bestimmten Papier treffen soll.',
@@ -463,6 +555,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     slug: 'press-fingerprinting',
     name: {
+      zh: '印刷机特性测试',
+      th: 'การทดสอบลักษณะเฉพาะของเครื่องพิมพ์',
       en: 'Press fingerprinting',
       fr: 'Caractérisation de la presse',
       de: 'Druckmaschinen-Charakterisierung',
@@ -471,6 +565,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
       pt: 'Caracterização da máquina',
     },
     def: {
+      zh: '在受控条件下试印，测量指定纸张和油墨组合的实地密度、TVI、灰平衡及色域。这些数据用于 ISO 或 G7 校准，并为闭环调整提供依据。',
+      th: 'ทดลองพิมพ์ภายใต้สภาวะควบคุมเพื่อวัดความหนาแน่นสีทึบ TVI สมดุลสีเทา และขอบเขตสีของชุดกระดาษและหมึกที่ใช้ ข้อมูลนี้เป็นพื้นฐานสำหรับการสอบเทียบ ISO หรือ G7 และการควบคุมแบบวงปิด',
       en: 'Fingerprinting is the controlled test run that characterizes how a specific press prints: solid densities, TVI, gray balance and gamut on a given paper and ink set. The resulting data anchors calibration (ISO or G7) and gives closed-loop software an accurate model of the press to correct against.',
       fr: 'La caractérisation est le tirage de test contrôlé qui décrit comment une presse précise imprime : densités des aplats, TVI, équilibre des gris et gamut sur un papier et un jeu d’encres donnés. Les données obtenues ancrent la calibration (ISO ou G7) et donnent au logiciel closed-loop un modèle fidèle de la presse pour corriger.',
       de: 'Die Charakterisierung ist der kontrollierte Testdruck, der beschreibt, wie eine bestimmte Maschine druckt: Volltondichten, TVI, Graubalance und Gamut auf einem bestimmten Papier und Farbsatz. Diese Daten verankern die Kalibrierung (ISO oder G7) und geben der Closed-Loop-Software ein genaues Modell der Maschine.',
@@ -482,6 +578,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     slug: 'calibration',
     name: {
+      zh: '校准',
+      th: 'การสอบเทียบ',
       en: 'Calibration',
       fr: 'Calibration',
       de: 'Kalibrierung',
@@ -490,6 +588,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
       pt: 'Calibração',
     },
     def: {
+      zh: '根据特性测试结果调整制版曲线和密度目标，使印刷机达到规定状态。校准让印刷结果可预测，色彩控制则在日常生产中维持这一状态。',
+      th: 'ปรับเครื่องพิมพ์ให้ถึงเป้าหมายโดยใช้เส้นโค้งเพลตและค่าความหนาแน่นจากการทดสอบ เมื่อสอบเทียบแล้ว ระบบควบคุมสีช่วยรักษาผลลัพธ์ในการผลิตจริง',
       en: 'Calibration is the process of adjusting a press or device so it hits a defined target condition, typically through plate curves and density targets derived from a fingerprint run. A calibrated press is predictable; color control then keeps it that way in daily production.',
       fr: 'La calibration est le processus d’ajustement d’une presse ou d’un périphérique pour qu’il atteigne une condition cible définie, en général via les courbes de plaque et les densités visées issues d’une caractérisation. Une presse calibrée est prévisible ; le contrôle couleur la maintient ensuite dans cet état en production quotidienne.',
       de: 'Kalibrierung ist der Prozess, eine Maschine oder ein Gerät so einzustellen, dass es eine definierte Zielbedingung trifft, typischerweise über Plattenkurven und Dichtevorgaben aus einer Charakterisierung. Eine kalibrierte Maschine ist vorhersagbar; die Farbsteuerung hält sie dann im Tagesgeschäft in diesem Zustand.',
@@ -501,6 +601,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     slug: 'color-management',
     name: {
+      zh: '色彩管理',
+      th: 'การจัดการสี',
       en: 'Color management',
       fr: 'Gestion de la couleur',
       de: 'Farbmanagement',
@@ -509,6 +611,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
       pt: 'Gestão da cor',
     },
     def: {
+      zh: '利用特性文件、标准、测量和过程控制，使设计文件、样张与印刷成品的颜色保持一致。在印刷机上，色彩管理通过测量目标值和自动修正来实现。',
+      th: 'ใช้โปรไฟล์ มาตรฐาน การวัด และการควบคุมกระบวนการเพื่อให้สีสอดคล้องกันตั้งแต่ไฟล์ออกแบบจนถึงงานปรู๊ฟและงานพิมพ์จริง',
       en: 'Color management is the discipline of keeping color consistent from design file to proof to printed sheet, using profiles, standards, measurement and process control. On press, it materializes as measured targets and automated correction rather than visual judgment alone.',
       fr: 'La gestion de la couleur est la discipline qui maintient la couleur cohérente du fichier de création à l’épreuve puis à la feuille imprimée, à l’aide de profils, de normes, de mesure et de contrôle de process. En presse, elle se matérialise par des cibles mesurées et une correction automatisée plutôt que par le seul jugement visuel.',
       de: 'Farbmanagement ist die Disziplin, Farbe von der Designdatei über den Proof bis zum gedruckten Bogen konsistent zu halten, mit Profilen, Normen, Messung und Prozesskontrolle. An der Maschine zeigt es sich als gemessene Zielwerte und automatisierte Korrektur statt reiner Sichtbeurteilung.',
@@ -520,6 +624,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     slug: 'process-control',
     name: {
+      zh: '过程控制',
+      th: 'การควบคุมกระบวนการ',
       en: 'Process control',
       fr: 'Contrôle de process',
       de: 'Prozesskontrolle',
@@ -528,6 +634,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
       pt: 'Controlo de processo',
     },
     def: {
+      zh: '持续测量生产结果并与规定公差比较，在偏差造成废品前加以调整。印刷过程控制涵盖密度、ΔE、TVI 和套准，报告可供客户及审核人员查验。',
+      th: 'วัดผลการผลิตเทียบกับค่าคลาดเคลื่อนที่กำหนดและแก้ไขก่อนเกิดของเสีย งานพิมพ์ติดตามความหนาแน่น ΔE, TVI และการพิมพ์ตรงตำแหน่ง พร้อมรายงานสำหรับลูกค้าและผู้ตรวจประเมิน',
       en: 'Process control means continuously measuring production against defined tolerances and acting on deviations before they become waste or rejects. In the pressroom it covers density, DeltaE, TVI and registration, with reports that prove compliance to customers and auditors.',
       fr: 'Le contrôle de process consiste à mesurer en continu la production par rapport à des tolérances définies et à corriger les dérives avant qu’elles ne deviennent de la gâche ou des refus. En atelier, il couvre densité, DeltaE, TVI et repérage, avec des rapports qui prouvent la conformité aux clients et aux auditeurs.',
       de: 'Prozesskontrolle bedeutet, die Produktion kontinuierlich gegen definierte Toleranzen zu messen und auf Abweichungen zu reagieren, bevor sie zu Makulatur oder Reklamationen werden. Im Drucksaal umfasst sie Dichte, DeltaE, TVI und Passer, mit Berichten, die Kunden und Auditoren die Konformität belegen.',
@@ -539,6 +647,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     slug: 'substrate',
     name: {
+      zh: '承印材料',
+      th: 'วัสดุพิมพ์',
       en: 'Substrate',
       fr: 'Substrat',
       de: 'Bedruckstoff',
@@ -547,6 +657,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
       pt: 'Suporte',
     },
     def: {
+      zh: '承载印刷图文的材料，如涂布纸、非涂布纸、纸板、标签材料或薄膜。材料的白度、涂层和荧光增白剂会影响油墨的外观及测量值。',
+      th: 'วัสดุที่รับหมึก เช่น กระดาษเคลือบหรือไม่เคลือบ กระดาษแข็ง วัสดุฉลาก และฟิล์ม ความขาว ชั้นเคลือบ และสารเพิ่มความขาวส่งผลต่อสีที่เห็นและค่าที่วัด',
       en: 'The substrate is the material being printed: coated or uncoated paper, board, label stock or film. Its whiteness, coating and optical brighteners change how the same ink looks and measures, which is why standards define different targets per substrate class.',
       fr: 'Le substrat est la matière imprimée : papier couché ou non couché, carton, support d’étiquette ou film. Sa blancheur, son couchage et ses azurants optiques changent l’apparence et la mesure d’une même encre ; c’est pourquoi les normes définissent des cibles différentes par classe de substrat.',
       de: 'Der Bedruckstoff ist das Material, das bedruckt wird: gestrichenes oder ungestrichenes Papier, Karton, Etikettenmaterial oder Folie. Weißgrad, Strich und optische Aufheller verändern, wie dieselbe Farbe aussieht und gemessen wird; deshalb definieren Normen je Bedruckstoffklasse eigene Zielwerte.',
@@ -558,6 +670,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     slug: 'registration',
     name: {
+      zh: '套准',
+      th: 'การพิมพ์ตรงตำแหน่ง',
       en: 'Registration',
       fr: 'Repérage',
       de: 'Passer',
@@ -566,6 +680,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
       pt: 'Registo',
     },
     def: {
+      zh: '各机组印出的不同色层精确对齐。套印不准会导致图文模糊和叠印色偏移。机长可检查套准标记并在控制台进行调整。',
+      th: 'การจัดให้ชั้นหมึกของแต่ละหน่วยพิมพ์ตรงกัน หากเหลื่อมกัน ภาพและตัวอักษรจะเบลอและสีพิมพ์ทับจะเปลี่ยน ช่างพิมพ์ตรวจจากเครื่องหมายฉากและปรับที่แผงควบคุม',
       en: 'Registration is the precise alignment of the successive ink layers printed by each unit of the press. Misregister blurs images and text and shifts overprint colors; it is checked on register marks and corrected at the console alongside color.',
       fr: 'Le repérage est l’alignement précis des couches d’encre successives imprimées par chaque groupe de la presse. Un défaut de repérage rend images et textes flous et décale les couleurs en superposition ; il se contrôle sur les croix de repérage et se corrige à la console, en parallèle de la couleur.',
       de: 'Der Passer ist die genaue Ausrichtung der aufeinanderfolgenden Farbschichten, die jedes Druckwerk aufbringt. Passerdifferenzen machen Bilder und Text unscharf und verschieben Übereinanderdruck-Farben; kontrolliert wird an Passermarken, korrigiert am Pult, parallel zur Farbe.',
@@ -577,6 +693,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     slug: 'fountain-solution',
     name: {
+      zh: '润版液',
+      th: 'น้ำยาฟาวน์เทน',
       en: 'Fountain solution',
       fr: 'Solution de mouillage',
       de: 'Feuchtmittel',
@@ -585,6 +703,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
       pt: 'Solução de molha',
     },
     def: {
+      zh: '胶印中用于保持印版非图文区不着墨的水基溶液。用量、酸碱度和温度都会影响油墨转移和色彩稳定性。',
+      th: 'สารละลายที่มีน้ำเป็นส่วนประกอบหลัก ช่วยให้บริเวณไร้ภาพบนเพลตออฟเซตไม่รับหมึก ปริมาณ ค่า pH และอุณหภูมิมีผลต่อการถ่ายโอนหมึกและความคงที่ของสี',
       en: 'Fountain solution is the water-based mix that keeps the non-image areas of an offset plate ink-free, exploiting the repulsion between water and oily ink. Its dosage, pH and temperature directly affect ink transfer and color stability, making it a key variable the closed loop has to absorb.',
       fr: 'La solution de mouillage est le mélange à base d’eau qui garde les zones non imprimantes de la plaque offset exemptes d’encre, en exploitant la répulsion entre l’eau et l’encre grasse. Son dosage, son pH et sa température influencent directement le transfert d’encre et la stabilité couleur ; c’est une variable clé que le closed-loop doit absorber.',
       de: 'Das Feuchtmittel ist die wasserbasierte Mischung, die die nichtdruckenden Bereiche der Offsetplatte farbfrei hält, durch die Abstoßung von Wasser und öliger Farbe. Dosierung, pH-Wert und Temperatur beeinflussen Farbübertragung und Farbstabilität direkt; eine Schlüsselvariable, die der Closed Loop ausgleichen muss.',
@@ -596,6 +716,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     slug: 'color-consistency',
     name: {
+      zh: '色彩一致性',
+      th: 'ความสม่ำเสมอของสี',
       en: 'Color consistency',
       fr: 'Constance couleur',
       de: 'Farbkonstanz',
@@ -604,6 +726,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
       pt: 'Consistência da cor',
     },
     def: {
+      zh: '在不同批次、班次和印厂之间，将同一颜色的偏差控制在约定公差内。这对品牌客户尤为重要，也是闭环色彩控制的主要目标。',
+      th: 'ความสามารถในการพิมพ์สีเดิมซ้ำในแต่ละรอบ แต่ละกะ และแต่ละโรงงานภายในเกณฑ์ที่ตกลงกัน เป็นเป้าหมายหลักของการควบคุมสีแบบวงปิด',
       en: 'Color consistency is the ability to reproduce the same color run after run, shift after shift and site after site, within agreed tolerances. It is what brand owners actually buy from a printer, and the primary outcome closed-loop color control delivers.',
       fr: 'La constance couleur est la capacité à reproduire la même couleur tirage après tirage, équipe après équipe et site après site, dans les tolérances convenues. C’est ce que les marques achètent réellement à un imprimeur, et le premier résultat qu’apporte le contrôle couleur en closed-loop.',
       de: 'Farbkonstanz ist die Fähigkeit, dieselbe Farbe Auflage für Auflage, Schicht für Schicht und Standort für Standort innerhalb vereinbarter Toleranzen zu reproduzieren. Sie ist das, was Markeninhaber bei einer Druckerei tatsächlich kaufen, und das wichtigste Ergebnis der Closed-Loop-Farbregelung.',
@@ -616,6 +740,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     slug: 'color-drift',
     name: {
+      zh: '色彩漂移',
+      th: 'สีคลาดเคลื่อนระหว่างพิมพ์',
       en: 'Color drift',
       fr: 'Dérive couleur',
       de: 'Farbabweichung',
@@ -624,6 +750,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
       pt: 'Deriva da cor',
     },
     def: {
+      zh: '随温度、水墨平衡和橡皮布状态变化，印刷颜色在生产中逐渐偏离目标。闭环系统通过持续测量及早发现偏差并进行修正。',
+      th: 'สีค่อย ๆ เบี่ยงจากเป้าหมายเมื่ออุณหภูมิ สมดุลน้ำกับหมึก หรือสภาพผ้ายางเปลี่ยนไป ระบบวงปิดใช้ผลการวัดระหว่างพิมพ์เพื่อตรวจพบและแก้ไขได้เร็ว',
       en: 'Color drift is the slow wander of printed color during a run as temperature, ink-water balance and blanket condition evolve. Without in-run measurement it goes unnoticed until sheets are out of tolerance; a closed loop measures continuously and corrects the drift before it is visible.',
       fr: 'La dérive couleur est la lente évolution de la couleur imprimée au fil du tirage, quand la température, l’équilibre eau-encre et l’état des blanchets évoluent. Sans mesure en cours de tirage, elle passe inaperçue jusqu’à sortir des tolérances ; un closed-loop mesure en continu et corrige la dérive avant qu’elle soit visible.',
       de: 'Farbabweichung ist das langsame Wandern der gedruckten Farbe während des Auflagendrucks, wenn Temperatur, Farb-Wasser-Balance und Gummituchzustand sich verändern. Ohne fortlaufende Messung bleibt sie unbemerkt, bis Bogen außerhalb der Toleranz liegen; ein Closed Loop misst kontinuierlich und korrigiert die Abweichung, bevor sie sichtbar wird.',
@@ -635,6 +763,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     slug: 'press-console',
     name: {
+      zh: '印刷机控制台',
+      th: 'แผงควบคุมเครื่องพิมพ์',
       en: 'Press console',
       fr: 'Console (pupitre de commande)',
       de: 'Druckpult',
@@ -643,6 +773,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
       pt: 'Consola da máquina',
     },
     def: {
+      zh: '机长调节墨键、润版、套准和速度的操作台。Rutherford 的闭环系统可连接多代单张纸印刷机。填写免费兼容性检查申请约需两分钟。',
+      th: 'จุดที่ช่างพิมพ์ปรับคีย์หมึก ระบบน้ำ ตำแหน่งพิมพ์ และความเร็ว ระบบวงปิดของ Rutherford เชื่อมต่อกับเครื่องป้อนแผ่นได้หลายรุ่น ใช้เวลาประมาณสองนาทีในการขอตรวจสอบฟรี',
       en: 'The press console is the control desk where the operator manages ink keys, dampening, register and speed. Closed-loop retrofits like those deployed by Rutherford connect to the console of virtually any sheetfed press, from 30-year-old machines to current models; a free console validation confirms compatibility in about two minutes.',
       fr: 'La console est le pupitre de commande où le conducteur gère vis d’encrier, mouillage, repérage et vitesse. Les retrofits closed-loop déployés par Rutherford se connectent à la console de pratiquement toute presse feuille, des machines de 30 ans aux modèles actuels ; une validation console gratuite confirme la compatibilité en deux minutes environ.',
       de: 'Das Druckpult ist der Leitstand, an dem der Bediener Farbzonenschrauben, Feuchtung, Passer und Geschwindigkeit steuert. Closed-Loop-Nachrüstungen, wie Rutherford sie installiert, verbinden sich mit dem Pult praktisch jeder Bogenmaschine, von 30 Jahre alten Maschinen bis zu aktuellen Modellen; eine kostenlose Konsolenvalidierung bestätigt die Kompatibilität in rund zwei Minuten.',
@@ -655,6 +787,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     slug: 'standardization',
     name: {
+      zh: '标准化',
+      th: 'การกำหนดมาตรฐาน',
       en: 'Standardization',
       fr: 'Standardisation',
       de: 'Standardisierung',
@@ -663,6 +797,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
       pt: 'Padronização',
     },
     def: {
+      zh: '按照 ISO 12647-2、G7 或企业内部规范等可测量的目标组织生产。标准化有助于缩短调机时间，并使不同印刷机、班次和印厂的颜色保持一致。',
+      th: 'กำหนดเป้าหมายที่วัดได้ตาม ISO 12647-2, G7 หรือมาตรฐานภายใน ช่วยลดเวลาตั้งเครื่องและรักษาคุณภาพให้สอดคล้องกันระหว่างเครื่อง กะ และโรงพิมพ์',
       en: 'Standardization in print means producing to documented, measurable targets (ISO 12647-2, G7, house standards) instead of operator-dependent judgment. It makes quality repeatable across presses, shifts and plants, shortens makeready and is the prerequisite for multi-site color matching.',
       fr: 'La standardisation en imprimerie consiste à produire selon des cibles documentées et mesurables (ISO 12647-2, G7, standards maison) plutôt que selon le jugement propre à chaque conducteur. Elle rend la qualité répétable entre presses, équipes et sites, raccourcit le calage et conditionne la concordance couleur multi-sites.',
       de: 'Standardisierung im Druck bedeutet, nach dokumentierten, messbaren Zielwerten zu produzieren (ISO 12647-2, G7, Hausstandards) statt nach bedienerabhängigem Ermessen. Sie macht Qualität über Maschinen, Schichten und Werke hinweg wiederholbar, verkürzt das Einrichten und ist die Voraussetzung für standortübergreifende Farbgleichheit.',

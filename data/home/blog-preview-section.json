@@ -40,5 +40,647 @@
     "intro": "Notas da Rutherford sobre produção offset, gestão de cor e evoluções do setor.",
     "readMore": "Ler o artigo",
     "seeAll": "Ver todos os artigos"
+  },
+  "zh": {
+    "kicker": "博客",
+    "headline": "最新文章",
+    "intro": "Rutherford 分享胶印生产、色彩管理与行业动态。",
+    "readMore": "阅读全文",
+    "seeAll": "查看全部文章",
+    "previews": {
+      "expanded-gamut-flexo-fixed-palette": {
+        "category": "色彩管理",
+        "title": "柔印如何拓展色域",
+        "excerpt": "扩展色域柔印采用固定的七色墨组（CMYKOGV）替代大部分专色油墨。了解它能节省哪些成本、对印刷机有何要求，以及何时值得采用。"
+      },
+      "g7-calibration-european-printers-north-america": {
+        "category": "标准",
+        "title": "欧洲印刷企业出口北美如何应用 G7",
+        "excerpt": "北美客户要求采用 G7 校准。已执行 ISO 12647-2 的欧洲印刷企业如何引入 G7，并在每次印刷中保持校准效果？"
+      },
+      "offset-press-retrofit-color-control": {
+        "category": "行业动态",
+        "title": "改造现有胶印机，提升控色水平",
+        "excerpt": "小森正在收购一家半导体冷却设备制造商。随着印刷机厂商拓展业务，改造现有胶印机成了提升色彩控制水平的可行途径。"
+      },
+      "ppwr-substance-limits-ink-reformulation-color": {
+        "category": "法规",
+        "title": "PPWR 下的新油墨与原有色彩目标",
+        "excerpt": "PPWR 自 2026 年 8 月 12 日起对部分物质设限，范围涵盖油墨和涂料。配方调整后，油墨上机时的色彩表现也发生了变化。"
+      },
+      "shorter-runs-makeready-cost-print-consolidation": {
+        "category": "行业动态",
+        "title": "印量越小，每千张的调机成本越高",
+        "excerpt": "欧洲印刷产能持续整合，仍在运行的印刷机承接了更多短版作业，每千张分摊的调机成本随之增加。"
+      },
+      "cartonajes-pans-closed-loop-manroland": {
+        "category": "生产",
+        "title": "Cartonajes Pans 的闭环控制实践",
+        "excerpt": "这家西班牙包装印刷企业在不同代际的曼罗兰单张纸胶印机上部署了五套集成 IntelliTrax2、Rutherford 和 MeasureColor 的系统。"
+      },
+      "extended-gamut-ecg-when-7-color-pays-off": {
+        "category": "生产",
+        "title": "扩展色域印刷何时回本？",
+        "excerpt": "七色印刷可省去换单时换墨的步骤。哪些订单组合能让包装加工企业收回成本？"
+      },
+      "new-press-investment-color-approval-gap": {
+        "category": "生产",
+        "title": "新印刷机也面临颜色确认瓶颈",
+        "excerpt": "三项新设备投资预计增产 35% 至 40%。实际增幅取决于颜色确认流程。"
+      },
+      "ppwr-recyclability-grades-what-printers-get-wrong": {
+        "category": "法规",
+        "title": "PPWR 可回收性的三个常见误区",
+        "excerpt": "了解可回收性要求的适用日期、A 至 C 级划分和 EN 18120 的作用。"
+      },
+      "press-console-closed-loop-compatibility": {
+        "category": "生产",
+        "title": "什么样的控制台支持闭环控制？",
+        "excerpt": "各品牌现有印刷机的控制台需要具备哪些功能？了解如何远程核对兼容性。"
+      },
+      "spot-color-tolerances-packaging-pantone": {
+        "category": "色彩管理",
+        "title": "为什么品牌色比四色印刷更难稳定？",
+        "excerpt": "包装上的大面积实地色对色差格外敏感。了解如何在整个印程中控制专色色差。"
+      },
+      "paper-price-increases-2026-makeready-waste-cost": {
+        "category": "生产",
+        "title": "纸价上涨后，废张成本有多高？",
+        "excerpt": "2026 年纸价上涨推高了每个作业的成本。减少调机废张能带来哪些变化？"
+      },
+      "multi-site-color-standardization-brands": {
+        "category": "标准",
+        "title": "跨工厂色彩标准化",
+        "excerpt": "如何借助闭环控制，让五家工厂根据同一色样印出一致的品牌色。"
+      },
+      "pressroom-automation-closed-loop-color-2026": {
+        "category": "生产",
+        "title": "印刷车间自动化与闭环控制",
+        "excerpt": "2026 年行业调查显示自动化已经普及。胶印车间如何将手动控色也纳入自动化？"
+      },
+      "ppwr-august-2026-deadline-offset-printers": {
+        "category": "法规",
+        "title": "2026 年 8 月 12 日起，PPWR 带来哪些变化？",
+        "excerpt": "包装印刷企业需要做哪些准备？了解规范的生产数据如何简化工作。"
+      },
+      "g7-vs-iso-12647-offset-color": {
+        "category": "标准",
+        "title": "G7 与 ISO 12647",
+        "excerpt": "比较两种胶印色彩标准化方法，了解如何选择或结合使用。"
+      },
+      "m0-m1-m2-m3-measurement-conditions-print": {
+        "category": "测量",
+        "title": "理解 M0、M1、M2 和 M3",
+        "excerpt": "了解荧光增白剂和紫外线如何影响读数，选择适合的测量条件。"
+      },
+      "closed-loop-color-control-offset-guide": {
+        "category": "色彩管理",
+        "title": "胶印闭环色彩控制",
+        "excerpt": "了解闭环控制的运作方式，以及如何减少调机废张并稳定各班次的颜色。"
+      },
+      "reduce-makeready-waste-offset-press": {
+        "category": "生产",
+        "title": "减少调机废张的十种方法",
+        "excerpt": "从 CIP3 预设到闭环控色，了解十项具体措施及节省效果的衡量方法。"
+      },
+      "iso-12647-2-explained-press-operators": {
+        "category": "标准",
+        "title": "读懂 ISO 12647-2",
+        "excerpt": "承印材料、原色、网点扩大和容差标准如何让胶印颜色更易复现。"
+      },
+      "delta-e-tolerance-print-guide": {
+        "category": "色彩管理",
+        "title": "ΔE 色差容限如何确定？",
+        "excerpt": "读懂 ΔE 和 ΔE00，为四色印刷和品牌色制定可行的容差并在生产中保持稳定。"
+      },
+      "ppwr-dpp-readiness-checklist-packaging-printers": {
+        "category": "合规",
+        "title": "PPWR 与 DPP 准备清单",
+        "excerpt": "包装印刷企业如何为色彩管理、数据和可追溯性做好准备。"
+      },
+      "cip3-cip4-ink-presetting-makeready": {
+        "category": "生产",
+        "title": "CIP3/CIP4 墨量预设",
+        "excerpt": "如何利用 PPF 和 JDF 印前数据预设墨键开度，再配合闭环控色缩短调机时间。"
+      },
+      "offset360-closed-loop-bundle": {
+        "category": "Rutherford 观点",
+        "title": "Offset360",
+        "excerpt": "查看 X-Rite 与 Rutherford 为单张纸胶印提供的闭环系统套装。"
+      },
+      "ppwr-dpp-for-offset-printing": {
+        "category": "Rutherford 观点",
+        "title": "PPWR 与 DPP",
+        "excerpt": "面向欧洲市场的包装、标签和胶印企业如何做好准备。"
+      },
+      "paper-crisis": {
+        "category": "Rutherford 博客",
+        "title": "纸张供应危机",
+        "excerpt": "通过减少废张、稳定调机流程，应对承印材料市场波动，保持利润。"
+      },
+      "the-shelby-company": {
+        "category": "Rutherford 博客",
+        "title": "The Shelby Company",
+        "excerpt": "了解如何统一胶印生产标准、提升质量控制水平并缩短调机时间。"
+      },
+      "obeikan-group": {
+        "category": "Rutherford 博客",
+        "title": "Obeikan Group",
+        "excerpt": "了解如何统一胶印生产标准、提升质量控制水平并缩短调机时间。"
+      },
+      "measure-color-21.1": {
+        "category": "Rutherford 博客",
+        "title": "MeasureColor 21.1",
+        "excerpt": "新版改进了工具集成、质量报告和印刷流程中的数据传输。"
+      },
+      "yazawa-printing-shi-ze-yin-shua": {
+        "category": "Rutherford 博客",
+        "title": "Yazawa Printing 矢沢印刷",
+        "excerpt": "了解如何统一胶印生产标准、提升质量控制水平并缩短调机时间。"
+      },
+      "extended-gamut-from-lefrancq": {
+        "category": "Rutherford 博客",
+        "title": "LEFRANCQ 的扩展色域印刷",
+        "excerpt": "了解如何统一胶印生产标准、提升质量控制水平并缩短调机时间。"
+      },
+      "offset-machinist": {
+        "category": "Rutherford 博客",
+        "title": "胶印机长的专业经验",
+        "excerpt": "从人员技能到车间文化，了解影响胶印生产的关键因素。"
+      },
+      "lefrancq-packaging-testimonial": {
+        "category": "Rutherford 博客",
+        "title": "LEFRANCQ PACKAGING 客户分享",
+        "excerpt": "了解如何统一胶印生产标准、提升质量控制水平并缩短调机时间。"
+      },
+      "pantone-2021": {
+        "category": "Rutherford 博客",
+        "title": "Pantone 2021",
+        "excerpt": "色彩趋势如何影响包装、品牌形象和高端印品。"
+      },
+      "girl-power": {
+        "category": "Rutherford 博客",
+        "title": "印刷行业的女性力量",
+        "excerpt": "从女性从业者的角度看胶印技能和车间文化。"
+      },
+      "lefrancq-packaging": {
+        "category": "Rutherford 博客",
+        "title": "LEFRANCQ PACKAGING",
+        "excerpt": "了解如何统一胶印生产标准、提升质量控制水平并缩短调机时间。"
+      },
+      "westrock-aguascalientes": {
+        "category": "Rutherford 博客",
+        "title": "WestRock Aguascalientes",
+        "excerpt": "了解如何统一胶印生产标准、提升质量控制水平并缩短调机时间。"
+      },
+      "wauters-bpack-video": {
+        "category": "Rutherford 博客",
+        "title": "Wauters BPack 视频",
+        "excerpt": "了解如何统一胶印生产标准、提升质量控制水平并缩短调机时间。"
+      },
+      "keep-your-production-under-control": {
+        "category": "Rutherford 博客",
+        "title": "掌控印刷生产",
+        "excerpt": "通过联网预设、闭环控色和质量报告，提高胶印生产的可预测性。"
+      },
+      "ask-advertising": {
+        "category": "Rutherford 博客",
+        "title": "ASK ADVERTISING",
+        "excerpt": "了解如何统一胶印生产标准、提升质量控制水平并缩短调机时间。"
+      },
+      "intelliloop-v.1.20": {
+        "category": "Rutherford 博客",
+        "title": "IntelliLoop 1.20",
+        "excerpt": "本次更新强化闭环色彩控制，提升生产一致性。"
+      },
+      "gs-monaco-": {
+        "category": "Rutherford 博客",
+        "title": "GS MONACO",
+        "excerpt": "了解如何统一胶印生产标准、提升质量控制水平并缩短调机时间。"
+      },
+      "stopplayingpiano": {
+        "category": "Rutherford 博客",
+        "title": "告别手动逐个调墨键",
+        "excerpt": "利用测量数据校正墨量，减少手动调节造成的波动。"
+      },
+      "seb.-wolf-gmbh": {
+        "category": "Rutherford 博客",
+        "title": "Seb. Wolf GmbH",
+        "excerpt": "了解如何统一胶印生产标准、提升质量控制水平并缩短调机时间。"
+      },
+      "colorconsulting": {
+        "category": "Rutherford 博客",
+        "title": "Colorconsulting",
+        "excerpt": "了解如何统一胶印生产标准、提升质量控制水平并缩短调机时间。"
+      },
+      "la-galiote-prenant": {
+        "category": "Rutherford 博客",
+        "title": "LA GALIOTE PRENANT",
+        "excerpt": "了解如何统一胶印生产标准、提升质量控制水平并缩短调机时间。"
+      },
+      "wauters-bpack": {
+        "category": "Rutherford 博客",
+        "title": "Wauters BPack",
+        "excerpt": "了解如何统一胶印生产标准、提升质量控制水平并缩短调机时间。"
+      },
+      "ar-packaging-majujaya": {
+        "category": "Rutherford 博客",
+        "title": "AR PACKAGING Majujaya",
+        "excerpt": "了解如何统一胶印生产标准、提升质量控制水平并缩短调机时间。"
+      },
+      "yamada-photo-process-co.ltd": {
+        "category": "Rutherford 博客",
+        "title": "YAMADA PHOTO PROCESS CO.LTD",
+        "excerpt": "了解如何统一胶印生产标准、提升质量控制水平并缩短调机时间。"
+      },
+      "roi": {
+        "category": "Rutherford 博客",
+        "title": "投资回报",
+        "excerpt": "如何从减少废张、节省时间和印刷重复性评估胶印自动化投资。"
+      },
+      "grupo-lappi-etiquetas": {
+        "category": "Rutherford 博客",
+        "title": "GRUPO LAPPÍ ETIQUETAS",
+        "excerpt": "了解如何统一胶印生产标准、提升质量控制水平并缩短调机时间。"
+      },
+      "yuto": {
+        "category": "Rutherford 博客",
+        "title": "YUTO",
+        "excerpt": "了解如何统一胶印生产标准、提升质量控制水平并缩短调机时间。"
+      },
+      "worldwide-support-": {
+        "category": "Rutherford 博客",
+        "title": "全球技术支持",
+        "excerpt": "远程支持和规范的服务流程如何帮助生产节奏快的印刷企业。"
+      },
+      "westrock-mps": {
+        "category": "Rutherford 博客",
+        "title": "WestRock MPS",
+        "excerpt": "了解如何统一胶印生产标准、提升质量控制水平并缩短调机时间。"
+      },
+      "-moderna-printing": {
+        "category": "Rutherford 博客",
+        "title": "Moderna Printing",
+        "excerpt": "了解如何统一胶印生产标准、提升质量控制水平并缩短调机时间。"
+      },
+      "self-financed-rutherford-system": {
+        "category": "Rutherford 博客",
+        "title": "让 Rutherford 系统收回投资",
+        "excerpt": "缩短调机时间、减少废张如何帮助印刷自动化项目收回成本。"
+      },
+      "glossop-cartons": {
+        "category": "Rutherford 博客",
+        "title": "Glossop Cartons",
+        "excerpt": "了解如何统一胶印生产标准、提升质量控制水平并缩短调机时间。"
+      },
+      "heidelberg-xl-75": {
+        "category": "Rutherford 博客",
+        "title": "Heidelberg XL 75",
+        "excerpt": "了解如何统一胶印生产标准、提升质量控制水平并缩短调机时间。"
+      },
+      "printwell-inc.": {
+        "category": "Rutherford 博客",
+        "title": "Printwell Inc.",
+        "excerpt": "了解如何统一胶印生产标准、提升质量控制水平并缩短调机时间。"
+      },
+      "koenig-bauer": {
+        "category": "Rutherford 博客",
+        "title": "Koenig & Bauer",
+        "excerpt": "了解如何统一胶印生产标准、提升质量控制水平并缩短调机时间。"
+      }
+    },
+    "categories": {
+      "Color management": "色彩管理",
+      "Standards": "标准",
+      "News": "行业动态",
+      "Regulations": "法规",
+      "Production": "生产",
+      "Measurement": "测量",
+      "Compliance": "合规",
+      "Rutherford Insights": "Rutherford 观点",
+      "Rutherford Blog": "Rutherford 博客"
+    },
+    "inEnglish": "英文原文"
+  },
+  "th": {
+    "kicker": "บล็อก",
+    "headline": "บทความล่าสุด",
+    "intro": "บทความจาก Rutherford ว่าด้วยการพิมพ์ออฟเซต การจัดการสี และความเคลื่อนไหวในวงการ",
+    "readMore": "อ่านบทความ",
+    "seeAll": "ดูบทความทั้งหมด",
+    "previews": {
+      "expanded-gamut-flexo-fixed-palette": {
+        "category": "การจัดการสี",
+        "title": "ขยายขอบเขตสีในงานเฟล็กโซ",
+        "excerpt": "การพิมพ์เฟล็กโซแบบขยายขอบเขตสีใช้หมึกชุดเดิม 7 สี (CMYKOGV) แทนหมึกสีพิเศษส่วนใหญ่ ช่วยประหยัดอะไรบ้าง ต้องเตรียมเครื่องอย่างไร และคุ้มค่าเมื่อใด"
+      },
+      "g7-calibration-european-printers-north-america": {
+        "category": "มาตรฐาน",
+        "title": "G7 สำหรับโรงพิมพ์ยุโรปที่ส่งออกไปอเมริกาเหนือ",
+        "excerpt": "ผู้ซื้อในอเมริกาเหนือต้องการให้ปรับเทียบตาม G7 โรงพิมพ์ยุโรปที่ใช้ ISO 12647-2 อยู่แล้วจะเพิ่ม G7 และรักษามาตรฐานตลอดการพิมพ์แต่ละงานได้อย่างไร"
+      },
+      "offset-press-retrofit-color-control": {
+        "category": "ข่าวสาร",
+        "title": "ปรับปรุงเครื่องออฟเซตเดิมเพื่อควบคุมสี",
+        "excerpt": "Komori กำลังเข้าซื้อผู้ผลิตเครื่องทำความเย็นสำหรับอุตสาหกรรมเซมิคอนดักเตอร์ เมื่อผู้ผลิตเครื่องพิมพ์ขยายไปสู่ธุรกิจอื่น การปรับปรุงเครื่องเดิมจึงเป็นทางเลือกที่ทำได้จริงเพื่อให้ควบคุมสีได้ดีขึ้น"
+      },
+      "ppwr-substance-limits-ink-reformulation-color": {
+        "category": "ข้อกำหนด",
+        "title": "เปลี่ยนสูตรหมึกตาม PPWR รักษาสีเดิม",
+        "excerpt": "ข้อจำกัดสารตาม PPWR ที่มีผลตั้งแต่ 12 สิงหาคม ค.ศ. 2026 ครอบคลุมทั้งหมึกและสารเคลือบ หมึกสูตรใหม่จึงอาจให้สีต่างจากเดิมเมื่อพิมพ์จริง"
+      },
+      "shorter-runs-makeready-cost-print-consolidation": {
+        "category": "ข่าวสาร",
+        "title": "ยอดพิมพ์ต่องานลดลง ต้นทุนตั้งเครื่องต่อพันแผ่นสูงขึ้น",
+        "excerpt": "กำลังการผลิตในยุโรปกระจุกตัวมากขึ้น เครื่องพิมพ์ที่ยังเดินงานอยู่รับงานพิมพ์จำนวนน้อยลงต่อครั้ง ทำให้ต้นทุนตั้งเครื่องต่อพันแผ่นสูงขึ้น"
+      },
+      "cartonajes-pans-closed-loop-manroland": {
+        "category": "การผลิต",
+        "title": "ระบบวงปิดที่ Cartonajes Pans",
+        "excerpt": "โรงพิมพ์บรรจุภัณฑ์ในสเปนใช้ระบบ IntelliTrax2 และ Rutherford ร่วมกับ MeasureColor ทั้งหมด 5 ชุด บนเครื่องพิมพ์ป้อนแผ่น Manroland หลายรุ่น"
+      },
+      "extended-gamut-ecg-when-7-color-pays-off": {
+        "category": "การผลิต",
+        "title": "พิมพ์แบบขยายขอบเขตสีเมื่อไรถึงคุ้ม",
+        "excerpt": "การพิมพ์เจ็ดสีลดการเปลี่ยนหมึกระหว่างงาน มาดูว่าสัดส่วนงานแบบไหนช่วยให้คืนทุน"
+      },
+      "new-press-investment-color-approval-gap": {
+        "category": "การผลิต",
+        "title": "เครื่องพิมพ์ใหม่ยังติดขั้นตอนอนุมัติสี",
+        "excerpt": "เครื่องใหม่สามโครงการคาดว่าจะเพิ่มกำลังผลิต 35–40% แต่ผลจริงขึ้นกับขั้นตอนอนุมัติสี"
+      },
+      "ppwr-recyclability-grades-what-printers-get-wrong": {
+        "category": "ข้อกำหนด",
+        "title": "สามเรื่องที่มักเข้าใจผิดเกี่ยวกับ PPWR",
+        "excerpt": "ทำความเข้าใจวันเริ่มใช้เกณฑ์การรีไซเคิล ระดับ A ถึง C และบทบาทของ EN 18120"
+      },
+      "press-console-closed-loop-compatibility": {
+        "category": "การผลิต",
+        "title": "คอนโซลแบบใดรองรับระบบวงปิด",
+        "excerpt": "ตรวจสอบความเข้ากันได้ของคอนโซลแต่ละยี่ห้อจากระยะไกลก่อนปรับปรุงเครื่องเดิม"
+      },
+      "spot-color-tolerances-packaging-pantone": {
+        "category": "การจัดการสี",
+        "title": "ทำไมสีประจำแบรนด์จึงคุมยากกว่าแม่สีพิมพ์",
+        "excerpt": "พื้นที่สีทึบขนาดใหญ่เห็นสีเพี้ยนได้ง่าย ดูวิธีรักษาสีพิเศษให้อยู่ในเกณฑ์ตลอดงาน"
+      },
+      "paper-price-increases-2026-makeready-waste-cost": {
+        "category": "การผลิต",
+        "title": "เมื่อกระดาษแพงขึ้น ของเสียมีต้นทุนเท่าไร",
+        "excerpt": "ราคากระดาษปี 2026 กระทบต้นทุนต่องานอย่างไร และโรงพิมพ์ลดของเสียตอนตั้งเครื่องได้อย่างไร"
+      },
+      "multi-site-color-standardization-brands": {
+        "category": "มาตรฐาน",
+        "title": "มาตรฐานสีข้ามโรงงาน",
+        "excerpt": "ใช้สีอ้างอิงเดียวกับระบบวงปิดเพื่อให้โรงงานห้าแห่งพิมพ์สีประจำแบรนด์ได้ตรงกัน"
+      },
+      "pressroom-automation-closed-loop-color-2026": {
+        "category": "การผลิต",
+        "title": "ระบบอัตโนมัติและการคุมสีวงปิด",
+        "excerpt": "เมื่อระบบอัตโนมัติกลายเป็นมาตรฐานในปี 2026 โรงพิมพ์ออฟเซตจะเปลี่ยนจากปรับสีด้วยมือได้อย่างไร"
+      },
+      "ppwr-august-2026-deadline-offset-printers": {
+        "category": "ข้อกำหนด",
+        "title": "PPWR เปลี่ยนอะไรบ้างในวันที่ 12 สิงหาคม 2026",
+        "excerpt": "โรงพิมพ์บรรจุภัณฑ์ต้องเตรียมอะไรบ้าง และข้อมูลการผลิตที่เป็นระบบช่วยได้อย่างไร"
+      },
+      "g7-vs-iso-12647-offset-color": {
+        "category": "มาตรฐาน",
+        "title": "G7 กับ ISO 12647",
+        "excerpt": "เปรียบเทียบแนวทางควบคุมสีออฟเซตและวิธีเลือกใช้หรือใช้ทั้งสองแนวทางร่วมกัน"
+      },
+      "m0-m1-m2-m3-measurement-conditions-print": {
+        "category": "การวัดสี",
+        "title": "รู้จัก M0, M1, M2 และ M3",
+        "excerpt": "สารเพิ่มความขาวและรังสียูวีมีผลต่อค่าที่วัดอย่างไร และควรเลือกเงื่อนไขการวัดใด"
+      },
+      "closed-loop-color-control-offset-guide": {
+        "category": "การจัดการสี",
+        "title": "ควบคุมสีออฟเซตแบบวงปิด",
+        "excerpt": "หลักการทำงาน วิธีลดกระดาษเสียตอนตั้งเครื่อง และการรักษาสีให้คงที่ทุกกะ"
+      },
+      "reduce-makeready-waste-offset-press": {
+        "category": "การผลิต",
+        "title": "10 วิธีลดกระดาษเสียตอนตั้งเครื่อง",
+        "excerpt": "ตั้งแต่การตั้งค่าล่วงหน้าด้วย CIP3 จนถึงการคุมสีแบบวงปิด พร้อมวิธีวัดผลประหยัด"
+      },
+      "iso-12647-2-explained-press-operators": {
+        "category": "มาตรฐาน",
+        "title": "เข้าใจ ISO 12647-2",
+        "excerpt": "มาตรฐานวัสดุพิมพ์ แม่สี การเพิ่มค่าน้ำหนักเม็ดสกรีน และค่าคลาดเคลื่อนช่วยให้พิมพ์สีซ้ำได้อย่างไร"
+      },
+      "delta-e-tolerance-print-guide": {
+        "category": "การจัดการสี",
+        "title": "ค่า ΔE เท่าไรจึงยอมรับได้",
+        "excerpt": "ทำความเข้าใจ ΔE และ ΔE00 เพื่อกำหนดและรักษาค่าคลาดเคลื่อนของแม่สีและสีประจำแบรนด์"
+      },
+      "ppwr-dpp-readiness-checklist-packaging-printers": {
+        "category": "การปฏิบัติตามข้อกำหนด",
+        "title": "รายการตรวจสอบ PPWR และ DPP",
+        "excerpt": "เตรียมการจัดการสี ข้อมูล และการตรวจสอบย้อนกลับสำหรับโรงพิมพ์บรรจุภัณฑ์"
+      },
+      "cip3-cip4-ink-presetting-makeready": {
+        "category": "การผลิต",
+        "title": "ตั้งหมึกล่วงหน้าด้วย CIP3/CIP4",
+        "excerpt": "ใช้ข้อมูลก่อนพิมพ์ PPF และ JDF กำหนดการเปิดคีย์หมึกแล้วคุมสีแบบวงปิดเพื่อลดเวลาตั้งเครื่อง"
+      },
+      "offset360-closed-loop-bundle": {
+        "category": "มุมมองจาก Rutherford",
+        "title": "Offset360",
+        "excerpt": "ดูชุดควบคุมสีแบบวงปิดสำหรับเครื่องออฟเซตป้อนแผ่นจาก X-Rite และ Rutherford"
+      },
+      "ppwr-dpp-for-offset-printing": {
+        "category": "มุมมองจาก Rutherford",
+        "title": "PPWR และ DPP",
+        "excerpt": "คู่มือเตรียมความพร้อมสำหรับผู้พิมพ์บรรจุภัณฑ์ ฉลาก และงานออฟเซตในตลาดยุโรป"
+      },
+      "paper-crisis": {
+        "category": "บล็อก Rutherford",
+        "title": "วิกฤตกระดาษ",
+        "excerpt": "ลดของเสียและควบคุมการตั้งเครื่องให้สม่ำเสมอเพื่อรักษากำไรในตลาดวัสดุพิมพ์ที่ผันผวน"
+      },
+      "the-shelby-company": {
+        "category": "บล็อก Rutherford",
+        "title": "The Shelby Company",
+        "excerpt": "กรณีศึกษาการสร้างมาตรฐานงานพิมพ์ออฟเซต การควบคุมคุณภาพ และการลดเวลาตั้งเครื่อง"
+      },
+      "obeikan-group": {
+        "category": "บล็อก Rutherford",
+        "title": "Obeikan Group",
+        "excerpt": "กรณีศึกษาการสร้างมาตรฐานงานพิมพ์ออฟเซต การควบคุมคุณภาพ และการลดเวลาตั้งเครื่อง"
+      },
+      "measure-color-21.1": {
+        "category": "บล็อก Rutherford",
+        "title": "MeasureColor 21.1",
+        "excerpt": "รุ่นใหม่ปรับปรุงการเชื่อมระบบ รายงานคุณภาพ และการส่งข้อมูลระหว่างขั้นตอนการพิมพ์"
+      },
+      "yazawa-printing-shi-ze-yin-shua": {
+        "category": "บล็อก Rutherford",
+        "title": "Yazawa Printing 矢沢印刷",
+        "excerpt": "กรณีศึกษาการสร้างมาตรฐานงานพิมพ์ออฟเซต การควบคุมคุณภาพ และการลดเวลาตั้งเครื่อง"
+      },
+      "extended-gamut-from-lefrancq": {
+        "category": "บล็อก Rutherford",
+        "title": "การพิมพ์แบบขยายขอบเขตสีที่ LEFRANCQ",
+        "excerpt": "กรณีศึกษาการสร้างมาตรฐานงานพิมพ์ออฟเซต การควบคุมคุณภาพ และการลดเวลาตั้งเครื่อง"
+      },
+      "offset-machinist": {
+        "category": "บล็อก Rutherford",
+        "title": "ทักษะของช่างพิมพ์ออฟเซต",
+        "excerpt": "ทำไมบุคลากร ทักษะ และวัฒนธรรมการทำงานจึงยังสำคัญต่อการพิมพ์"
+      },
+      "lefrancq-packaging-testimonial": {
+        "category": "บล็อก Rutherford",
+        "title": "เสียงจาก LEFRANCQ PACKAGING",
+        "excerpt": "กรณีศึกษาการสร้างมาตรฐานงานพิมพ์ออฟเซต การควบคุมคุณภาพ และการลดเวลาตั้งเครื่อง"
+      },
+      "pantone-2021": {
+        "category": "บล็อก Rutherford",
+        "title": "Pantone 2021",
+        "excerpt": "แนวโน้มสีส่งผลต่อบรรจุภัณฑ์ อัตลักษณ์แบรนด์ และงานพิมพ์ระดับพรีเมียมอย่างไร"
+      },
+      "girl-power": {
+        "category": "บล็อก Rutherford",
+        "title": "ผู้หญิงในวงการพิมพ์",
+        "excerpt": "บทบาทของผู้หญิง ทักษะ และวัฒนธรรมการทำงานในโรงพิมพ์ออฟเซต"
+      },
+      "lefrancq-packaging": {
+        "category": "บล็อก Rutherford",
+        "title": "LEFRANCQ PACKAGING",
+        "excerpt": "กรณีศึกษาการสร้างมาตรฐานงานพิมพ์ออฟเซต การควบคุมคุณภาพ และการลดเวลาตั้งเครื่อง"
+      },
+      "westrock-aguascalientes": {
+        "category": "บล็อก Rutherford",
+        "title": "WestRock Aguascalientes",
+        "excerpt": "กรณีศึกษาการสร้างมาตรฐานงานพิมพ์ออฟเซต การควบคุมคุณภาพ และการลดเวลาตั้งเครื่อง"
+      },
+      "wauters-bpack-video": {
+        "category": "บล็อก Rutherford",
+        "title": "วิดีโอ Wauters BPack",
+        "excerpt": "กรณีศึกษาการสร้างมาตรฐานงานพิมพ์ออฟเซต การควบคุมคุณภาพ และการลดเวลาตั้งเครื่อง"
+      },
+      "keep-your-production-under-control": {
+        "category": "บล็อก Rutherford",
+        "title": "ควบคุมการผลิตได้แม่นยำขึ้น",
+        "excerpt": "เชื่อมการตั้งค่าล่วงหน้า การคุมสีวงปิด และรายงานคุณภาพเพื่อวางแผนงานได้แม่นขึ้น"
+      },
+      "ask-advertising": {
+        "category": "บล็อก Rutherford",
+        "title": "ASK ADVERTISING",
+        "excerpt": "กรณีศึกษาการสร้างมาตรฐานงานพิมพ์ออฟเซต การควบคุมคุณภาพ และการลดเวลาตั้งเครื่อง"
+      },
+      "intelliloop-v.1.20": {
+        "category": "บล็อก Rutherford",
+        "title": "IntelliLoop 1.20",
+        "excerpt": "อัปเดตระบบควบคุมสีแบบวงปิดเพื่อรักษาคุณภาพการผลิตให้สม่ำเสมอ"
+      },
+      "gs-monaco-": {
+        "category": "บล็อก Rutherford",
+        "title": "GS MONACO",
+        "excerpt": "กรณีศึกษาการสร้างมาตรฐานงานพิมพ์ออฟเซต การควบคุมคุณภาพ และการลดเวลาตั้งเครื่อง"
+      },
+      "stopplayingpiano": {
+        "category": "บล็อก Rutherford",
+        "title": "เลิกไล่ปรับคีย์หมึกด้วยมือ",
+        "excerpt": "ใช้ข้อมูลการวัดปรับหมึกให้สม่ำเสมอกว่าการปรับทีละคีย์ด้วยมือ"
+      },
+      "seb.-wolf-gmbh": {
+        "category": "บล็อก Rutherford",
+        "title": "Seb. Wolf GmbH",
+        "excerpt": "กรณีศึกษาการสร้างมาตรฐานงานพิมพ์ออฟเซต การควบคุมคุณภาพ และการลดเวลาตั้งเครื่อง"
+      },
+      "colorconsulting": {
+        "category": "บล็อก Rutherford",
+        "title": "Colorconsulting",
+        "excerpt": "กรณีศึกษาการสร้างมาตรฐานงานพิมพ์ออฟเซต การควบคุมคุณภาพ และการลดเวลาตั้งเครื่อง"
+      },
+      "la-galiote-prenant": {
+        "category": "บล็อก Rutherford",
+        "title": "LA GALIOTE PRENANT",
+        "excerpt": "กรณีศึกษาการสร้างมาตรฐานงานพิมพ์ออฟเซต การควบคุมคุณภาพ และการลดเวลาตั้งเครื่อง"
+      },
+      "wauters-bpack": {
+        "category": "บล็อก Rutherford",
+        "title": "Wauters BPack",
+        "excerpt": "กรณีศึกษาการสร้างมาตรฐานงานพิมพ์ออฟเซต การควบคุมคุณภาพ และการลดเวลาตั้งเครื่อง"
+      },
+      "ar-packaging-majujaya": {
+        "category": "บล็อก Rutherford",
+        "title": "AR PACKAGING Majujaya",
+        "excerpt": "กรณีศึกษาการสร้างมาตรฐานงานพิมพ์ออฟเซต การควบคุมคุณภาพ และการลดเวลาตั้งเครื่อง"
+      },
+      "yamada-photo-process-co.ltd": {
+        "category": "บล็อก Rutherford",
+        "title": "YAMADA PHOTO PROCESS CO.LTD",
+        "excerpt": "กรณีศึกษาการสร้างมาตรฐานงานพิมพ์ออฟเซต การควบคุมคุณภาพ และการลดเวลาตั้งเครื่อง"
+      },
+      "roi": {
+        "category": "บล็อก Rutherford",
+        "title": "ผลตอบแทนการลงทุน",
+        "excerpt": "ประเมินการลงทุนระบบอัตโนมัติจากของเสียที่ลดลง เวลาที่ประหยัดได้ และความสม่ำเสมอของงานพิมพ์ซ้ำ"
+      },
+      "grupo-lappi-etiquetas": {
+        "category": "บล็อก Rutherford",
+        "title": "GRUPO LAPPÍ ETIQUETAS",
+        "excerpt": "กรณีศึกษาการสร้างมาตรฐานงานพิมพ์ออฟเซต การควบคุมคุณภาพ และการลดเวลาตั้งเครื่อง"
+      },
+      "yuto": {
+        "category": "บล็อก Rutherford",
+        "title": "YUTO",
+        "excerpt": "กรณีศึกษาการสร้างมาตรฐานงานพิมพ์ออฟเซต การควบคุมคุณภาพ และการลดเวลาตั้งเครื่อง"
+      },
+      "worldwide-support-": {
+        "category": "บล็อก Rutherford",
+        "title": "บริการช่วยเหลือทั่วโลก",
+        "excerpt": "การช่วยเหลือระยะไกลและบริการที่เป็นระบบช่วยโรงพิมพ์ที่ต้องทำงานแข่งกับเวลาได้อย่างไร"
+      },
+      "westrock-mps": {
+        "category": "บล็อก Rutherford",
+        "title": "WestRock MPS",
+        "excerpt": "กรณีศึกษาการสร้างมาตรฐานงานพิมพ์ออฟเซต การควบคุมคุณภาพ และการลดเวลาตั้งเครื่อง"
+      },
+      "-moderna-printing": {
+        "category": "บล็อก Rutherford",
+        "title": "Moderna Printing",
+        "excerpt": "กรณีศึกษาการสร้างมาตรฐานงานพิมพ์ออฟเซต การควบคุมคุณภาพ และการลดเวลาตั้งเครื่อง"
+      },
+      "self-financed-rutherford-system": {
+        "category": "บล็อก Rutherford",
+        "title": "คืนทุนด้วยระบบ Rutherford",
+        "excerpt": "ลดของเสียและเวลาตั้งเครื่องเพื่อช่วยให้โครงการระบบอัตโนมัติคืนทุน"
+      },
+      "glossop-cartons": {
+        "category": "บล็อก Rutherford",
+        "title": "Glossop Cartons",
+        "excerpt": "กรณีศึกษาการสร้างมาตรฐานงานพิมพ์ออฟเซต การควบคุมคุณภาพ และการลดเวลาตั้งเครื่อง"
+      },
+      "heidelberg-xl-75": {
+        "category": "บล็อก Rutherford",
+        "title": "Heidelberg XL 75",
+        "excerpt": "กรณีศึกษาการสร้างมาตรฐานงานพิมพ์ออฟเซต การควบคุมคุณภาพ และการลดเวลาตั้งเครื่อง"
+      },
+      "printwell-inc.": {
+        "category": "บล็อก Rutherford",
+        "title": "Printwell Inc.",
+        "excerpt": "กรณีศึกษาการสร้างมาตรฐานงานพิมพ์ออฟเซต การควบคุมคุณภาพ และการลดเวลาตั้งเครื่อง"
+      },
+      "koenig-bauer": {
+        "category": "บล็อก Rutherford",
+        "title": "Koenig & Bauer",
+        "excerpt": "กรณีศึกษาการสร้างมาตรฐานงานพิมพ์ออฟเซต การควบคุมคุณภาพ และการลดเวลาตั้งเครื่อง"
+      }
+    },
+    "categories": {
+      "Color management": "การจัดการสี",
+      "Standards": "มาตรฐาน",
+      "News": "ข่าวสาร",
+      "Regulations": "ข้อกำหนด",
+      "Production": "การผลิต",
+      "Measurement": "การวัดสี",
+      "Compliance": "การปฏิบัติตามข้อกำหนด",
+      "Rutherford Insights": "มุมมองจาก Rutherford",
+      "Rutherford Blog": "บล็อก Rutherford"
+    },
+    "inEnglish": "บทความภาษาอังกฤษ"
   }
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useLanguage, type Locale } from '@/components/language-provider';
+import { useLanguage, type SiteLocale } from '@/components/language-provider';
 import COPY_DATA from '@/data/home/ppwr-section.json';
 import { homeMedia } from '@/lib/home-media';
 import { homeLink } from '@/lib/home-links';
@@ -20,11 +20,11 @@ type Copy = {
   ctaSub: string;
 };
 
-const COPY = COPY_DATA as Record<Locale, Copy>;
+const COPY = COPY_DATA as Record<SiteLocale, Copy>;
 
 export function PPWRSection() {
-  const { locale } = useLanguage();
-  const t = COPY[locale];
+  const { siteLocale } = useLanguage();
+  const t = COPY[siteLocale];
 
   return (
     <section className="section ppwr-section" id="ppwr">
@@ -51,7 +51,7 @@ export function PPWRSection() {
               <p>{t.dppBody}</p>
               <a
                 className="ppwr-card-link"
-                href={homeLink('ppwr-section.ppwrConnect')}
+                href={homeLink('ppwr-section.ppwrConnect', siteLocale)}
                 target="_blank"
                 rel="noreferrer"
               >
@@ -76,7 +76,7 @@ export function PPWRSection() {
               <p>{t.ppwrBody}</p>
               <a
                 className="ppwr-card-link"
-                href={homeLink('ppwr-section.ppwrConnect')}
+                href={homeLink('ppwr-section.ppwrConnect', siteLocale)}
                 target="_blank"
                 rel="noreferrer"
               >
@@ -90,7 +90,7 @@ export function PPWRSection() {
         <div className="ppwr-cta">
           <a
             className="button button-dark ppwr-cta-button"
-            href={homeLink('ppwr-section.ppwrConnect')}
+            href={homeLink('ppwr-section.ppwrConnect', siteLocale)}
             target="_blank"
             rel="noreferrer"
           >

@@ -40,5 +40,19 @@
     "supporting": "A deriva de cor queima folhas, tinta e tempo de máquina. Verifique gratuitamente se a sua máquina de impressão é elegível para o closed-loop da Rutherford.",
     "primaryCta": "Teste a sua elegibilidade gratuitamente",
     "secondaryCta": "Fale com a Rutherford"
+  },
+  "zh": {
+    "kicker": "降低成本",
+    "headline": "降低每次调机的损耗",
+    "supporting": "色偏会浪费纸张、油墨和机时。免费检查您的印刷机能否使用 Rutherford 闭环控制。",
+    "primaryCta": "免费检查兼容性",
+    "secondaryCta": "联系 Rutherford"
+  },
+  "th": {
+    "kicker": "ลดต้นทุน",
+    "headline": "ลดความสูญเสียทุกครั้งที่ตั้งเครื่อง",
+    "supporting": "สีที่คลาดเคลื่อนทำให้เสียกระดาษ หมึก และเวลาเดินเครื่อง ตรวจสอบฟรีว่าเครื่องพิมพ์ของคุณใช้ระบบวงปิดของ Rutherford ได้หรือไม่",
+    "primaryCta": "ตรวจสอบความเข้ากันได้ฟรี",
+    "secondaryCta": "ติดต่อ Rutherford"
   }
 }

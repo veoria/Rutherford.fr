@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useState, type FormEvent } from 'react';
-import { useLanguage, type Locale } from '@/components/language-provider';
+import { useLanguage, type SiteLocale } from '@/components/language-provider';
 import { trackConversion } from '@/lib/track';
 
 // "The Pressroom Letter": newsletter signup, synced to Pipedrive
@@ -29,7 +29,7 @@ type Copy = {
 // one line, so that the balanced breaks fall where the sense does: « impression offset » in the fr, es and pt leads,
 // « control del color » and « controlo de cor » in the es and pt leads, « darse de baja » in the es consent,
 // « de l’univers » and « sul mondo » in the fr and it titles.
-const COPY: Record<Locale, Copy> = {
+const COPY: Record<SiteLocale, Copy> = {
   en: {
     kicker: 'The Pressroom Letter',
     title: 'Stay up to date with the offset world.',
@@ -100,6 +100,20 @@ const COPY: Record<Locale, Copy> = {
     errorConsent: 'Marque la casilla de consentimiento.',
     errorGeneric: 'Se ha producido un error, inténtelo de nuevo.',
   },
+  zh: {
+    kicker: '印刷车间通讯', title: '掌握胶印行业动态。', lead: '定期了解胶印、色彩控制和车间生产方面的最新资讯。',
+    placeholder: '工作邮箱', submit: '订阅', sending: '发送中…',
+    consent: '我同意接收 Rutherford.fr 的电子通讯。可随时通过邮件一键退订。', privacy: '隐私政策',
+    success: '订阅成功。下一期通讯将发送至您的邮箱。', errorEmail: '请输入有效的电子邮箱地址。',
+    errorConsent: '请勾选同意框以订阅。', errorGeneric: '出现错误，请重试。',
+  },
+  th: {
+    kicker: 'จดหมายข่าวจากโรงพิมพ์', title: 'ติดตามข่าวสารวงการพิมพ์ออฟเซต', lead: 'รับข่าวสารด้านการพิมพ์ออฟเซต การควบคุมสี และการผลิตในโรงพิมพ์',
+    placeholder: 'อีเมลที่ทำงาน', submit: 'สมัครรับข่าวสาร', sending: 'กำลังส่ง…',
+    consent: 'ฉันยินยอมรับจดหมายข่าวจาก Rutherford.fr และสามารถยกเลิกได้ในคลิกเดียวจากอีเมลทุกฉบับ', privacy: 'นโยบายความเป็นส่วนตัว',
+    success: 'สมัครเรียบร้อยแล้ว เราจะส่งข่าวฉบับถัดไปให้ทางอีเมล', errorEmail: 'กรุณากรอกอีเมลที่ถูกต้อง',
+    errorConsent: 'กรุณาติ๊กช่องยินยอมเพื่อสมัครรับข่าวสาร', errorGeneric: 'เกิดข้อผิดพลาด โปรดลองอีกครั้ง',
+  },
   pt: {
     kicker: 'The Pressroom Letter',
     title: 'Mantenha-se a par do mundo do offset.',
@@ -117,7 +131,7 @@ const COPY: Record<Locale, Copy> = {
 };
 
 export function NewsletterSignup({ variant = 'inline', source }: { variant?: 'footer' | 'inline'; source: string }) {
-  const { locale } = useLanguage();
+  const { siteLocale: locale } = useLanguage();
   const t = COPY[locale] ?? COPY.en;
   const uid = useId();
   const [email, setEmail] = useState('');

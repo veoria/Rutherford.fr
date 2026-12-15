@@ -4,7 +4,8 @@ import Image from 'next/image';
 import { ChangeEvent, CSSProperties, DragEvent, FormEvent, Fragment, ReactNode, useEffect, useMemo, useState } from 'react';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteNav } from '@/components/site-nav';
-import { type Locale, useLanguage } from '@/components/language-provider';
+import { type SiteLocale, useLanguage } from '@/components/language-provider';
+import { pressLabels, validationFaq } from './console-validation-faq';
 import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 import { COUNTRIES, isKnownCountry } from '@/lib/countries';
 import { readAttribution } from '@/lib/attribution';
@@ -178,7 +179,87 @@ type Copy = {
   faqTitle: string;
 };
 
-const COPY: Record<Locale, Copy> = {
+const COPY: Record<SiteLocale, Copy> = {
+  zh: {
+    kicker: '免费检查兼容性', kickerBrand: (name) => `免费检查兼容性 · ${name}`,
+    title: '控制台兼容性检查', titleBrand: (name) => `${name} 控制台兼容性检查`,
+    tagline: '让节省的成本收回系统投资。', phone: '用手机即可完成全部步骤。',
+    brandLine: (consoles, presses) => <>{presses} 可配合 {consoles} 控制台使用。</>,
+    start: '提交您的信息 ↓', sketchAlt: '胶印机控制台示意图',
+    compatible: '兼容的控制台', compatibleAria: '兼容的胶印机品牌', yourPress: '您的印刷机品牌',
+    roiQuestion: '色彩漂移会带来多少损失？', roiLink: '试用投资回报率计算器 →',
+    steps: ['联系信息', '印刷机', '照片'], stepOf: (n) => `第 ${n} 步，共 3 步`,
+    invitedBy: ' 邀请您检查控制台兼容性。您的资料如下。', invited: '您已受邀检查控制台兼容性。您的资料如下。',
+    signedInAs: '当前登录账号为 ', signedInBehalf: '。您正在为客户提交申请，请在下方填写客户资料。', signedInSelf: '。已为您自动填写资料。',
+    loginBefore: '已有 Rutherford 账号？', loginStrong: '登录', loginAfter: '后即可自动填写资料，节省时间',
+    email: '电子邮箱', emailClient: '客户电子邮箱', emailPh: 'you@company.com', emailClientPh: 'client@company.com',
+    company: '印刷企业名称', companyClient: '客户公司名称', companyPh: '您的公司', companyClientPh: '客户公司',
+    country: '国家或地区', countryPh: '请选择国家或地区', phoneLabel: '电话号码（选填）', phonePh: '+86 138 0000 0000',
+    later: '稍后在手机上继续', laterSent: '链接已发送。到印刷机旁后，请用手机打开邮件。',
+    step2Lead: '选择印刷机品牌，我们将根据该品牌提示您拍摄所需照片。',
+    pressBrand: '印刷机品牌', pressBrandPh: '请选择品牌', model: '印刷机名称或型号', modelPh: '例如 CD 74-5',
+    hint: (n, brand, inside) => <>{brand} 共有 <b>{n} 个照片栏</b>{inside ? '，含可选的控制台内部照片' : ''}。</>,
+    step3Lead: '在手机上点按相应卡片即可拍照。', progress: (done, total) => <>已添加 <b>{done}</b> 张，共 {total} 张</>,
+    photos: {
+      consolePhoto: { title: '控制台全景', help: '清晰拍摄整个控制台及其周围环境。' },
+      pressPhoto: { title: '印刷机全景', help: '照片中需能看清品牌、机型和印刷机组数量。' },
+      keysPhoto: { title: '墨键数量', help: '近距离拍摄控制台，确保能看清墨键数量。' },
+      insideConsolePhoto: { title: '控制台或电脑机柜内部', help: '拍摄控制台下部或电脑机柜内部。' },
+      platePhoto: { title: '印刷机铭牌', help: '拍摄印刷机铭牌，确保能看清型号、年份和机组数量。' },
+    },
+    condNote: ' · 适用于 Heidelberg、Komori 和 Mitsubishi', required: '必填', optional: '选填',
+    uploadAria: (title) => `上传照片（${title}）`, photoAdded: '已添加照片', replace: '更换', dropHint: '拍照或将照片拖到此处',
+    notes: '补充说明', notesPh: '如有其他有关印刷机或配置的信息，请在此填写。',
+    back: '← 返回', next: '继续 →', sending: '发送中…', send: '提交 →', photosLeft: (n) => `还需添加 ${n} 张照片`,
+    reassure: ['免费', '约 2 分钟', '一个工作日内回复', '无需承诺购买'],
+    errStep1: '请填写有效的电子邮箱、公司名称和所在国家或地区。', errStep2: '请选择印刷机品牌并填写机型。',
+    errUploadStart: '无法开始上传照片，请重试。', errUpload: (msg) => `照片上传失败（${msg}）`, errGeneric: '出现问题，请重试。',
+    received: '已收到申请', thanks: '谢谢，我们已收到您的控制台兼容性检查申请。',
+    keepRef: '请保留申请编号，方便后续查询。确认邮件已发送到您的邮箱。', yourRef: '申请编号',
+    copy: '复制', copied: '已复制', sumCompany: '公司', sumCountry: '国家或地区', sumPress: '印刷机',
+    nextTitle: '接下来会发生什么？', next1: '团队将查看您提交的照片。', next2: '您会收到一封含申请编号的确认邮件。',
+    next3: '我们将在一个工作日内告知您的印刷机是否兼容。', trackRequest: '查看申请进度 →', backHome: '返回 rutherford.fr', faqTitle: '常见问题',
+  },
+  th: {
+    kicker: 'ตรวจสอบความเข้ากันได้ฟรี', kickerBrand: (name) => `ตรวจสอบความเข้ากันได้ฟรี · ${name}`,
+    title: 'ตรวจสอบแผงควบคุม', titleBrand: (name) => `ตรวจสอบแผงควบคุม ${name}`,
+    tagline: 'ระบบที่ช่วยประหยัดจนคืนทุน', phone: 'ทำทุกขั้นตอนผ่านมือถือได้เลย',
+    brandLine: (consoles, presses) => <>ใช้กับแผงควบคุม {consoles} บนเครื่องพิมพ์ {presses} ได้</>,
+    start: 'ส่งข้อมูลของคุณ ↓', sketchAlt: 'ภาพร่างแผงควบคุมเครื่องพิมพ์ออฟเซต',
+    compatible: 'แผงควบคุมที่รองรับ', compatibleAria: 'ยี่ห้อเครื่องพิมพ์ออฟเซตที่รองรับ', yourPress: 'เครื่องพิมพ์ของคุณ',
+    roiQuestion: 'สีที่คลาดเคลื่อนทำให้เสียค่าใช้จ่ายเท่าไร', roiLink: 'ลองคำนวณผลตอบแทนจากการลงทุน →',
+    steps: ['ข้อมูลติดต่อ', 'เครื่องพิมพ์', 'ภาพถ่าย'], stepOf: (n) => `ขั้นที่ ${n} จาก 3`,
+    invitedBy: ' เชิญคุณตรวจสอบแผงควบคุม ข้อมูลของคุณอยู่ด้านล่าง', invited: 'คุณได้รับเชิญให้ตรวจสอบแผงควบคุม ข้อมูลของคุณอยู่ด้านล่าง',
+    signedInAs: 'เข้าสู่ระบบด้วย ', signedInBehalf: ' คุณกำลังส่งคำขอแทนลูกค้า กรุณากรอกข้อมูลลูกค้าด้านล่าง', signedInSelf: ' ระบบกรอกข้อมูลให้คุณแล้ว',
+    loginBefore: 'มีบัญชี Rutherford แล้วใช่ไหม ', loginStrong: 'เข้าสู่ระบบ', loginAfter: ' เพื่อให้ระบบกรอกข้อมูลให้อัตโนมัติ',
+    email: 'อีเมล', emailClient: 'อีเมลลูกค้า', emailPh: 'you@company.com', emailClientPh: 'client@company.com',
+    company: 'ชื่อโรงพิมพ์', companyClient: 'ชื่อบริษัทลูกค้า', companyPh: 'บริษัทของคุณ', companyClientPh: 'บริษัทของลูกค้า',
+    country: 'ประเทศ', countryPh: 'เลือกประเทศ', phoneLabel: 'เบอร์โทรศัพท์ (ไม่บังคับ)', phonePh: '+66 81 234 5678',
+    later: 'ทำต่อบนมือถือภายหลัง', laterSent: 'ส่งลิงก์แล้ว เมื่ออยู่ข้างเครื่องพิมพ์ ให้เปิดอีเมลบนมือถือ',
+    step2Lead: 'เลือกยี่ห้อเครื่องพิมพ์ ระบบจะขอเฉพาะภาพที่เกี่ยวข้องกับยี่ห้อนั้น',
+    pressBrand: 'ยี่ห้อเครื่องพิมพ์', pressBrandPh: 'เลือกยี่ห้อ', model: 'ชื่อเครื่องหรือรุ่น', modelPh: 'เช่น CD 74-5',
+    hint: (n, brand, inside) => <>สำหรับ {brand} มีช่องเพิ่มภาพ <b>{n} ช่อง</b>{inside ? ' รวมภาพภายในแผงควบคุมที่เลือกแนบได้' : ''}</>,
+    step3Lead: 'แตะการ์ดบนมือถือเพื่อเปิดกล้องถ่ายภาพ', progress: (done, total) => <>เพิ่มแล้ว <b>{done}</b> จาก {total} ภาพ</>,
+    photos: {
+      consolePhoto: { title: 'ภาพแผงควบคุม', help: 'ถ่ายให้เห็นแผงควบคุมทั้งชุดและบริเวณโดยรอบอย่างชัดเจน' },
+      pressPhoto: { title: 'ภาพเครื่องพิมพ์', help: 'ถ่ายให้เห็นยี่ห้อ รุ่น และจำนวนหน่วยพิมพ์' },
+      keysPhoto: { title: 'จำนวนคีย์หมึก', help: 'ถ่ายภาพระยะใกล้ให้เห็นจำนวนคีย์หมึกบนแผงควบคุม' },
+      insideConsolePhoto: { title: 'ภายในแผงควบคุมหรือตู้คอมพิวเตอร์', help: 'ถ่ายให้เห็นด้านในส่วนล่างของแผงควบคุมหรือตู้คอมพิวเตอร์' },
+      platePhoto: { title: 'ป้ายประจำเครื่อง', help: 'ถ่ายป้ายให้เห็นรุ่น ปีผลิต และจำนวนหน่วยพิมพ์' },
+    },
+    condNote: ' · สำหรับ Heidelberg, Komori และ Mitsubishi', required: 'จำเป็น', optional: 'ไม่บังคับ',
+    uploadAria: (title) => `อัปโหลด${title}`, photoAdded: 'เพิ่มภาพแล้ว', replace: 'เปลี่ยนภาพ', dropHint: 'ถ่ายภาพหรือลากไฟล์มาวาง',
+    notes: 'ข้อมูลเพิ่มเติม', notesPh: 'ระบุข้อมูลอื่น ๆ เกี่ยวกับเครื่องพิมพ์หรือการติดตั้ง',
+    back: '← ย้อนกลับ', next: 'ถัดไป →', sending: 'กำลังส่ง…', send: 'ส่ง →', photosLeft: (n) => `ยังต้องเพิ่มอีก ${n} ภาพ`,
+    reassure: ['ฟรี', 'ประมาณ 2 นาที', 'ตอบภายใน 1 วันทำการ', 'ไม่มีข้อผูกมัด'],
+    errStep1: 'กรุณากรอกอีเมลที่ถูกต้อง ชื่อบริษัท และประเทศ', errStep2: 'กรุณาเลือกยี่ห้อและระบุชื่อเครื่องหรือรุ่น',
+    errUploadStart: 'เริ่มอัปโหลดไม่ได้ กรุณาลองอีกครั้ง', errUpload: (msg) => `อัปโหลดภาพไม่สำเร็จ (${msg})`, errGeneric: 'เกิดข้อผิดพลาด กรุณาลองอีกครั้ง',
+    received: 'ได้รับคำขอแล้ว', thanks: 'ขอบคุณ เราได้รับคำขอตรวจสอบแผงควบคุมของคุณแล้ว',
+    keepRef: 'เก็บหมายเลขอ้างอิงไว้เพื่อติดตามผล เราส่งอีเมลยืนยันให้คุณแล้ว', yourRef: 'หมายเลขอ้างอิง',
+    copy: 'คัดลอก', copied: 'คัดลอกแล้ว', sumCompany: 'บริษัท', sumCountry: 'ประเทศ', sumPress: 'เครื่องพิมพ์',
+    nextTitle: 'ขั้นตอนต่อไป', next1: 'ทีมงานจะตรวจสอบภาพที่คุณส่งมา', next2: 'คุณจะได้รับอีเมลยืนยันพร้อมหมายเลขอ้างอิงนี้',
+    next3: 'เราจะแจ้งผลความเข้ากันได้ของเครื่องพิมพ์ภายในหนึ่งวันทำการ', trackRequest: 'ติดตามคำขอ →', backHome: 'กลับไปที่ rutherford.fr', faqTitle: 'คำถามที่พบบ่อย',
+  },
   en: {
     kicker: 'Free eligibility check',
     kickerBrand: (name) => `Free eligibility check · ${name}`,
@@ -967,7 +1048,7 @@ function Reassure({ items }: { items: readonly string[] }) {
 
 /** Country options: the stored/sent value stays the English name (the whole
  *  pipeline keys on it); only the visible label is localized, sorted per locale. */
-function useCountryOptions(locale: Locale) {
+function useCountryOptions(locale: SiteLocale) {
   return useMemo(() => {
     if (locale === 'en') return COUNTRIES.map((c) => ({ value: c.name, label: c.name }));
     let names: Intl.DisplayNames | null = null;
@@ -1006,18 +1087,27 @@ export type ConsoleValidationInvite = {
 };
 
 export function ConsoleValidationPage({
-  brand,
-  faq,
+  brand: brandInput,
+  faq: faqInput,
   invite,
 }: {
   brand?: ConsoleValidationBrand;
   faq?: ConsoleValidationFaqItem[];
   invite?: ConsoleValidationInvite;
 } = {}) {
-  const { locale } = useLanguage();
-  const t = COPY[locale];
-  const lhref = (p: string) => (locale === 'en' ? p : `/${locale}${p}`);
-  const countryOptions = useCountryOptions(locale);
+  const { locale, siteLocale } = useLanguage();
+  const t = COPY[siteLocale];
+  const lhref = (p: string) => (siteLocale === 'en' ? p : `/${siteLocale}${p}`);
+  const countryOptions = useCountryOptions(siteLocale);
+  const extended = siteLocale === 'zh' || siteLocale === 'th';
+  const faq = extended && faqInput?.length ? validationFaq(siteLocale, brandInput) : faqInput;
+  const brand = extended && brandInput ? {
+    ...brandInput,
+    ...pressLabels(siteLocale, brandInput),
+    machinePlaceholder: brandInput.machinePlaceholder
+      .replace(/^e[.]g[.] /, siteLocale === 'zh' ? '例如 ' : 'เช่น ')
+      .replace(/ units$/, siteLocale === 'zh' ? ' 个机组' : ' หน่วยพิมพ์'),
+  } : brandInput;
 
   const [files, setFiles] = useState<FileMap>(emptyFiles);
   const [previews, setPreviews] = useState<PreviewMap>(emptyPreviews);
