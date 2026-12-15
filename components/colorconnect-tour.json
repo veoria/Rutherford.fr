@@ -1,0 +1,162 @@
+{
+  "en": {
+    "heading": "From print file to final run report.",
+    "lead": "Follow the Néroli folding cartons from prepress to the end of the print run. Choose a role to see how each team uses simulated production data.",
+    "try": "Try ColorConnect",
+    "open": "Open the full demo",
+    "explore": "Explore print run data",
+    "roles": "Demo by role",
+    "analysis": "Print run analysis",
+    "title": "Your whole print shop on one screen.",
+    "intro": "The print shop portal for offset and flexo pressrooms. It prepares each job and follows production live, in any browser.",
+    "book": "Book a demo",
+    "film": "Watch the pitch",
+    "screens": [
+      "Overview",
+      "Schedule",
+      "Color"
+    ],
+    "pause": "Pause",
+    "play": "Play"
+  },
+  "fr": {
+    "heading": "Du fichier au bilan du tirage.",
+    "lead": "Suivez les étuis Néroli du prépresse à la fin du tirage. Choisissez un métier pour découvrir comment chaque équipe exploite les données de production simulées.",
+    "try": "Essayer ColorConnect",
+    "open": "Ouvrir la démo complète",
+    "explore": "Explorer les données du tirage",
+    "roles": "Démonstration par métier",
+    "analysis": "Analyses du tirage",
+    "title": "Tout l’atelier sur un seul écran.",
+    "intro": "Préparez vos dossiers et suivez en direct la production de vos presses offset et flexo depuis votre navigateur.",
+    "book": "Réserver une démo",
+    "film": "Voir la vidéo",
+    "screens": [
+      "Vue d’ensemble",
+      "Planning",
+      "Couleur"
+    ],
+    "pause": "Pause",
+    "play": "Lecture"
+  },
+  "de": {
+    "heading": "Von der Druckdatei zur Auftragsauswertung.",
+    "lead": "Begleiten Sie die Produktion der Néroli-Faltschachteln von der Druckvorstufe bis zum Ende des Auflagendrucks. Wählen Sie eine Rolle und sehen Sie, wie die einzelnen Teams die simulierten Produktionsdaten nutzen.",
+    "try": "ColorConnect ausprobieren",
+    "open": "Vollständige Demo öffnen",
+    "explore": "Produktionsdaten erkunden",
+    "roles": "Demo nach Aufgabenbereich",
+    "analysis": "Auswertung des Druckauftrags",
+    "title": "Die ganze Druckerei auf einem Bildschirm.",
+    "intro": "Bereiten Sie Druckaufträge vor und verfolgen Sie die Produktion Ihrer Offset- und Flexodruckmaschinen live im Browser.",
+    "book": "Demo buchen",
+    "film": "Video ansehen",
+    "screens": [
+      "Übersicht",
+      "Planung",
+      "Farbe"
+    ],
+    "pause": "Pause",
+    "play": "Abspielen"
+  },
+  "es": {
+    "heading": "Del archivo al informe de tirada.",
+    "lead": "Sigue la producción de los estuches Néroli desde la preimpresión hasta el final de la tirada. Elige un perfil para ver cómo utiliza cada equipo los datos de producción simulados.",
+    "try": "Probar ColorConnect",
+    "open": "Abrir la demo completa",
+    "explore": "Explorar los datos de la tirada",
+    "roles": "Demostración por perfil",
+    "analysis": "Análisis de la tirada",
+    "title": "Toda la imprenta en una pantalla.",
+    "intro": "Prepara los trabajos y sigue en directo la producción de tus máquinas de offset y flexografía desde el navegador.",
+    "book": "Reservar una demo",
+    "film": "Ver el vídeo",
+    "screens": [
+      "Resumen",
+      "Planificación",
+      "Color"
+    ],
+    "pause": "Pausa",
+    "play": "Reproducir"
+  },
+  "it": {
+    "heading": "Dal file al consuntivo di tiratura.",
+    "lead": "Segui la produzione degli astucci Néroli dalla prestampa alla fine della tiratura. Scegli un ruolo per scoprire come ogni reparto utilizza i dati di produzione simulati.",
+    "try": "Prova ColorConnect",
+    "open": "Apri la demo completa",
+    "explore": "Esplora i dati della tiratura",
+    "roles": "Demo per ruolo",
+    "analysis": "Analisi della tiratura",
+    "title": "L’intera tipografia su un solo schermo.",
+    "intro": "Prepara le commesse e segui in diretta la produzione delle macchine offset e flexo dal browser.",
+    "book": "Prenota una demo",
+    "film": "Guarda il video",
+    "screens": [
+      "Panoramica",
+      "Pianificazione",
+      "Colore"
+    ],
+    "pause": "Pausa",
+    "play": "Riproduci"
+  },
+  "pt": {
+    "heading": "Do ficheiro ao balanço da tiragem.",
+    "lead": "Acompanhe a produção das embalagens de cartão Néroli desde a pré-impressão até ao fim da tiragem. Escolha uma função para ver como cada equipa utiliza os dados de produção simulados.",
+    "try": "Experimentar o ColorConnect",
+    "open": "Abrir a demonstração completa",
+    "explore": "Explorar os dados da tiragem",
+    "roles": "Demonstração por função",
+    "analysis": "Análise da tiragem",
+    "title": "Toda a gráfica num só ecrã.",
+    "intro": "Prepare os trabalhos e acompanhe em tempo real a produção das suas máquinas offset e flexográficas no navegador.",
+    "book": "Marcar uma demonstração",
+    "film": "Ver o vídeo",
+    "screens": [
+      "Visão geral",
+      "Planeamento",
+      "Cor"
+    ],
+    "pause": "Pausa",
+    "play": "Reproduzir"
+  },
+  "zh": {
+    "heading": "从印前文件到印刷报告。",
+    "lead": "跟随 Néroli 折叠纸盒订单，了解从印前准备到印刷完成的全过程。选择一个岗位，看看各团队如何使用模拟生产数据。",
+    "try": "体验 ColorConnect",
+    "open": "打开完整演示",
+    "explore": "分析印刷数据",
+    "roles": "按岗位查看演示",
+    "analysis": "印刷数据分析",
+    "title": "一屏掌握全厂印刷动态。",
+    "intro": "直接在浏览器中准备工单，实时跟踪胶印机和柔印机的生产进度。",
+    "book": "预约演示",
+    "film": "观看视频",
+    "screens": [
+      "概览",
+      "生产排程",
+      "色彩"
+    ],
+    "pause": "暂停",
+    "play": "播放"
+  },
+  "th": {
+    "heading": "จากไฟล์งานสู่รายงานสรุปการพิมพ์",
+    "lead": "ติดตามงานพิมพ์กล่องพับ Néroli ตั้งแต่การเตรียมไฟล์จนพิมพ์เสร็จ เลือกบทบาทเพื่อดูว่าแต่ละทีมใช้ข้อมูลการผลิตจำลองอย่างไร",
+    "try": "ลองใช้ ColorConnect",
+    "open": "เปิดเดโมฉบับเต็ม",
+    "explore": "ดูข้อมูลการพิมพ์",
+    "roles": "เดโมตามบทบาท",
+    "analysis": "การวิเคราะห์งานพิมพ์",
+    "title": "ดูทั้งโรงพิมพ์ได้ในหน้าจอเดียว",
+    "intro": "เตรียมใบงานและติดตามการผลิตของเครื่องพิมพ์ออฟเซตและเฟล็กโซแบบเรียลไทม์ผ่านเบราว์เซอร์",
+    "book": "นัดชมเดโม",
+    "film": "ดูวิดีโอ",
+    "screens": [
+      "ภาพรวม",
+      "แผนการผลิต",
+      "สี"
+    ],
+    "pause": "หยุดชั่วคราว",
+    "play": "เล่น"
+  }
+}

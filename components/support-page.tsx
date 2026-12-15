@@ -3,9 +3,10 @@
 import { ChangeEvent, DragEvent, FormEvent, useEffect, useState } from 'react';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteNav } from '@/components/site-nav';
-import { type Locale, useLanguage } from '@/components/language-provider';
+import { type SiteLocale, useLanguage } from '@/components/language-provider';
 import { createSupabaseBrowserClient } from '@/lib/supabase/client';
-import { SUPPORT_COUNTRIES } from '@/lib/support-countries';
+import { SUPPORT_COUNTRIES, type SupportCountry } from '@/lib/support-countries';
+import { localizeHref } from '@/lib/home-links';
 
 type SupportUploadId = 'support1' | 'support2' | 'support3';
 type FileMap = Record<SupportUploadId, File | null>;
@@ -74,6 +75,8 @@ type Copy = {
   anydeskPh: string;
   countryLabel: string;
   countryPlaceholder: string;
+  countries?: Record<SupportCountry, string>;
+  errEmail?: string;
   subjectLabel: string;
   subjectPh: string;
   anydeskHelpTitle: string;
@@ -103,7 +106,141 @@ type Copy = {
   backHome: string;
 };
 
-const COPY: Record<Locale, Copy> = {
+const COPY: Record<SiteLocale, Copy> = {
+  zh: {
+    kicker: '技术支持',
+    title: '我们来帮您解决问题',
+    tagline: '为您的印刷车间提供远程支持。',
+    phoneLine: '用手机拍下现场照片，直接发送给我们。',
+    ctaPrimary: '提交工单',
+    ctaSecondary: '联系技术专家',
+    reassure: ['专业技术团队', '1 个工作日内回复', '经您同意后才会连接', '无需签约'],
+    formTitle: '您遇到了什么问题？',
+    signedInPrefix: '当前登录账户',
+    loginPrompt: '已有 Rutherford 账户？登录后可自动填写您的信息。',
+    emailLabel: '电子邮箱',
+    emailPh: 'name@example.com',
+    companyLabel: '公司',
+    companyPh: '公司名称',
+    anydeskLabel: 'AnyDesk 地址',
+    anydeskPh: '例如 123 456 789',
+    countryLabel: '国家或地区',
+    countryPlaceholder: '请选择所在国家或地区',
+    countries: {
+      Mexico: '墨西哥', Chile: '智利', India: '印度', China: '中国', France: '法国', UK: '英国',
+      USA: '美国', Italy: '意大利', Spain: '西班牙', Russia: '俄罗斯', Thailand: '泰国', Japan: '日本',
+      Germany: '德国', Uruguay: '乌拉圭', 'South Africa': '南非', 'Saudi Arabia': '沙特阿拉伯',
+      UAE: '阿拉伯联合酋长国', Indonesia: '印度尼西亚', Nouméa: '努美阿', Other: '其他',
+    },
+    subjectLabel: '主题',
+    subjectPh: '请简述问题',
+    anydeskHelpTitle: '什么是 AnyDesk？',
+    anydeskHelp: 'AnyDesk 可让技术人员查看您的屏幕，帮助排查问题。请从 anydesk.com 免费下载并打开软件，复制“此工作台”下方的 9 位数字地址。您在本机接受请求后，连接才会建立。',
+    problemLabel: '问题描述',
+    problemPh: '哪台印刷机或哪款软件出现了什么问题？问题从何时开始？您可以用中文描述，如用英文，我们通常能更快回复。',
+    photosTitle: '添加照片（选填）',
+    dropHint: '拍照或将照片拖到此处',
+    photoAdded: '已添加照片',
+    replace: '更换',
+    photoCards: [
+      { title: '完整屏幕', desc: '请拍下整个屏幕，保留周围的界面信息。' },
+      { title: '错误提示', desc: '如出现红色提示框，请点开并拍下完整的错误信息。' },
+      { title: '补充照片', desc: '可添加有助于我们了解问题的其他照片。' },
+    ],
+    submit: '提交支持请求',
+    sending: '正在发送…',
+    submitHint: '您可以直接用手机拍照上传。',
+    errFields: '请填写电子邮箱、主题和问题描述。',
+    errEmail: '请输入有效的电子邮箱地址。',
+    errGeneric: '提交失败，请重试。',
+    nextTitle: '提交后会发生什么？',
+    nextSteps: [
+      '技术团队会查看您的问题描述和照片。',
+      '我们会与您联系。经您同意后，才会通过 AnyDesk 连接。',
+      '我们会持续跟进，直到问题解决。您可以登录账户查看进度。',
+    ],
+    faqTitle: '常见问题',
+    faq: [
+      { q: 'AnyDesk 是什么？使用安全吗？', a: 'AnyDesk 是一款远程访问工具。技术人员可以查看印刷机控制台的屏幕，帮助您排查问题。只有您在本机接受请求后才会建立连接，您随时可以断开。可在 anydesk.com 免费下载。' },
+      { q: '在哪里查看 AnyDesk 地址？', a: '在控制台电脑上打开 AnyDesk，将“此工作台”下方的 9 位数字地址复制到表单中。' },
+      { q: '多久能收到回复？', a: '我们会在 1 个工作日内回复，通常会更快。请保留工单编号，方便后续查询。' },
+      { q: '如何跟踪工单进度？', a: '登录 Rutherford 账户，在“我的账户 → 技术支持”中查看所有工单及其状态。每次状态更新时，我们也会发送邮件通知您。' },
+    ],
+    successTitle: '已收到您的请求，感谢您。',
+    successRefPre: '工单编号',
+    successBody: '确认邮件已发送。技术团队会尽快与您联系。',
+    copyLabel: '复制',
+    copiedLabel: '已复制',
+    trackCta: '查看工单进度',
+    backHome: '返回 rutherford.fr 首页',
+  },
+  th: {
+    kicker: 'ฝ่ายช่วยเหลือ',
+    title: 'เราพร้อมช่วยคุณ',
+    tagline: 'บริการช่วยเหลือทางไกลสำหรับโรงพิมพ์ของคุณ',
+    phoneLine: 'ถ่ายรูปแล้วส่งจากมือถือได้ทันที',
+    ctaPrimary: 'แจ้งปัญหา',
+    ctaSecondary: 'คุยกับผู้เชี่ยวชาญ',
+    reassure: ['ทีมผู้เชี่ยวชาญ', 'ตอบกลับภายใน 1 วันทำการ', 'เชื่อมต่อเมื่อคุณอนุญาตเท่านั้น', 'ไม่มีข้อผูกมัด'],
+    formTitle: 'ให้เราช่วยเรื่องอะไรดี',
+    signedInPrefix: 'เข้าสู่ระบบด้วย',
+    loginPrompt: 'มีบัญชี Rutherford แล้วใช่ไหม เข้าสู่ระบบเพื่อกรอกข้อมูลให้อัตโนมัติ',
+    emailLabel: 'อีเมล',
+    emailPh: 'name@example.com',
+    companyLabel: 'บริษัท',
+    companyPh: 'ชื่อบริษัทของคุณ',
+    anydeskLabel: 'หมายเลข AnyDesk',
+    anydeskPh: 'เช่น 123 456 789',
+    countryLabel: 'ประเทศหรือภูมิภาค',
+    countryPlaceholder: 'เลือกประเทศหรือภูมิภาค',
+    countries: {
+      Mexico: 'เม็กซิโก', Chile: 'ชิลี', India: 'อินเดีย', China: 'จีน', France: 'ฝรั่งเศส', UK: 'สหราชอาณาจักร',
+      USA: 'สหรัฐอเมริกา', Italy: 'อิตาลี', Spain: 'สเปน', Russia: 'รัสเซีย', Thailand: 'ไทย', Japan: 'ญี่ปุ่น',
+      Germany: 'เยอรมนี', Uruguay: 'อุรุกวัย', 'South Africa': 'แอฟริกาใต้', 'Saudi Arabia': 'ซาอุดีอาระเบีย',
+      UAE: 'สหรัฐอาหรับเอมิเรตส์', Indonesia: 'อินโดนีเซีย', Nouméa: 'นูเมอา', Other: 'อื่น ๆ',
+    },
+    subjectLabel: 'หัวข้อ',
+    subjectPh: 'สรุปปัญหาสั้น ๆ',
+    anydeskHelpTitle: 'AnyDesk คืออะไร',
+    anydeskHelp: 'AnyDesk ช่วยให้ทีมงานเห็นหน้าจอของคุณและแก้ปัญหาได้เร็วขึ้น ดาวน์โหลดฟรีจาก anydesk.com เปิดโปรแกรม แล้วคัดลอกหมายเลข 9 หลักใต้ “Your Desk” การเชื่อมต่อจะเริ่มเมื่อคุณกดยอมรับคำขอบนเครื่องเท่านั้น',
+    problemLabel: 'อธิบายปัญหาที่พบ',
+    problemPh: 'เกิดอะไรขึ้นกับเครื่องพิมพ์หรือซอฟต์แวร์ใด และเริ่มเป็นตั้งแต่เมื่อไร เขียนเป็นภาษาไทยได้ หากเขียนเป็นภาษาอังกฤษ เราจะตอบกลับได้เร็วขึ้น',
+    photosTitle: 'เพิ่มรูปภาพ (ไม่บังคับ)',
+    dropHint: 'ถ่ายรูปหรือลากรูปมาวาง',
+    photoAdded: 'เพิ่มรูปแล้ว',
+    replace: 'เปลี่ยนรูป',
+    photoCards: [
+      { title: 'ภาพเต็มหน้าจอ', desc: 'ถ่ายให้เห็นทั้งหน้าจอและบริเวณรอบจุดที่มีปัญหา' },
+      { title: 'ข้อความแจ้งข้อผิดพลาด', desc: 'หากเห็นกรอบสีแดง ให้แตะเพื่อเปิดและถ่ายรูปข้อความทั้งหมด' },
+      { title: 'รูปเพิ่มเติม', desc: 'เพิ่มรูปอื่นที่ช่วยให้เราเข้าใจปัญหาได้เร็วขึ้น' },
+    ],
+    submit: 'ส่งคำขอความช่วยเหลือ',
+    sending: 'กำลังส่ง…',
+    submitHint: 'ถ่ายรูปและอัปโหลดจากมือถือได้โดยตรง',
+    errFields: 'โปรดกรอกอีเมล หัวข้อ และรายละเอียดของปัญหา',
+    errEmail: 'โปรดกรอกอีเมลที่ถูกต้อง',
+    errGeneric: 'ส่งคำขอไม่สำเร็จ โปรดลองอีกครั้ง',
+    nextTitle: 'หลังจากส่งคำขอแล้วจะเป็นอย่างไร',
+    nextSteps: [
+      'ทีมงานจะตรวจสอบคำขอและรูปภาพของคุณ',
+      'เราจะติดต่อกลับและเชื่อมต่อผ่าน AnyDesk เมื่อคุณอนุญาตเท่านั้น',
+      'เราจะติดตามจนกว่าจะแก้ปัญหาได้ คุณดูความคืบหน้าได้ในบัญชีของคุณ',
+    ],
+    faqTitle: 'คำถามที่พบบ่อย',
+    faq: [
+      { q: 'AnyDesk คืออะไร ปลอดภัยไหม', a: 'AnyDesk เป็นโปรแกรมเข้าถึงเครื่องจากระยะไกล ช่วยให้ทีมงานเห็นหน้าจอคอนโซลและแก้ปัญหาได้เร็วขึ้น คุณต้องกดยอมรับบนเครื่องก่อนจึงจะเริ่มเชื่อมต่อ และยุติการเชื่อมต่อได้ทุกเมื่อ ดาวน์โหลดฟรีที่ anydesk.com' },
+      { q: 'ดูหมายเลข AnyDesk ได้ที่ไหน', a: 'เปิด AnyDesk บนคอมพิวเตอร์ที่คอนโซล แล้วคัดลอกหมายเลข 9 หลักใต้ “Your Desk” มาวางในแบบฟอร์ม' },
+      { q: 'จะได้รับคำตอบเมื่อไร', a: 'เราตอบกลับภายใน 1 วันทำการ และมักตอบได้เร็วกว่านั้น โปรดเก็บเลขที่คำขอไว้เพื่อติดตามผล' },
+      { q: 'ติดตามคำขอได้ไหม', a: 'ได้ เข้าสู่ระบบบัญชี Rutherford แล้วไปที่ “บัญชีของฉัน → ช่วยเหลือ” เพื่อดูคำขอทั้งหมดและสถานะของแต่ละรายการ เราจะส่งอีเมลแจ้งทุกครั้งที่สถานะเปลี่ยน' },
+    ],
+    successTitle: 'ขอบคุณที่แจ้งปัญหา',
+    successRefPre: 'เลขที่คำขอของคุณ',
+    successBody: 'เราส่งอีเมลยืนยันแล้ว ทีมงานจะติดต่อกลับโดยเร็วที่สุด',
+    copyLabel: 'คัดลอก',
+    copiedLabel: 'คัดลอกแล้ว',
+    trackCta: 'ติดตามคำขอ',
+    backHome: 'กลับไปที่ rutherford.fr',
+  },
   en: {
     kicker: 'Support',
     title: 'We’re here to help you.',
@@ -656,7 +793,9 @@ function SupportUploadField({
 }
 
 // Support opened from a press (Mon atelier): the linked-press card.
-const PRESS_LINKED: Record<Locale, { title: string; note: string }> = {
+const PRESS_LINKED: Record<SiteLocale, { title: string; note: string }> = {
+  zh: { title: '相关印刷机', note: '提交请求时，技术团队也会收到这台印刷机的配置和配套设备信息。' },
+  th: { title: 'เครื่องพิมพ์ที่เกี่ยวข้อง', note: 'ทีมงานจะได้รับข้อมูลการตั้งค่าและอุปกรณ์ของเครื่องพิมพ์นี้พร้อมกับคำขอของคุณ' },
   en: { title: 'Press concerned', note: 'Our team receives this press’s configuration and equipment with your request.' },
   fr: { title: 'Presse concernée', note: 'Notre équipe reçoit la configuration et l’équipement de cette presse avec votre demande.' },
   de: { title: 'Betroffene Druckmaschine', note: 'Unser Team erhält Konfiguration und Ausstattung dieser Maschine mit Ihrer Anfrage.' },
@@ -677,7 +816,7 @@ type LinkedPress = {
 };
 
 export function SupportPage() {
-  const { locale } = useLanguage();
+  const { siteLocale: locale } = useLanguage();
   const t = COPY[locale];
 
   const [files, setFiles] = useState<FileMap>(emptyFiles);
@@ -874,7 +1013,12 @@ export function SupportPage() {
       setSubmitted(true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
-      setError(err instanceof Error ? err.message : t.errGeneric);
+      const message = err instanceof Error ? err.message : t.errGeneric;
+      if (locale === 'zh' || locale === 'th') {
+        if (message === 'A valid email address is required') setError(t.errEmail ?? t.errFields);
+        else if (message === 'Please describe the problem') setError(t.errFields);
+        else setError(t.errGeneric);
+      } else setError(message);
     } finally {
       setSending(false);
     }
@@ -941,7 +1085,7 @@ export function SupportPage() {
                     <a className="cv-btn-primary" href={signedIn ? '/account/support' : '/account/sign-in?next=/account/support'}>
                       {t.trackCta} →
                     </a>
-                    <a className="cv-btn-ghost" href="/">
+                    <a className="cv-btn-ghost" href={localizeHref('/', locale)}>
                       {t.backHome}
                     </a>
                   </div>
@@ -995,7 +1139,7 @@ export function SupportPage() {
                           </span>
                         </div>
                       ) : (
-                        <a className="cv-login" href="/account/sign-in?next=/support">
+                        <a className="cv-login" href={`/account/sign-in?next=${localizeHref('/support', locale)}`}>
                           <span className="cv-login-ic">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
                               <circle cx="12" cy="8" r="3.2" stroke="currentColor" strokeWidth="1.7" />
@@ -1071,7 +1215,7 @@ export function SupportPage() {
                             <option value="">{t.countryPlaceholder}</option>
                             {SUPPORT_COUNTRIES.map((c) => (
                               <option key={c} value={c}>
-                                {c}
+                                {t.countries?.[c] ?? c}
                               </option>
                             ))}
                           </select>

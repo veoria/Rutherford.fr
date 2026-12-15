@@ -136,5 +136,51 @@
       "offset360": "Offset360",
       "cases": "Casos de sucesso"
     }
+  },
+  "zh": {
+    "tagline": "提供胶印专业知识、软件和技术，帮助印刷企业改进生产控制。",
+    "platforms": "平台",
+    "resources": "资源",
+    "company": "公司",
+    "follow": "关注我们",
+    "rights": "版权所有",
+    "langAuto": "语言 · 自动检测",
+    "resourceLabels": {
+      "blog": "博客",
+      "glossary": "术语表",
+      "support": "技术支持",
+      "console": "控制台兼容性",
+      "contact": "联系我们"
+    },
+    "companyLabels": {
+      "about": "关于 Rutherford",
+      "colorloop": "ColorLoop",
+      "colorconnect": "ColorConnect",
+      "offset360": "Offset360",
+      "cases": "客户案例"
+    }
+  },
+  "th": {
+    "tagline": "ความเชี่ยวชาญ ซอฟต์แวร์ และเทคโนโลยีการพิมพ์ออฟเซต เพื่อพัฒนาการควบคุมการผลิตในโรงพิมพ์",
+    "platforms": "แพลตฟอร์ม",
+    "resources": "แหล่งข้อมูล",
+    "company": "บริษัท",
+    "follow": "ติดตามเรา",
+    "rights": "สงวนลิขสิทธิ์",
+    "langAuto": "ภาษา · ตรวจหาอัตโนมัติ",
+    "resourceLabels": {
+      "blog": "บทความ",
+      "glossary": "อภิธานศัพท์",
+      "support": "ช่วยเหลือ",
+      "console": "ตรวจสอบคอนโซล",
+      "contact": "ติดต่อ"
+    },
+    "companyLabels": {
+      "about": "เกี่ยวกับ Rutherford",
+      "colorloop": "ColorLoop",
+      "colorconnect": "ColorConnect",
+      "offset360": "Offset360",
+      "cases": "กรณีศึกษา"
+    }
   }
 }

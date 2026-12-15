@@ -3,12 +3,12 @@ import { updateSession } from '@/lib/supabase/middleware';
 
 // 'en' is served unprefixed at the root (canonical / x-default).
 // These locales get a URL prefix and are rewritten to the same pages.
-const PREFIX_LOCALES = ['fr', 'de', 'it', 'es', 'pt'];
+import { fallbackLocale, isSiteLocale } from '@/lib/site-locales';
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const seg = pathname.split('/')[1];
-  const localized = PREFIX_LOCALES.includes(seg);
+  const localized = seg !== 'en' && isSiteLocale(seg);
   const locale = localized ? seg : 'en';
 
   // go.colorloop.ai is a ColorLoop-first marketing domain: its bare root should
@@ -25,7 +25,8 @@ export async function middleware(request: NextRequest) {
 
   // Expose the resolved locale + original path to server components (layout/pages).
   const requestHeaders = new Headers(request.headers);
-  requestHeaders.set('x-locale', locale);
+  requestHeaders.set('x-site-locale', locale);
+  requestHeaders.set('x-locale', fallbackLocale(locale));
   requestHeaders.set('x-pathname', pathname);
 
   // For /fr, /de, /it, /es: rewrite to the unprefixed page (no route duplication).

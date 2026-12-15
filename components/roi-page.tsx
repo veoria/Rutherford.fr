@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { useLanguage, type Locale } from '@/components/language-provider';
+import { useLanguage, type SiteLocale } from '@/components/language-provider';
 import { trackConversion } from '@/lib/track';
 import { SiteNav } from '@/components/site-nav';
 import { SiteFooter } from '@/components/site-footer';
@@ -39,7 +39,109 @@ type RoiCopy = {
 // Viappiani Printing's Rutherford video, deep-linked to the ROI passage.
 const TESTIMONIAL_VIDEO = 'https://youtu.be/r7_4EdplcdE?t=64';
 
-const COPY: Record<Locale, RoiCopy> = {
+const COPY: Record<SiteLocale, RoiCopy> = {
+  zh: {
+    hero: {
+      kicker: '投资回报估算',
+      h1: '使用 ColorLoop，您的车间能节省多少成本？',
+      lead: '输入实际生产数据，一分钟内即可估算胶印机有望减少的废张、调机时间和成本。',
+      ctaCalc: '计算节省金额',
+      ctaConsole: '申请检查控制台兼容性',
+      trust: '25 年以上经验 · 30 多个国家 · 已安装 1,000 多套系统 · 兼容 IntelliTrax2 和 MeasureColor',
+    },
+    capture: {
+      kicker: '详细估算',
+      h2: '通过电子邮件获取详细估算',
+      lead: '获取各项节省明细，包括废张、调机时间、油墨、纸张及能耗。',
+      emailLabel: '电子邮箱',
+      emailPlaceholder: 'name@company.com',
+      companyLabel: '印刷企业',
+      companyPlaceholder: '公司名称',
+      button: '发送估算结果',
+      note: '您的信息仅用于发送估算结果和后续联系。',
+      success: '谢谢，详细估算即将发送至您的邮箱。',
+      sending: '正在发送…',
+      error: '发送失败。请重试或直接给我们发邮件。',
+    },
+    levers: {
+      kicker: '节省途径',
+      h2: '哪些环节可以节省成本？',
+      items: [
+        { title: '调机废张', body: '闭环控制能更快达到目标颜色，减少每次开机时的废张。' },
+        { title: '调机时间', body: '缩短调机时间，腾出机时，在同一班次完成更多生产。' },
+        { title: '油墨、纸张及能源', body: '减少废张，降低每个作业的耗材和能源用量。' },
+        { title: '色彩一致与重印', body: '换班和重印时保持颜色稳定，避免重复调机。' },
+      ],
+    },
+    method: {
+      kicker: '估算方法',
+      h2: '这些数字从何而来？',
+      lead: '根据 ColorLoop 闭环控制的典型效果估算。请按实际生产情况调整调机参数。',
+      items: [
+        { value: '225', unit: '天/年', note: '估算采用的年度生产天数。' },
+        { value: '−55 %', unit: '调机废张', note: '预设墨量与闭环控制通常可减少的废张比例。' },
+        { value: '−38 %', unit: '调机时间', note: '使用 ColorLoop 后观察到的机时节省比例。' },
+        { value: '€', unit: '纸张和机时成本', note: '纸张克重和单价取决于作业类型，每小时机时成本可调整。' },
+      ],
+    },
+    testimonial: {
+      kicker: '客户分享',
+      quote: '“在配备 IntelliTrax 的印刷机上，每个八色作业的平均调机废张从 700 至 800 张降到了 450 张，减少了约 40%。”',
+      author: 'Viappiani Printing，米兰标签印刷企业',
+      cta: '观看客户分享',
+    },
+  },
+  th: {
+    hero: {
+      kicker: 'คำนวณผลตอบแทน',
+      h1: 'ColorLoop ช่วยโรงพิมพ์ของคุณประหยัดได้เท่าไร',
+      lead: 'ใช้ตัวเลขของคุณประเมินกระดาษเสีย เวลาตั้งเครื่อง และต้นทุนที่ลดได้บนเครื่องพิมพ์ออฟเซตภายในหนึ่งนาที',
+      ctaCalc: 'คำนวณยอดประหยัด',
+      ctaConsole: 'ขอตรวจสอบคอนโซล',
+      trust: 'ประสบการณ์กว่า 25 ปี · ติดตั้งแล้วกว่า 1,000 ระบบในกว่า 30 ประเทศ · ใช้กับ IntelliTrax2 และ MeasureColor ได้',
+    },
+    capture: {
+      kicker: 'ผลคำนวณโดยละเอียด',
+      h2: 'รับผลคำนวณโดยละเอียดทางอีเมล',
+      lead: 'รับรายละเอียดของเสีย เวลาตั้งเครื่อง หมึก กระดาษ และพลังงานที่ประหยัดได้ทางอีเมล',
+      emailLabel: 'อีเมล',
+      emailPlaceholder: 'name@company.com',
+      companyLabel: 'โรงพิมพ์',
+      companyPlaceholder: 'ชื่อบริษัท',
+      button: 'ส่งผลคำนวณให้ฉัน',
+      note: 'เราจะใช้ข้อมูลของคุณเพื่อส่งผลคำนวณและติดตามผลเท่านั้น',
+      success: 'ขอบคุณ เรากำลังส่งผลคำนวณให้คุณ',
+      sending: 'กำลังส่ง…',
+      error: 'ส่งไม่สำเร็จ โปรดลองอีกครั้งหรือส่งอีเมลถึงเราโดยตรง',
+    },
+    levers: {
+      kicker: 'แนวทางลดต้นทุน',
+      h2: 'ลดค่าใช้จ่ายได้จากส่วนไหนบ้าง',
+      items: [
+        { title: 'กระดาษเสียตอนตั้งเครื่อง', body: 'ระบบวงปิดช่วยให้ได้สีตามเป้าหมายเร็วขึ้น ลดกระดาษเสียทุกครั้งที่เริ่มงาน' },
+        { title: 'เวลาตั้งเครื่อง', body: 'ตั้งเครื่องเร็วขึ้น จึงผลิตงานได้มากขึ้นในเวลาเท่าเดิม' },
+        { title: 'หมึก กระดาษ และพลังงาน', body: 'เมื่อของเสียลดลง แต่ละงานก็ใช้วัสดุและพลังงานน้อยลง' },
+        { title: 'ความสม่ำเสมอและการพิมพ์ซ้ำ', body: 'รักษาสีให้คงที่เมื่อเปลี่ยนกะหรือพิมพ์ซ้ำ ลดการตั้งเครื่องใหม่' },
+      ],
+    },
+    method: {
+      kicker: 'วิธีคำนวณ',
+      h2: 'ตัวเลขเหล่านี้มาจากไหน',
+      lead: 'ประมาณจากผลที่พบในการใช้ระบบวงปิด ColorLoop ปรับค่าการตั้งเครื่องให้ตรงกับการผลิตของคุณได้',
+      items: [
+        { value: '225', unit: 'วันต่อปี', note: 'จำนวนวันผลิตต่อปีที่ใช้ในการคำนวณ' },
+        { value: '−55 %', unit: 'กระดาษเสียตอนตั้งเครื่อง', note: 'อัตราลดกระดาษเสียจากการตั้งหมึกล่วงหน้าและการควบคุมแบบวงปิด' },
+        { value: '−38 %', unit: 'เวลาตั้งเครื่อง', note: 'สัดส่วนเวลาที่ประหยัดได้เมื่อใช้ ColorLoop' },
+        { value: '€', unit: 'ค่ากระดาษและค่าเดินเครื่อง', note: 'ประเภทงานกำหนดน้ำหนักและราคากระดาษ คุณปรับค่าเดินเครื่องต่อชั่วโมงได้' },
+      ],
+    },
+    testimonial: {
+      kicker: 'เสียงจากลูกค้า',
+      quote: '“บนเครื่องพิมพ์ที่ติดตั้ง IntelliTrax กระดาษเสียเฉลี่ยตอนตั้งเครื่องสำหรับงาน 8 สีลดจาก 700–800 แผ่นต่องานเหลือ 450 แผ่น ลดลงราว 40%”',
+      author: 'Viappiani Printing โรงพิมพ์ฉลากในมิลาน',
+      cta: 'ชมวิดีโอจากลูกค้า',
+    },
+  },
   en: {
     hero: {
       kicker: 'ROI estimator',
@@ -349,7 +451,7 @@ const COPY: Record<Locale, RoiCopy> = {
 };
 
 export function RoiPage() {
-  const { locale } = useLanguage();
+  const { siteLocale: locale } = useLanguage();
   const t = COPY[locale];
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
 

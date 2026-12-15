@@ -2,10 +2,14 @@
 
 import '@/app/offset360/offset360.css';
 import './colorconnect-page.css';
+import { colorConnectCopy } from './colorconnect-copy';
+import { ColorConnectImac } from './colorconnect-imac';
 import { ColorConnectDiagram } from './colorconnect-diagram';
-import { AppDemo } from './colorconnect-appdemo';
+import Script from 'next/script';
+import { useLanguage } from './language-provider';
+import demoCopy from './colorconnect-tour.json';
 import { MS } from './colorconnect-symbols';
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { createElement, useEffect, useRef, useState, type RefObject } from 'react';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteNav } from '@/components/site-nav';
 
@@ -89,7 +93,7 @@ function fmt(t: number) {
   return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
 }
 
-function SecureLock() {
+function SecureLock({ book }: { book?: string }) {
   // The brushed-steel safe (FX, 30 Nov 2026: a safe rather than a padlock). Its wheel turns while the safe
   // travels up the lower part of the screen, it locks with a short snap and a light sweep before it reaches
   // the middle, and the call to action appears under it right away (Hugues, 1 Dec 2026).
@@ -131,14 +135,15 @@ function SecureLock() {
         <img className="cc-safe-wheel" src="/images/colorconnect/safe-wheel-cc.webp" alt="" width={1000} height={1000} loading="lazy" />
         <span className="cc-lock-sheen" />
       </div>
-      <a className="o360-btn o360-btn-primary cc-lock-cta" href={DEMO_URL} target="_blank" rel="noreferrer">Book a demo</a>
+      <a className="o360-btn o360-btn-primary cc-lock-cta" href={DEMO_URL} target="_blank" rel="noreferrer">{book ?? 'Book a demo'}</a>
     </div>
   );
 }
 
 function PlayMark({ label, onPlay }: { label: string; onPlay: () => void }) {
+  const copy = colorConnectCopy(useLanguage().siteLocale);
   return (
-    <button type="button" className="cc-play" aria-label={`Play: ${label}`} onClick={onPlay}>
+    <button type="button" className="cc-play" aria-label={copy ? `${copy.play} ${label}` : `Play: ${label}`} onClick={onPlay}>
       <span className="cc-play-dot">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.4-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6Z" />
@@ -298,6 +303,9 @@ const PORTAL = [
 type PortalVariant = 'diagram' | 'ui' | 'photos' | 'renders';
 
 export function ColorConnectPage() {
+  const { siteLocale: locale } = useLanguage();
+  const cc = demoCopy[locale];
+  const page = colorConnectCopy(locale);
   const tutoRef = useRef<HTMLVideoElement>(null);
   const tourRef = useRef<HTMLDivElement>(null);
   const [tourSeek, setTourSeek] = useState<Seek | null>(null);
@@ -333,41 +341,23 @@ export function ColorConnectPage() {
           <span className="o360-hero-logo cc-hero-logo">
             <img src={`${IMG}/colorconnect.png`} alt="ColorConnect" width={1394} height={163} />
           </span>
-          <h1 className="o360-h1 cc-h1">Your whole print shop on one screen.</h1>
-          <p className="o360-lede cc-lede">
-            The print shop portal for offset and flexo pressrooms. It prepares each job and follows production live, in any browser.
-          </p>
-          <div className="o360-cta-row">
-            <a className="o360-btn o360-btn-primary" href={DEMO_URL} target="_blank" rel="noreferrer">Book a demo</a>
-            <a className="o360-btn o360-btn-ghost" href="#film">Watch the pitch</a>
+          <h1 className="o360-h1 cc-h1">{cc.title}</h1>
+          <p className="o360-lede cc-lede">{cc.intro}</p>
+          <div className="o360-cta-row cc-actions">
+            <a className="o360-btn o360-btn-primary" href="#demo">{cc.try}</a>
+            <a className="o360-btn o360-btn-ghost" href="#film">{cc.film}</a>
+            <a className="o360-btn o360-btn-ghost" href={DEMO_URL} target="_blank" rel="noreferrer">{cc.book}</a>
           </div>
         </div>
-        <div className="cc-devices" aria-label="ColorConnect running on an iMac, with its keyboard and mouse">
-          <div className="cc-imac">
-            <div className="cc-imac-screen">
-              <video
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="auto"
-                poster={`${IMG}/demo-loop-poster-v2.webp`}
-                aria-label="ColorConnect in use: a job from prepress, the ink keys corrected live, the ink and substrate library"
-              >
-                <source src={`${IMG}/demo-loop-v3.mp4`} type="video/mp4" />
-              </video>
-            </div>
-            <img className="cc-imac-bezel" src={`${IMG}/device-imac-desk-set.webp`} alt="" width={1800} height={1740} />
-          </div>
-        </div>
+        <ColorConnectImac key={locale} locale={locale} />
       </section>
 
       {/* Pitch film */}
       <section id="film" className="o360-section o360-quiet">
         <div className="o360-narrow" style={{ marginBottom: 32 }}>
-          <h2 className="o360-h2">Your print shop, in your hands.</h2>
+          <h2 className="o360-h2">{page?.pitch ?? 'Your print shop, in your hands.'}</h2>
           <p className="o360-lede">
-            An alert on a press during a coffee break: makeready, or a real problem? FX answers from his tablet.
+            {page?.pitchIntro ?? 'An alert on a press during a coffee break: makeready, or a real problem? FX answers from his tablet.'}
           </p>
         </div>
         <div className="o360-container">
@@ -375,7 +365,7 @@ export function ColorConnectPage() {
             youtubeId={YOUTUBE.pitch}
             src={`${MEDIA}/colorconnect-pitch-fx-en-3.mp4`}
             poster={`${IMG}/poster-pitch-v4.webp`}
-            label="François-Xavier David presents ColorConnect, one minute"
+            label={page?.pitchLabel ?? 'François-Xavier David presents ColorConnect, one minute'}
           />
         </div>
       </section>
@@ -384,16 +374,16 @@ export function ColorConnectPage() {
           The ERP, ink kitchen and stock sit above the display as "Coming soon" (FX, 30 Nov; not live yet, Hugues 1 Dec 2026); ?diagram=classic hides them. */}
       <section id="portal" className="o360-section cc-portal">
         <div className="o360-narrow">
-          <h2 className="o360-h2">One portal between prepress, presses and people.</h2>
+          <h2 className="o360-h2">{page?.portal ?? 'One portal between prepress, presses and people.'}</h2>
         </div>
-        {portal === 'diagram' && <ColorConnectDiagram erp={erp} />}
+        {portal === 'diagram' && <ColorConnectDiagram erp={erp} locale={locale} />}
         {portal !== 'diagram' && (
         <ol className={`cc-steps3 cc-steps3-${portal}`}>
-          {PORTAL.map((step) => (
+          {PORTAL.map((step, index) => (
             <li key={step.title}>
               {portal === 'ui' && (
                 <div className={`cc-tile cc-tile-${step.ui.kind}`}>
-                  <img src={`${IMG}/${step.ui.src}`} alt={step.ui.alt} width={step.ui.w} height={step.ui.h} loading="lazy" />
+                  <img src={`${IMG}/${step.ui.src}`} alt={page?.steps[index].alt ?? step.ui.alt} width={step.ui.w} height={step.ui.h} loading="lazy" />
                 </div>
               )}
               {portal === 'photos' && (
@@ -402,8 +392,8 @@ export function ColorConnectPage() {
                 </div>
               )}
               {portal === 'renders' && <img src={`${IMG}/${step.render}`} alt="" width={900} height={900} loading="lazy" />}
-              <h3>{step.title}</h3>
-              <p>{step.text}</p>
+              <h3>{page?.steps[index].title ?? step.title}</h3>
+              <p>{page?.steps[index].text ?? step.text}</p>
             </li>
           ))}
         </ol>
@@ -413,33 +403,40 @@ export function ColorConnectPage() {
       {/* Security: the safe locks on scroll */}
       <section id="security" className="o360-section cc-secure">
         <div className="cc-secure-grid">
-          <SecureLock />
+          <SecureLock book={page?.book} />
           <div>
-            <h2 className="o360-h2">All your data, secured.</h2>
+            <h2 className="o360-h2">{page?.security ?? 'All your data, secured.'}</h2>
             <p className="o360-lede">
-              ColorConnect runs on your own server. Production files and customer data stay in your print shop.
+              {page?.securityBody ?? 'ColorConnect runs on your own server. Production files and customer data stay in your print shop.'}
             </p>
-            <p className="cc-secure-note"><strong>Built for the EU Cyber Resilience Act (CRA).</strong></p>
+            <p className="cc-secure-note"><strong>{page?.securityNote ?? 'Built for the EU Cyber Resilience Act (CRA).'}</strong></p>
           </div>
         </div>
       </section>
 
-      {/* Click-through demo inside the iMac */}
-      <section id="demo" className="o360-section o360-quiet cc-tour-section">
-        <div className="o360-narrow" style={{ marginBottom: 32 }}>
-          <h2 className="o360-h2">Click around ColorConnect.</h2>
-          <p className="o360-lede">Real screens, demo data. Click a press, a job or the menu.</p>
+      <section id="demo" className="o360-section cc-reader" aria-labelledby="cc-reader-title">
+        <Script type="module" src="/colorconnect-demo/colorconnect-tour.js" strategy="afterInteractive" />
+        <div className="o360-narrow">
+          <h2 className="o360-h2" id="cc-reader-title">{cc.heading}</h2>
+          <p className="o360-lede">{cc.lead}</p>
+          <div className="o360-cta-row cc-actions">
+            <a className="o360-btn o360-btn-primary" href={`/colorconnect-demo/view?lang=${locale}#demo/0`} target="_blank" rel="noopener noreferrer">{cc.open}</a>
+            <a className="o360-btn o360-btn-ghost" href="#cc-analyses">{cc.explore}</a>
+          </div>
         </div>
-        <div className="o360-container">
-          <AppDemo />
+        <div className="cc-readers">
+          {createElement('colorconnect-tour', { key: 'roles-' + locale, lang: locale, 'aria-label': cc.roles })}
+          <div id="cc-analyses">
+            {createElement('colorconnect-tour', { key: 'analysis-' + locale, lang: locale, 'data-view': 'analyses', 'aria-label': cc.analysis })}
+          </div>
         </div>
       </section>
 
       {/* Full tour */}
       <section id="tour" className="o360-section">
         <div className="o360-narrow" style={{ marginBottom: 32 }}>
-          <h2 className="o360-h2">The full tour, by FX.</h2>
-          <p className="o360-lede">Eight minutes in front of the press floor screen. Pick a chapter.</p>
+          <h2 className="o360-h2">{page?.tour ?? 'The full tour, by FX.'}</h2>
+          <p className="o360-lede">{page?.tourIntro ?? 'Eight minutes in front of the press floor screen. Pick a chapter.'}</p>
         </div>
         <div className="o360-container cc-tour">
           <Film
@@ -449,15 +446,15 @@ export function ColorConnectPage() {
             seek={tourSeek}
             src={`${MEDIA}/colorconnect-tutorial-fx.mp4`}
             poster={`${IMG}/poster-tour-v2.webp`}
-            label="ColorConnect tour by François-Xavier David, 8 minutes 35"
+            label={page?.tourLabel ?? 'ColorConnect tour by François-Xavier David, 8 minutes 35'}
           />
-          <nav className="cc-chapters" aria-label="Chapters">
+          <nav className="cc-chapters" aria-label={page?.chapterTitle ?? 'Chapters'}>
             <ol>
-              {CHAPTERS.map((c) => (
+              {CHAPTERS.map((c, index) => (
                 <li key={c.t}>
                   <button type="button" onClick={() => seek(c.t)}>
                     <span className="cc-time">{fmt(c.t)}</span>
-                    <span>{c.label}</span>
+                    <span>{page?.chapters[index] ?? c.label}</span>
                   </button>
                 </li>
               ))}
@@ -470,13 +467,13 @@ export function ColorConnectPage() {
       <section id="essentials" className="o360-section o360-quiet">
         <div className="o360-container">
           <ul className="cc-essentials">
-            {ESSENTIALS.map((e) => (
+            {ESSENTIALS.map((e, index) => (
               <li key={e.title}>
                 <svg className="cc-ess-ico" viewBox="0 -960 960 960" aria-hidden="true">
                   <path d={MS[e.icon]} />
                 </svg>
-                <h3>{e.title}</h3>
-                <p>{e.body}</p>
+                <h3>{page?.essentials[index].title ?? e.title}</h3>
+                <p>{page?.essentials[index].body ?? e.body}</p>
               </li>
             ))}
           </ul>
@@ -486,12 +483,12 @@ export function ColorConnectPage() {
       {/* The group's products, run from ColorConnect */}
       <section id="group" className="o360-section cc-group-section">
         <div className="o360-narrow" style={{ marginBottom: 48 }}>
-          <h2 className="o360-h2">Three products, one&nbsp;screen.</h2>
-          <p className="o360-lede">ColorLoop and DeltaOne today. PPWR&nbsp;Connect&nbsp;next.</p>
+          <h2 className="o360-h2">{page?.group ?? 'Three products, one screen.'}</h2>
+          <p className="o360-lede">{page?.groupIntro ?? 'ColorLoop and DeltaOne today. PPWR Connect next.'}</p>
         </div>
         <div className="o360-container">
           <ul className="cc-group">
-            {GROUP.map((g) => (
+            {GROUP.map((g, index) => (
               <li key={g.name}>
                 <div className="cc-group-logo">
                   {g.logo ? (
@@ -500,11 +497,11 @@ export function ColorConnectPage() {
                     <span className="cc-group-word">{g.name}</span>
                   )}
                 </div>
-                <p className="cc-group-by">by {g.by}</p>
-                <p className="cc-group-body">{g.body}</p>
-                {g.soon && <p className="cc-group-soon">{g.soon}</p>}
+                <p className="cc-group-by">{page?.by ?? 'by'} {g.by}</p>
+                <p className="cc-group-body">{page?.products[index].body ?? g.body}</p>
+                {g.soon && <p className="cc-group-soon">{page?.soon ?? g.soon}</p>}
                 <a className="cc-group-link" href={g.link.href} {...(g.link.href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}>
-                  {g.link.label} <span aria-hidden="true">›</span>
+                  {page?.products[index].link ?? g.link.label} <span aria-hidden="true">›</span>
                 </a>
               </li>
             ))}
@@ -515,9 +512,9 @@ export function ColorConnectPage() {
       {/* FAQ */}
       <section className="o360-section">
         <div className="o360-narrow">
-          <h2 className="o360-h2">ColorConnect questions.</h2>
+          <h2 className="o360-h2">{page?.questions ?? 'ColorConnect questions.'}</h2>
           <div className="o360-faq">
-            {FAQ.map((f) => (
+            {(page?.faq ?? FAQ).map((f) => (
               <details className="o360-faq-item" key={f.q}>
                 <summary>{f.q}</summary>
                 <p>{f.a}</p>
@@ -530,16 +527,16 @@ export function ColorConnectPage() {
       {/* Closing */}
       <section className="o360-section o360-quiet">
         <div className="o360-narrow o360-end">
-          <h2 className="o360-h2">See it on your own files.</h2>
+          <h2 className="o360-h2">{page?.closing ?? 'See it on your own files.'}</h2>
           <p>
-            A demo on your presses and your prepress files. ColorConnect and ColorLoop are sold by Rutherford.fr and developed by Veoria.
+            {page?.closingBody ?? 'A demo on your presses and your prepress files. ColorConnect and ColorLoop are sold by Rutherford.fr and developed by Veoria.'}
           </p>
           <div className="o360-cta-row">
             <a className="o360-btn o360-btn-primary" href={DEMO_URL} target="_blank" rel="noreferrer">
-              Book a demo
+              {page?.book ?? 'Book a demo'}
             </a>
             <a className="o360-btn o360-btn-ghost" href="/console-validation">
-              Check your press, free
+              {page?.check ?? 'Check your press, free'}
             </a>
           </div>
         </div>

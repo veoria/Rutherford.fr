@@ -8,7 +8,7 @@ export const COLORLOOP_URL = 'https://colorloop.ai/';
 export const COLORLOOP_LOCALIZED_ORIGIN = 'https://go.colorloop.ai';
 export const VEORIA_URL = 'https://veoria.com/';
 
-const COLORLOOP_LOCALES = ['fr', 'de', 'es', 'it', 'pt'];
+const COLORLOOP_LOCALES = ['fr', 'de', 'es', 'it', 'pt', 'zh'];
 
 // ColorLoop product site, in the visitor's language ('en' is unprefixed).
 export const colorloopProductUrl = (locale: string) =>

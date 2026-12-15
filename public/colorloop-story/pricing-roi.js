@@ -13,7 +13,7 @@
   const st = { profile: 'carton', format: 'b1', colors: 6, mr: 3, min: 120, waste: 800, cost: 150 };
   const root = document.documentElement, reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const still = () => reduce.matches || root.dataset.motion === 'paused';
-  const LG = document.documentElement.lang, FR = LG === 'fr', ES = LG === 'es', IT = LG === 'it', PT = LG === 'pt', DE = LG === 'de', PL = LG === 'pl', BR = LG === 'pt-br', tr = (fr, es, en, it, pt, de, pl, br) => FR ? fr : ES ? es : IT ? it : PT ? pt : DE ? de : PL ? pl : BR ? br : en;   // the page's language (tools/i18n.py)
+  const LG = document.documentElement.lang, ZH = LG.startsWith('zh'), TH = LG === 'th', FR = LG === 'fr', ES = LG === 'es', IT = LG === 'it', PT = LG === 'pt', DE = LG === 'de', PL = LG === 'pl', BR = LG === 'pt-br', tr = (fr, es, en, it, pt, de, pl, br, zh, th) => ZH ? zh : TH ? th : FR ? fr : ES ? es : IT ? it : PT ? pt : DE ? de : PL ? pl : BR ? br : en;   // the page's language (tools/i18n.py)
   const eur = n => BR ? '€\u00a0' + Math.round(n).toLocaleString('pt-BR') : FR || ES || IT || PT || DE || PL ? Math.round(n).toLocaleString(FR ? 'fr-FR' : ES ? 'es-ES' : IT ? 'it-IT' : PT ? 'pt-PT' : DE ? 'de-DE' : 'pl-PL') + '\u00a0€' : '€' + Math.round(n).toLocaleString('en-US');
   const out = k => box.querySelector(`[data-out="${k}"]`);
   const colorsEl = box.querySelector('[data-colors]');
@@ -80,25 +80,25 @@
   // The copy works without the clipboard permission too (a selected field), and says so.
   const shareBtn = box.querySelector('[data-share]'), shared = box.querySelector('[data-shared]');
   const shareUrl = () => location.origin + location.pathname + '?roi=' + [st.profile, st.format, st.colors, st.mr, st.min, st.waste, st.cost].join('.') + '#roi';
-  const shareText = () => tr('Estimation ColorLoop pour notre presse\u00a0: environ ' + eur(calc().total) + ' par an. Faites le calcul avec vos chiffres\u00a0:', 'Estimación ColorLoop para nuestra máquina: unos ' + eur(calc().total) + ' al año. Haga el cálculo con sus propias cifras:', 'ColorLoop ROI estimate for our press: about ' + eur(calc().total) + ' a year. Try it with your own numbers:', 'Stima ColorLoop per la nostra macchina: circa ' + eur(calc().total) + ' all’anno. Faccia il calcolo con i suoi numeri:', 'Estimativa ColorLoop para a nossa máquina: cerca de ' + eur(calc().total) + ' por ano. Faça as contas com os seus números:', 'ColorLoop-Schätzung für unsere Maschine: etwa ' + eur(calc().total) + ' pro Jahr. Rechnen Sie mit Ihren eigenen Zahlen nach:', 'Szacunek ColorLoop dla naszej maszyny: około ' + eur(calc().total) + ' rocznie. Policz na własnych danych:', 'Estimativa ColorLoop para a nossa máquina: cerca de ' + eur(calc().total) + ' por ano. Faça as contas com os seus números:');
+  const shareText = () => tr('Estimation ColorLoop pour notre presse\u00a0: environ ' + eur(calc().total) + ' par an. Faites le calcul avec vos chiffres\u00a0:', 'Estimación ColorLoop para nuestra máquina: unos ' + eur(calc().total) + ' al año. Haga el cálculo con sus propias cifras:', 'ColorLoop ROI estimate for our press: about ' + eur(calc().total) + ' a year. Try it with your own numbers:', 'Stima ColorLoop per la nostra macchina: circa ' + eur(calc().total) + ' all’anno. Faccia il calcolo con i suoi numeri:', 'Estimativa ColorLoop para a nossa máquina: cerca de ' + eur(calc().total) + ' por ano. Faça as contas com os seus números:', 'ColorLoop-Schätzung für unsere Maschine: etwa ' + eur(calc().total) + ' pro Jahr. Rechnen Sie mit Ihren eigenen Zahlen nach:', 'Szacunek ColorLoop dla naszej maszyny: około ' + eur(calc().total) + ' rocznie. Policz na własnych danych:', 'Estimativa ColorLoop para a nossa máquina: cerca de ' + eur(calc().total) + ' por ano. Faça as contas com os seus números:', 'ColorLoop 预计每台印刷机每年可节省约 ' + eur(calc().total) + '。输入您的生产数据试算。', 'ColorLoop ประเมินว่าเครื่องพิมพ์ของเราจะประหยัดได้ประมาณ ' + eur(calc().total) + ' ต่อปี ลองคำนวณด้วยตัวเลขของคุณ');
   const touch = matchMedia('(hover: none) and (pointer: coarse)').matches;
   let panel = null;
   function copy(t) {
-    const done = () => { shared.textContent = (tr('Lien copié. Collez-le dans un email ou un message.', 'Enlace copiado. Péguelo en un email o un mensaje.', 'Link copied. Paste it in an email or a message.', 'Link copiato. Lo incolli in un’email o in un messaggio.', 'Link copiado. Cole-o num email ou numa mensagem.', 'Link kopiert. Fügen Sie ihn in eine E-Mail oder Nachricht ein.', 'Link skopiowany. Można go wkleić do e-maila lub wiadomości.', 'Link copiado. Cole em um e-mail ou em uma mensagem.')); };
+    const done = () => { shared.textContent = (tr('Lien copié. Collez-le dans un email ou un message.', 'Enlace copiado. Péguelo en un email o un mensaje.', 'Link copied. Paste it in an email or a message.', 'Link copiato. Lo incolli in un’email o in un messaggio.', 'Link copiado. Cole-o num email ou numa mensagem.', 'Link kopiert. Fügen Sie ihn in eine E-Mail oder Nachricht ein.', 'Link skopiowany. Można go wkleić do e-maila lub wiadomości.', 'Link copiado. Cole em um e-mail ou em uma mensagem.', '链接已复制，可粘贴到邮件或消息中。', 'คัดลอกลิงก์แล้ว วางในอีเมลหรือข้อความได้เลย')); };
     if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t).then(done, () => legacy(t, done));
     legacy(t, done);
   }
   function legacy(t, done) {
     const f = document.createElement('textarea'); f.value = t; f.setAttribute('readonly', ''); f.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
     document.body.appendChild(f); f.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
-    f.remove(); if (ok) done(); else shared.textContent = (tr('Sélectionnez et copiez\u00a0: ', 'Seleccione y copie: ', 'Select and copy: ', 'Selezioni e copi: ', 'Selecione e copie: ', 'Markieren und kopieren: ', 'Zaznacz i skopiuj: ', 'Selecione e copie: ')) + t;
+    f.remove(); if (ok) done(); else shared.textContent = (tr('Sélectionnez et copiez\u00a0: ', 'Seleccione y copie: ', 'Select and copy: ', 'Selezioni e copi: ', 'Selecione e copie: ', 'Markieren und kopieren: ', 'Zaznacz i skopiuj: ', 'Selecione e copie: ', '请选中并复制：', 'เลือกและคัดลอก ')) + t;
   }
   function openPanel() {
     const url = shareUrl(), text = shareText(), msg = text + ' ' + url;
-    if (!panel) { panel = document.createElement('div'); panel.className = 'roi-sharepanel'; panel.setAttribute('role', 'group'); panel.setAttribute('aria-label', (tr('Partager cette estimation', 'Compartir esta estimación', 'Share this estimate', 'Condividi questa stima', 'Partilhar esta estimativa', 'Diese Schätzung teilen', 'Udostępnij ten szacunek', 'Compartilhar esta estimativa'))); shareBtn.parentNode.after(panel); }
+    if (!panel) { panel = document.createElement('div'); panel.className = 'roi-sharepanel'; panel.setAttribute('role', 'group'); panel.setAttribute('aria-label', (tr('Partager cette estimation', 'Compartir esta estimación', 'Share this estimate', 'Condividi questa stima', 'Partilhar esta estimativa', 'Diese Schätzung teilen', 'Udostępnij ten szacunek', 'Compartilhar esta estimativa', '分享估算结果', 'แชร์ผลคำนวณ'))); shareBtn.parentNode.after(panel); }
     panel.innerHTML =
-      '<button type="button" data-copy>' + (tr('Copier le lien', 'Copiar el enlace', 'Copy link', 'Copia il link', 'Copiar o link', 'Link kopieren', 'Kopiuj link', 'Copiar o link')) + '</button>' +
-      `<a href="mailto:?subject=${encodeURIComponent(tr('Estimation ColorLoop', 'Estimación ColorLoop', 'ColorLoop ROI estimate', 'Stima ColorLoop', 'Estimativa ColorLoop', 'ColorLoop-Schätzung', 'Szacunek ColorLoop', 'Estimativa ColorLoop'))}&body=${encodeURIComponent(msg)}">Email</a>` +
+      '<button type="button" data-copy>' + (tr('Copier le lien', 'Copiar el enlace', 'Copy link', 'Copia il link', 'Copiar o link', 'Link kopieren', 'Kopiuj link', 'Copiar o link', '复制链接', 'คัดลอกลิงก์')) + '</button>' +
+      `<a href="mailto:?subject=${encodeURIComponent(tr('Estimation ColorLoop', 'Estimación ColorLoop', 'ColorLoop ROI estimate', 'Stima ColorLoop', 'Estimativa ColorLoop', 'ColorLoop-Schätzung', 'Szacunek ColorLoop', 'Estimativa ColorLoop', 'ColorLoop 投资回报估算', 'ประมาณการผลตอบแทนจาก ColorLoop'))}&body=${encodeURIComponent(msg)}">${ZH ? '电子邮件' : TH ? 'อีเมล' : 'Email'}</a>` +
       `<a href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a>` +
       `<a href="https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}" target="_blank" rel="noopener">LinkedIn</a>`;
     panel.querySelector('[data-copy]').addEventListener('click', () => copy(msg));
@@ -107,7 +107,7 @@
   if (shareBtn) {
     shareBtn.setAttribute('aria-expanded', 'false');
     shareBtn.addEventListener('click', async () => {
-      if (touch && navigator.share) { try { await navigator.share({ title: tr('Estimation ColorLoop', 'Estimación ColorLoop', 'ColorLoop ROI estimate', 'Stima ColorLoop', 'Estimativa ColorLoop', 'ColorLoop-Schätzung', 'Szacunek ColorLoop', 'Estimativa ColorLoop'), text: shareText(), url: shareUrl() }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+      if (touch && navigator.share) { try { await navigator.share({ title: tr('Estimation ColorLoop', 'Estimación ColorLoop', 'ColorLoop ROI estimate', 'Stima ColorLoop', 'Estimativa ColorLoop', 'ColorLoop-Schätzung', 'Szacunek ColorLoop', 'Estimativa ColorLoop', 'ColorLoop 投资回报估算', 'ประมาณการผลตอบแทนจาก ColorLoop'), text: shareText(), url: shareUrl() }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
       if (panel && !panel.hidden) { panel.hidden = true; shareBtn.setAttribute('aria-expanded', 'false'); return; }
       openPanel();
     });

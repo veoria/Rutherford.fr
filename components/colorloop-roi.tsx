@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { useLanguage, type Locale } from '@/components/language-provider';
+import { useLanguage, type SiteLocale } from '@/components/language-provider';
 import { PressSchematic } from '@/components/press-schematic';
 
 type Profile = 'commercial' | 'packaging' | 'luxe';
@@ -42,7 +42,77 @@ type Copy = {
   cta: string;
 };
 
-const COPY: Record<Locale, Copy> = {
+const COPY: Record<SiteLocale, Copy> = {
+  zh: {
+    kicker: '投资回报估算',
+    headline: '使用 ColorLoop，您的车间能节省多少成本？',
+    intro:
+      '选择作业类型、幅面和色数，再根据实际情况调整各项调机参数。',
+    figuresHeading: '调整生产参数',
+    inputs: {
+      calages: { label: '每日调机次数', hint: '默认值由作业类型决定，可自行调整' },
+      temps: { label: '调机用时（分钟）', hint: '从清洗到签样确认' },
+      gache: { label: '调机废张（张）', hint: '印出首张合格品前消耗的纸张' },
+      coutPresse: { label: '每小时印刷机成本（€）', hint: '每小时综合运行成本' },
+    },
+    machine: {
+      profile: '作业类型',
+      format: '纸张幅面',
+      colors: '色数',
+      profiles: { commercial: '商业印刷', packaging: '纸盒包装', luxe: '高端包装' },
+      formats: { b2: 'B2 — 53 × 75 cm', b1: 'B1 — 70 × 100 cm', f145: '145 — 106 × 145 cm', vlf: '大幅面 — 110 × 162 cm' },
+      sheetNote: (dims, cost, paper) => `纸张 ${dims} · 约 ${cost}/张（${paper}）`,
+    },
+    table: {
+      line: '项目',
+      paper: '节省的纸张',
+      press: '节省的机时',
+      total: '节省总额',
+      annual: '预计每年节省',
+      perYear: '/ 年',
+      perMonth: '/ 月',
+      sheets: '张/年',
+      hours: '机时/年',
+    },
+    disclaimer:
+      '按每年生产 225 天、调机废张减少 55%、调机时间缩短 38% 的目标估算。纸张克重和价格取决于所选作业类型。',
+    cta: '联系 Rutherford 专家',
+  },
+  th: {
+    kicker: 'คำนวณผลตอบแทน',
+    headline: 'ColorLoop ช่วยโรงพิมพ์ของคุณประหยัดได้เท่าไร',
+    intro:
+      'เลือกประเภทงาน ขนาดกระดาษ และจำนวนสี แล้วปรับค่าการตั้งเครื่องให้ตรงกับการผลิตจริง',
+    figuresHeading: 'ปรับค่าการผลิต',
+    inputs: {
+      calages: { label: 'จำนวนครั้งที่ตั้งเครื่องต่อวัน', hint: 'ปรับค่าเริ่มต้นตามประเภทงานได้' },
+      temps: { label: 'เวลาตั้งเครื่อง (นาที)', hint: 'ตั้งแต่ล้างเครื่องจนอนุมัติให้พิมพ์' },
+      gache: { label: 'กระดาษเสียตอนตั้งเครื่อง (แผ่น)', hint: 'จำนวนแผ่นที่ใช้จนได้แผ่นแรกที่ผ่านเกณฑ์' },
+      coutPresse: { label: 'ค่าเดินเครื่องต่อชั่วโมง (€)', hint: 'ต้นทุนรวมต่อชั่วโมง' },
+    },
+    machine: {
+      profile: 'ประเภทงาน',
+      format: 'ขนาดกระดาษ',
+      colors: 'จำนวนสี',
+      profiles: { commercial: 'งานพาณิชย์', packaging: 'กล่องกระดาษ', luxe: 'บรรจุภัณฑ์หรู' },
+      formats: { b2: 'B2 — 53 × 75 cm', b1: 'B1 — 70 × 100 cm', f145: '145 — 106 × 145 cm', vlf: 'ขนาดใหญ่ — 110 × 162 cm' },
+      sheetNote: (dims, cost, paper) => `ขนาด ${dims} · ประมาณ ${cost}/แผ่น (${paper})`,
+    },
+    table: {
+      line: 'รายการ',
+      paper: 'กระดาษที่ประหยัดได้',
+      press: 'เวลาเดินเครื่องที่ได้คืน',
+      total: 'ยอดประหยัดรวม',
+      annual: 'ยอดประหยัดต่อปีโดยประมาณ',
+      perYear: '/ ปี',
+      perMonth: '/ เดือน',
+      sheets: 'แผ่นต่อปี',
+      hours: 'ชั่วโมงเดินเครื่องต่อปี',
+    },
+    disclaimer:
+      'คำนวณจากการผลิตปีละ 225 วันและเป้าหมายลดกระดาษเสีย 55% และลดเวลาตั้งเครื่อง 38% น้ำหนักกระดาษต่อพื้นที่และราคาอิงตามประเภทงานที่เลือก',
+    cta: 'ปรึกษาผู้เชี่ยวชาญของ Rutherford',
+  },
   en: {
     kicker: 'ROI estimator',
     headline: 'How much could ColorLoop save your pressroom?',
@@ -309,26 +379,28 @@ function sheetCostEur(profile: Profile, format: MachineFormat) {
 
 type Currency = 'EUR' | 'USD';
 
-const NUMBER_LOCALE: Record<Locale, string> = {
+const NUMBER_LOCALE: Record<SiteLocale, string> = {
   en: 'en-US',
   fr: 'fr-FR',
   de: 'de-DE',
   it: 'it-IT',
   es: 'es-ES',
   pt: 'pt-PT',
+  zh: 'zh-CN',
+  th: 'th-TH',
 };
 
-function formatEur(locale: Locale, value: number, currency: Currency = 'EUR') {
+function formatEur(locale: SiteLocale, value: number, currency: Currency = 'EUR') {
   const code = NUMBER_LOCALE[locale];
   return new Intl.NumberFormat(code, { style: 'currency', currency, maximumFractionDigits: 0, useGrouping: 'always' }).format(value);
 }
 
-function formatNum(locale: Locale, value: number) {
+function formatNum(locale: SiteLocale, value: number) {
   const code = NUMBER_LOCALE[locale];
   return new Intl.NumberFormat(code, { maximumFractionDigits: 0, useGrouping: 'always' }).format(value);
 }
 
-function formatEurPrecise(locale: Locale, value: number, currency: Currency = 'EUR') {
+function formatEurPrecise(locale: SiteLocale, value: number, currency: Currency = 'EUR') {
   const code = NUMBER_LOCALE[locale];
   return new Intl.NumberFormat(code, {
     style: 'currency',
@@ -393,7 +465,7 @@ const roundTo = (value: number, step: number) => Math.round(value / step) * step
 // same reference figures presented in $, close enough at EUR/USD parity for
 // an estimate the disclaimer already frames as indicative.
 export function ColorLoopROI({ currency = 'EUR' }: { currency?: Currency }) {
-  const { locale } = useLanguage();
+  const { siteLocale: locale } = useLanguage();
   const t = COPY[locale];
   const sym = currency === 'USD' ? '$' : '€';
 

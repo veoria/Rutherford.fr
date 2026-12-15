@@ -3,9 +3,9 @@
 import { useState, type FormEvent } from 'react';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteNav } from '@/components/site-nav';
-import { type Locale, useLanguage } from '@/components/language-provider';
+import { type SiteLocale, useLanguage } from '@/components/language-provider';
 import { readAttribution } from '@/lib/attribution';
-import { COUNTRY_NAMES } from '@/lib/countries';
+import { COUNTRY_NAMES, localizedCountryName } from '@/lib/countries';
 import { trackConversion } from '@/lib/track';
 
 type Topic = 'retrofit' | 'colorloop' | 'quote' | 'partnership' | 'press' | 'other';
@@ -39,7 +39,35 @@ type Copy = {
   errors: { email: string; message: string; phone: string; generic: string };
 };
 
-const COPY: Record<Locale, Copy> = {
+const COPY: Record<SiteLocale, Copy> = {
+  zh: {
+    kicker: '联系我们', title: '咨询色彩专家',
+    lead: '想了解闭环色彩控制、印刷机升级或 ColorLoop？请给我们留言，Rutherford 专家将在一个工作日内回复。',
+    consoleHint: '想知道您的印刷机是否兼容？', consoleLink: '免费检查控制台兼容性',
+    formTitle: '留言', name: '姓名', email: '工作邮箱', company: '公司', country: '国家或地区', countryPlaceholder: '请选择国家或地区',
+    topic: '咨询主题', topics: {
+      retrofit: '印刷机升级', colorloop: 'ColorLoop 软件', quote: '报价或价格', partnership: '经销或合作', press: '新闻媒体', other: '其他',
+    },
+    message: '留言内容', messagePh: '请介绍您的印刷机、生产情况和希望改进的地方。',
+    wantsCall: '请给我回电', phone: '电话号码', phonePh: '+86 138 0000 0000',
+    submit: '发送留言', sending: '发送中…', privacy: '您的资料仅用于回复本次咨询。',
+    successTitle: '留言已发送', successBody: '谢谢。Rutherford 专家将在一个工作日内回复您。', backHome: '返回首页',
+    errors: { email: '请输入有效的电子邮箱地址。', message: '请输入至少 10 个字符的留言。', phone: '为方便回电，请填写电话号码。', generic: '发送失败，请重试。' },
+  },
+  th: {
+    kicker: 'ติดต่อเรา', title: 'ปรึกษาผู้เชี่ยวชาญด้านสี',
+    lead: 'มีคำถามเรื่องระบบควบคุมสีแบบวงปิด การปรับปรุงเครื่องพิมพ์ หรือ ColorLoop ใช่ไหม ส่งข้อความถึงเรา ผู้เชี่ยวชาญของ Rutherford จะตอบกลับภายในหนึ่งวันทำการ',
+    consoleHint: 'อยากทราบว่าเครื่องพิมพ์ของคุณใช้ได้หรือไม่', consoleLink: 'ตรวจสอบแผงควบคุมฟรี',
+    formTitle: 'ข้อความของคุณ', name: 'ชื่อ', email: 'อีเมลที่ทำงาน', company: 'บริษัท', country: 'ประเทศ', countryPlaceholder: 'เลือกประเทศ',
+    topic: 'หัวข้อ', topics: {
+      retrofit: 'ปรับปรุงเครื่องพิมพ์เดิม', colorloop: 'ซอฟต์แวร์ ColorLoop', quote: 'ใบเสนอราคาหรือราคา', partnership: 'ตัวแทนจำหน่ายหรือพันธมิตร', press: 'สื่อมวลชน', other: 'อื่น ๆ',
+    },
+    message: 'ข้อความ', messagePh: 'เล่าให้เราฟังเกี่ยวกับเครื่องพิมพ์ การผลิต และสิ่งที่คุณต้องการปรับปรุง',
+    wantsCall: 'ต้องการให้โทรกลับ', phone: 'เบอร์โทรศัพท์', phonePh: '+66 81 234 5678',
+    submit: 'ส่งข้อความ', sending: 'กำลังส่ง…', privacy: 'เราใช้ข้อมูลของคุณเพื่อตอบคำถามนี้เท่านั้น',
+    successTitle: 'ส่งข้อความแล้ว', successBody: 'ขอบคุณ ผู้เชี่ยวชาญของ Rutherford จะตอบกลับภายในหนึ่งวันทำการ', backHome: 'กลับหน้าหลัก',
+    errors: { email: 'กรุณากรอกอีเมลที่ถูกต้อง', message: 'กรุณาเขียนข้อความอย่างน้อย 10 ตัวอักษร', phone: 'กรุณาระบุเบอร์โทรศัพท์เพื่อให้เราโทรกลับ', generic: 'เกิดข้อผิดพลาด กรุณาลองอีกครั้ง' },
+  },
   en: {
     kicker: 'Contact',
     title: 'Talk to a color expert',
@@ -277,9 +305,9 @@ const COPY: Record<Locale, Copy> = {
 };
 
 export function ContactPage() {
-  const { locale } = useLanguage();
-  const t = COPY[locale] ?? COPY.en;
-  const lhref = (path: string) => (locale === 'en' ? path : `/${locale}${path}`);
+  const { locale, siteLocale } = useLanguage();
+  const t = COPY[siteLocale];
+  const lhref = (path: string) => (siteLocale === 'en' ? path : `/${siteLocale}${path}`);
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -398,7 +426,7 @@ export function ContactPage() {
                             <option value="">{t.countryPlaceholder}</option>
                             {COUNTRY_NAMES.map((c) => (
                               <option key={c} value={c}>
-                                {c}
+                                {siteLocale === 'zh' || siteLocale === 'th' ? localizedCountryName(c, siteLocale) : c}
                               </option>
                             ))}
                           </select>
@@ -449,7 +477,7 @@ export function ContactPage() {
 
                     <div className="cv-stepnav">
                       <span className="contact-privacy">
-                        {t.privacy} <a href="/confidentialite">↗</a>
+                        {t.privacy} <a href={lhref('/confidentialite')} aria-label={siteLocale === 'zh' ? '隐私政策' : siteLocale === 'th' ? 'นโยบายความเป็นส่วนตัว' : t.privacy}>↗</a>
                       </span>
                       <button type="submit" className="cv-btn-primary" disabled={sending}>
                         {sending ? t.sending : `${t.submit} →`}

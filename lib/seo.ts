@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
+import { pageCopy } from './site-page-copy';
 import type { Locale } from '@/components/language-provider';
 
 // Localized SEO metadata. Pages call localizedMetadata() from generateMetadata so
@@ -28,7 +29,7 @@ export function requestLocale(): Locale {
   return locale && ALL_LOCALES.includes(locale) ? locale : 'en';
 }
 
-export function localeUrl(path: string, locale: Locale): string {
+export function localeUrl(path: string, locale: Locale | 'zh' | 'th'): string {
   const suffix = path === '/' ? '' : path;
   return locale === 'en' ? `${BASE}${suffix || '/'}` : `${BASE}/${locale}${suffix}`;
 }
@@ -67,9 +68,19 @@ export function localizedMetadata({
 }: LocalizedMetadataInput): Metadata {
   const requested = requestLocale();
   const locale = locales.includes(requested) ? requested : 'en';
-  const t = pick(title, locale);
-  const d = pick(description, locale);
+  const copy = pageCopy(path);
+  const siteLocale = headers().get('x-site-locale');
+  const extraLocale = copy && (siteLocale === 'zh' || siteLocale === 'th') ? siteLocale : null;
+  const strings = extraLocale ? copy[extraLocale] : null;
+  const t = strings?.[0] ?? pick(title, locale);
+  const d = strings?.[1] ?? pick(description, locale);
   const alternates = alternatesFor(path, requested, locales);
+  if (alternates && (copy || path === '/offset360')) {
+    if (siteLocale === 'zh' || siteLocale === 'th') {
+      alternates.canonical = localeUrl(path, siteLocale);
+    }
+    alternates.languages = { ...alternates.languages, zh: localeUrl(path, 'zh'), th: localeUrl(path, 'th') };
+  }
   const images = image ? [{ url: image.url, width: 1200, height: 630, alt: image.alt ?? t }] : undefined;
   return {
     title: t,
@@ -81,7 +92,7 @@ export function localizedMetadata({
       description: d,
       url: alternates?.canonical as string,
       siteName: 'Rutherford.fr',
-      locale: OG_LOCALE[locale],
+      locale: extraLocale === 'zh' ? 'zh_CN' : extraLocale === 'th' ? 'th_TH' : OG_LOCALE[locale],
       type,
       ...(images ? { images } : {}),
     },

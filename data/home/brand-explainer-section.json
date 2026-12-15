@@ -136,5 +136,51 @@
       "ctaLabel": "Visitar veoria.fr",
       "href": "https://veoria.fr/"
     }
+  },
+  "zh": {
+    "kicker": "我们的工作方式",
+    "headline": "Rutherford 背后的专业团队、软件与技术",
+    "intro": "Rutherford 将胶印经验与软件、印刷技术相结合，帮助车间改进生产控制。",
+    "rutherford": {
+      "title": "Rutherford.fr",
+      "body": "Rutherford 在胶印色彩管理、印刷机操作流程和保持生产一致性方面积累了多年经验。",
+      "ctaLabel": "了解 Rutherford",
+      "href": "/closed-loop-color-control"
+    },
+    "colorloop": {
+      "title": "ColorLoop.ai",
+      "body": "ColorLoop 是 Rutherford 基于印刷车间实践开发的胶印生产控制软件平台。",
+      "ctaLabel": "访问 colorloop.ai",
+      "href": "https://colorloop.ai/"
+    },
+    "veoria": {
+      "title": "Veoria.fr",
+      "body": "Rutherford 的姊妹公司 VEORIA 专注于工业印刷系统和标签印刷在线色彩控制。其工程团队结合 Rutherford 的胶印经验，开发了 ColorLoop 的核心技术。",
+      "ctaLabel": "访问 veoria.fr",
+      "href": "https://veoria.fr/"
+    }
+  },
+  "th": {
+    "kicker": "แนวทางการทำงาน",
+    "headline": "ความเชี่ยวชาญ ซอฟต์แวร์ และเทคโนโลยีของ Rutherford",
+    "intro": "Rutherford ผสานความเชี่ยวชาญด้านการพิมพ์ออฟเซตเข้ากับซอฟต์แวร์และเทคโนโลยีเพื่อยกระดับการควบคุมการผลิต",
+    "rutherford": {
+      "title": "Rutherford.fr",
+      "body": "Rutherford มีประสบการณ์ยาวนานด้านการจัดการสีในงานออฟเซต ขั้นตอนการทำงานบนเครื่องพิมพ์ และการรักษาคุณภาพให้สม่ำเสมอ",
+      "ctaLabel": "รู้จัก Rutherford",
+      "href": "/closed-loop-color-control"
+    },
+    "colorloop": {
+      "title": "ColorLoop.ai",
+      "body": "ColorLoop คือแพลตฟอร์มซอฟต์แวร์ควบคุมการผลิตออฟเซตของ Rutherford ที่พัฒนาจากประสบการณ์ในโรงพิมพ์จริง",
+      "ctaLabel": "ไปที่ colorloop.ai",
+      "href": "https://colorloop.ai/"
+    },
+    "veoria": {
+      "title": "Veoria.fr",
+      "body": "VEORIA บริษัทในเครือเดียวกับ Rutherford เชี่ยวชาญด้านระบบการพิมพ์อุตสาหกรรมและการควบคุมสีแบบอินไลน์สำหรับงานฉลาก ทีมวิศวกรของ VEORIA พัฒนาเทคโนโลยีของ ColorLoop ร่วมกับผู้เชี่ยวชาญด้านออฟเซตของ Rutherford",
+      "ctaLabel": "ไปที่ veoria.fr",
+      "href": "https://veoria.fr/"
+    }
   }
 }

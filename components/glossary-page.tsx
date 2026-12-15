@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteNav } from '@/components/site-nav';
-import { useLanguage, type Locale } from '@/components/language-provider';
+import { useLanguage, type SiteLocale } from '@/components/language-provider';
 import { GLOSSARY_TERMS } from '@/data/glossary';
 
 // Color management glossary (SEO/GEO playbook, phase 2): every definition is a
@@ -20,7 +20,21 @@ type Copy = {
   ctaButton: string;
 };
 
-const COPY: Record<Locale, Copy> = {
+const COPY: Record<SiteLocale, Copy> = {
+  zh: {
+    kicker: 'Rutherford 术语表', title: '胶印色彩管理术语',
+    subtitle: '从调机、色差（ΔE）、墨键到 G7 和闭环控制，用印刷车间的实际工作解释常用术语。',
+    countSuffix: '个术语', learnMore: '了解更多', ctaTitle: '想补充术语，或检查印刷机的兼容性？',
+    ctaText: '花约两分钟提交免费检查申请，Rutherford 将确认您的控制台是否支持闭环色彩控制。',
+    ctaButton: '申请控制台兼容性检查',
+  },
+  th: {
+    kicker: 'อภิธานศัพท์ Rutherford', title: 'คำศัพท์การจัดการสีในงานพิมพ์ออฟเซต',
+    subtitle: 'รู้จักคำที่ใช้จริงในโรงพิมพ์ ตั้งแต่การตั้งเครื่อง ความต่างสี (ΔE) และคีย์หมึก ไปจนถึง G7 และการควบคุมสีแบบวงปิด',
+    countSuffix: 'คำ', learnMore: 'อ่านเพิ่มเติม', ctaTitle: 'อยากเพิ่มคำศัพท์หรือตรวจสอบเครื่องพิมพ์ของคุณไหม',
+    ctaText: 'ใช้เวลาประมาณสองนาทีส่งคำขอฟรี แล้ว Rutherford จะตรวจสอบว่าแผงควบคุมของคุณรองรับการควบคุมสีแบบวงปิดหรือไม่',
+    ctaButton: 'ขอตรวจสอบแผงควบคุม',
+  },
   en: {
     kicker: 'Rutherford Glossary',
     title: 'Offset color management, from A to Z',
@@ -84,7 +98,7 @@ const COPY: Record<Locale, Copy> = {
 };
 
 export function GlossaryPage() {
-  const { locale } = useLanguage();
+  const { siteLocale: locale } = useLanguage();
   const t = COPY[locale];
 
   const lhref = (path: string) => (locale === 'en' ? path : `/${locale}${path}`);
@@ -95,7 +109,9 @@ export function GlossaryPage() {
     const sorted = [...GLOSSARY_TERMS].sort((a, b) => collator.compare(a.name[locale], b.name[locale]));
     const byLetter = new Map<string, typeof sorted>();
     for (const term of sorted) {
-      const letter = term.name[locale].charAt(0).toUpperCase();
+      // Thai leading vowels precede the consonant that determines the index.
+      const name = locale === 'th' ? term.name.th.replace(/^[เแโใไ]/, '') : term.name[locale];
+      const letter = name.charAt(0).toUpperCase();
       const list = byLetter.get(letter) ?? [];
       list.push(term);
       byLetter.set(letter, list);
@@ -118,7 +134,7 @@ export function GlossaryPage() {
 
       <section className="section glossary-section">
         <div className="container">
-          <nav className="glossary-index" aria-label="Alphabetical index">
+          <nav className="glossary-index" aria-label={locale === 'zh' ? '术语索引' : locale === 'th' ? 'ดัชนีคำศัพท์' : 'Alphabetical index'}>
             {groups.map(([letter]) => (
               <a key={letter} href={`#letter-${letter}`}>{letter}</a>
             ))}

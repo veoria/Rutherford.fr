@@ -1,3 +1,5 @@
+import { headers } from 'next/headers';
+import { validationFaq } from '@/components/console-validation-faq';
 import type { Metadata } from 'next';
 import { SEO_COPY, localizedMetadata, requestLocale } from '@/lib/seo';
 import type { Locale } from '@/components/language-provider';
@@ -134,7 +136,9 @@ export default async function ConsoleValidationRoute({
   searchParams: { invite?: string };
 }) {
   const locale = requestLocale();
-  const faq = FAQ[locale] ?? FAQ.en;
+  const site = headers().get('x-site-locale');
+  const extra = site === 'zh' || site === 'th' ? site : undefined;
+  const faq = extra ? validationFaq(extra) : FAQ[locale] ?? FAQ.en;
   const faqJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',

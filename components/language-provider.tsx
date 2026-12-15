@@ -1,14 +1,13 @@
 'use client';
 
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
-
-export type Locale = 'en' | 'fr' | 'de' | 'it' | 'es' | 'pt';
-
-const SUPPORTED_LOCALES: Locale[] = ['en', 'fr', 'de', 'it', 'es', 'pt'];
+import { createContext, useContext, useEffect, useMemo, useCallback, useState } from 'react';
+import { type Locale, type SiteLocale, fallbackLocale, isSiteLocale } from '@/lib/site-locales';
+export type { Locale, SiteLocale } from '@/lib/site-locales';
 
 type LanguageContextValue = {
+  siteLocale: SiteLocale;
   locale: Locale;
-  setLocale: (locale: Locale) => void;
+  setLocale: (locale: SiteLocale) => void;
 };
 
 const LanguageContext = createContext<LanguageContextValue | null>(null);
@@ -18,51 +17,37 @@ export function LanguageProvider({
   initialLocale = 'en',
 }: {
   children: React.ReactNode;
-  /** Locale resolved server-side from the URL (en at root, fr/de/it/es on prefixed paths). */
-  initialLocale?: Locale;
+  initialLocale?: SiteLocale;
 }) {
-  const [locale, setLocaleState] = useState<Locale>(initialLocale);
+  const [siteLocale, setLocaleState] = useState(initialLocale);
+
+  const setLocale = useCallback((code: SiteLocale) => {
+    setLocaleState(code);
+    document.documentElement.lang = code;
+    try { window.localStorage.setItem('rutherford-locale', code); } catch {}
+  }, []);
 
   useEffect(() => {
-    document.documentElement.lang = initialLocale;
-    // When the URL already pins a locale (prefixed path), it is authoritative
-    // (also keeps state in sync on client-side navigation between locales).
+    // URL prefixes take priority. Preserve the existing browser preference at the root.
     if (initialLocale !== 'en') {
-      setLocaleState(initialLocale);
-      window.localStorage.setItem('rutherford-locale', initialLocale);
+      setLocale(initialLocale);
       return;
     }
-    // At the root (en), honor a previously stored / browser preference client-side.
-    const stored = window.localStorage.getItem('rutherford-locale') as Locale | null;
-    const browserLocale = window.navigator.language.slice(0, 2) as Locale;
-    const nextLocale = SUPPORTED_LOCALES.includes(stored as Locale)
-      ? (stored as Locale)
-      : SUPPORTED_LOCALES.includes(browserLocale)
-        ? browserLocale
-        : 'en';
+    let stored: string | null = null;
+    try { stored = window.localStorage.getItem('rutherford-locale'); } catch {}
+    const browser = window.navigator.language.slice(0, 2).toLowerCase();
+    setLocale(isSiteLocale(stored) ? stored : isSiteLocale(browser) ? browser : 'en');
+  }, [initialLocale, setLocale]);
 
-    setLocaleState(nextLocale);
-    document.documentElement.lang = nextLocale;
-    window.localStorage.setItem('rutherford-locale', nextLocale);
-  }, [initialLocale]);
-
-  const setLocale = (nextLocale: Locale) => {
-    setLocaleState(nextLocale);
-    document.documentElement.lang = nextLocale;
-    window.localStorage.setItem('rutherford-locale', nextLocale);
-  };
-
-  const contextValue = useMemo(() => ({ locale, setLocale }), [locale]);
+  const contextValue = useMemo(() => ({
+    siteLocale, locale: fallbackLocale(siteLocale), setLocale,
+  }), [siteLocale, setLocale]);
 
   return <LanguageContext.Provider value={contextValue}>{children}</LanguageContext.Provider>;
 }
 
 export function useLanguage() {
   const context = useContext(LanguageContext);
-
-  if (!context) {
-    throw new Error('useLanguage must be used within LanguageProvider');
-  }
-
+  if (!context) throw new Error('useLanguage must be used within LanguageProvider');
   return context;
 }

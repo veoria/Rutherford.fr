@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
-import { LanguageProvider, type Locale } from '@/components/language-provider';
+import { LanguageProvider, type SiteLocale } from '@/components/language-provider';
 import { GoogleAnalytics } from '@/components/google-analytics';
 import { PostHogAnalytics } from '@/components/posthog-analytics';
 import { CookieConsent } from '@/components/cookie-consent';
@@ -11,7 +11,7 @@ import { BASE, SEO_COPY, localizedMetadata } from '@/lib/seo';
 import './globals.css';
 // import './brutalism.css'; // disabled, v1 design
 
-const PREFIX_LOCALES = ['fr', 'de', 'it', 'es', 'pt'];
+const PREFIX_LOCALES = ['fr', 'de', 'it', 'es', 'pt', 'zh', 'th'];
 
 // Default metadata (home page and any page without its own): localized title
 // and description, self canonical and hreflang derived from the request URL.
@@ -81,11 +81,11 @@ const WEBSITE_JSON_LD = {
   name: 'Rutherford.fr',
   url: 'https://rutherford.fr',
   publisher: { '@id': 'https://rutherford.fr/#organization' },
-  inLanguage: ['en', 'fr', 'de', 'it', 'es', 'pt'],
+  inLanguage: ['en', 'fr', 'de', 'it', 'es', 'pt', 'zh', 'th'],
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const locale = ((headers().get('x-locale') as Locale) || 'en') as Locale;
+  const locale = ((headers().get('x-site-locale') as SiteLocale) || 'en') as SiteLocale;
 
   return (
     <html lang={locale}>

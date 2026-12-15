@@ -1,14 +1,14 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { type Locale, useLanguage } from '@/components/language-provider';
+import { type SiteLocale, useLanguage } from '@/components/language-provider';
 
 // Consent for analytics cookies. Stored in localStorage; GoogleAnalytics reads
 // it and only loads gtag once granted. Accepting/refusing fires 'rf-consent' so
 // GA can start immediately without a reload.
 export const CONSENT_KEY = 'rf-consent';
 
-const COPY: Record<Locale, { text: string; learn: string; accept: string; refuse: string }> = {
+const COPY: Record<SiteLocale, { text: string; learn: string; accept: string; refuse: string }> = {
   en: {
     text: 'We use analytics cookies (Google Analytics, PostHog, LinkedIn) to understand how the site is used and improve it.',
     learn: 'Learn more',
@@ -39,6 +39,14 @@ const COPY: Record<Locale, { text: string; learn: string; accept: string; refuse
     accept: 'Aceptar',
     refuse: 'Rechazar',
   },
+  zh: {
+    text: '我们使用分析型 Cookie（Google Analytics、PostHog 和 LinkedIn）来了解网站使用情况并改进网站。',
+    learn: '了解详情', accept: '接受', refuse: '拒绝',
+  },
+  th: {
+    text: 'เราใช้คุกกี้วิเคราะห์จาก Google Analytics, PostHog และ LinkedIn เพื่อทำความเข้าใจการใช้งานและปรับปรุงเว็บไซต์',
+    learn: 'ดูเพิ่มเติม', accept: 'ยอมรับ', refuse: 'ปฏิเสธ',
+  },
   pt: {
     text: 'Utilizamos cookies de análise (Google Analytics, PostHog, LinkedIn) para perceber como o site é utilizado e melhorá-lo.',
     learn: 'Saber mais',
@@ -48,7 +56,7 @@ const COPY: Record<Locale, { text: string; learn: string; accept: string; refuse
 };
 
 export function CookieConsent() {
-  const { locale } = useLanguage();
+  const { siteLocale: locale } = useLanguage();
   const [show, setShow] = useState(false);
 
   useEffect(() => {
