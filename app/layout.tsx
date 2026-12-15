@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const pathname = h.get('x-pathname') || '/';
   const seg = pathname.split('/')[1];
   const basePath = PREFIX_LOCALES.includes(seg) ? pathname.slice(seg.length + 1) || '/' : pathname;
-  const noindex = ['/account', '/admin', '/api'].some((p) => basePath === p || basePath.startsWith(`${p}/`));
+  const noindex = ['/account', '/admin', '/api', '/dev'].some((p) => basePath === p || basePath.startsWith(`${p}/`));
 
   // The ColorLoop home shares its own card. On a Vercel preview the image must come
   // from the preview itself (rutherford.fr does not have it yet), so the URL is absolute.
@@ -40,7 +40,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(BASE),
     ...metadata,
-    ...(noindex ? { alternates: undefined } : {}),
+    ...(noindex ? { alternates: undefined, robots: { index: false, follow: false } } : {}),
   };
 }
 

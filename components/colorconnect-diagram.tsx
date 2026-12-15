@@ -132,6 +132,61 @@ const diagrams = {
     server: ['Runs on your own server, in your print shop.'],
     serverTall: ['Runs on your own server,', 'in your print shop.'],
   },
+  fr: {
+    pre: { title: 'Prépresse', lines: ['Les PDF et CIP3 déposés créent', 'les dossiers avec leurs encres.'] },
+    off: { title: 'Presses offset', lines: ['ColorLoop mesure les feuilles et', 'corrige les vis au pupitre.'] },
+    flx: { title: 'Flexo et étiquettes', lines: ['DeltaOne mesure chaque encre', 'en ligne, sans arrêter la presse.'] },
+    ppl: { title: 'Équipes et clients', lines: ['Suivi du tirage et justificatifs', 'PPWR par dossier.'] },
+    wide: 'ColorConnect prépare les dossiers au prépresse et centralise les données des presses offset avec ColorLoop et flexo avec DeltaOne.',
+    tall: 'Du prépresse aux équipes, ColorConnect rassemble les données des presses.',
+    future: ' Les liens avec l’ERP, la cuisine des encres et les stocks sont prévus.', erp: 'ERP, encres et stocks', soon: 'À venir',
+    jobs: 'dossiers', presets: 'réglages', data: 'en direct',
+    server: ['Sur votre serveur, dans votre imprimerie.'], serverTall: ['Sur votre serveur,', 'dans votre imprimerie.'],
+  },
+  de: {
+    pre: { title: 'Druckvorstufe', lines: ['PDF und CIP3 liefern die Aufträge', 'mit den zugehörigen Farben.'] },
+    off: { title: 'Offsetdruck', lines: ['ColorLoop misst die Bogen und', 'korrigiert die Farbzonen.'] },
+    flx: { title: 'Flexo- und Etikettendruck', lines: ['DeltaOne misst jede Druckfarbe', 'bei laufender Maschine.'] },
+    ppl: { title: 'Team und Kunden', lines: ['Aufträge live verfolgen und', 'PPWR-Nachweise einsehen.'] },
+    wide: 'ColorConnect bereitet die Aufträge in der Druckvorstufe vor und bündelt die Daten von ColorLoop im Offsetdruck und DeltaOne im Flexodruck.',
+    tall: 'ColorConnect verbindet die Druckvorstufe, die Druckmaschinen und das Team.',
+    future: ' Die Anbindung von ERP, Farbküche und Lager ist geplant.', erp: 'ERP, Farbküche und Lager', soon: 'Geplant',
+    jobs: 'Aufträge', presets: 'Vorgaben', data: 'Live-Daten',
+    server: ['Auf Ihrem Server in der Druckerei.'], serverTall: ['Auf Ihrem Server', 'in der Druckerei.'],
+  },
+  it: {
+    pre: { title: 'Prestampa', lines: ['Dai file PDF e CIP3 alle commesse', 'con i relativi inchiostri.'] },
+    off: { title: 'Macchine offset', lines: ['ColorLoop misura i fogli e regola', 'l’inchiostrazione al pulpito.'] },
+    flx: { title: 'Flexo ed etichette', lines: ['DeltaOne misura ogni inchiostro', 'in linea, senza fermare la macchina.'] },
+    ppl: { title: 'Team e clienti', lines: ['Produzione in tempo reale e', 'documenti PPWR per commessa.'] },
+    wide: 'ColorConnect prepara le commesse in prestampa e riunisce i dati delle macchine offset con ColorLoop e flexo con DeltaOne.',
+    tall: 'ColorConnect collega la prestampa, le macchine e il team.',
+    future: ' Sono previsti i collegamenti con ERP, sala inchiostri e magazzino.', erp: 'ERP, inchiostri e scorte', soon: 'In arrivo',
+    jobs: 'commesse', presets: 'preset', data: 'dati live',
+    server: ['Sul tuo server, nella tua tipografia.'], serverTall: ['Sul tuo server,', 'nella tua tipografia.'],
+  },
+  es: {
+    pre: { title: 'Preimpresión', lines: ['Los archivos PDF y CIP3 generan', 'los trabajos con sus tintas.'] },
+    off: { title: 'Máquinas offset', lines: ['ColorLoop mide los pliegos y', 'corrige las llaves de tinta.'] },
+    flx: { title: 'Flexografía y etiquetas', lines: ['DeltaOne mide cada tinta en línea', 'sin detener la máquina.'] },
+    ppl: { title: 'Equipo y clientes', lines: ['Producción en directo y documentos', 'del PPWR por trabajo.'] },
+    wide: 'ColorConnect prepara los trabajos en preimpresión y reúne los datos de las máquinas offset con ColorLoop y flexográficas con DeltaOne.',
+    tall: 'ColorConnect conecta la preimpresión, las máquinas y tu equipo.',
+    future: ' Está prevista la conexión con el ERP, la sala de tintas y el almacén.', erp: 'ERP, tintas y almacén', soon: 'Próximamente',
+    jobs: 'trabajos', presets: 'ajustes', data: 'en directo',
+    server: ['En tu servidor, en tu imprenta.'], serverTall: ['En tu servidor,', 'en tu imprenta.'],
+  },
+  pt: {
+    pre: { title: 'Pré-impressão', lines: ['Os ficheiros PDF e CIP3 geram', 'os trabalhos com as suas tintas.'] },
+    off: { title: 'Máquinas offset', lines: ['O ColorLoop mede as folhas e', 'corrige as zonas de tinta.'] },
+    flx: { title: 'Flexografia e rótulos', lines: ['O DeltaOne mede cada tinta em', 'linha sem parar a máquina.'] },
+    ppl: { title: 'Equipa e clientes', lines: ['Produção em direto e documentos', 'do PPWR por trabalho.'] },
+    wide: 'O ColorConnect prepara os trabalhos na pré-impressão e reúne os dados das máquinas offset com ColorLoop e flexográficas com DeltaOne.',
+    tall: 'O ColorConnect liga a pré-impressão, as máquinas e as equipas.',
+    future: ' Está prevista a ligação ao ERP, à sala de tintas e ao armazém.', erp: 'ERP, tintas e armazém', soon: 'Brevemente',
+    jobs: 'trabalhos', presets: 'ajustes', data: 'em direto',
+    server: ['No seu servidor, na sua gráfica.'], serverTall: ['No seu servidor,', 'na sua gráfica.'],
+  },
   zh: {
     pre: { title: '印前', lines: ['将 PDF 和 CIP3 文件放入文件夹，', '系统自动生成工单和油墨清单。'] },
     off: { title: '胶印机', lines: ['ColorLoop 在控制台测量印张，', '根据结果调整墨键开度。'] },
@@ -179,8 +234,8 @@ function ErpGroup({ cx, cy, r, size, gap }: { cx: number; cy: number; r: number;
   );
 }
 
-export function ColorConnectDiagram({ erp = true, locale = 'en' }: { erp?: boolean; locale?: string }) {
-  const copy = locale === 'zh' || locale === 'th' ? diagrams[locale] : diagrams.en;
+export function ColorConnectDiagram({ erp = true, locale = 'en' }: { erp?: boolean; locale?: keyof typeof diagrams }) {
+  const copy = diagrams[locale];
   const dy = erp ? ERP_H : 0;
   return (
     <div className="ccd">

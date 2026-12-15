@@ -1,4 +1,5 @@
-// Existing page copy stays in English for routes without a full translation.
+import type { SiteLocale } from '@/lib/site-locales';
+
 const zh = {
   play: '播放', book: '预约演示', check: '免费检查印刷机兼容性',
   pitch: '随时掌握印厂动态',
@@ -91,6 +92,234 @@ const th: typeof zh = {
   closingBody: 'เราสาธิตการทำงานกับเครื่องพิมพ์และไฟล์ก่อนพิมพ์ของคุณ ColorConnect และ ColorLoop จัดจำหน่ายโดย Rutherford.fr และพัฒนาโดย Veoria',
 };
 
-export function colorConnectCopy(locale: string) {
-  return locale === 'zh' ? zh : locale === 'th' ? th : undefined;
+export const analysisCopy: Record<SiteLocale, string> = {
+  en: 'In the simulated Néroli offset run, the third color check is the first within tolerance, after 120 sheets. On the Menthe flexo run, compare the DeltaOne readings at 180 and 190 m/min to see why the operator returns to 180 m/min.',
+  fr: 'Dans la simulation offset Néroli, la troisième mesure est la première dans la tolérance, après 120 feuilles imprimées. En flexo, comparez les relevés DeltaOne du tirage Menthe à 180 et 190 m/min pour comprendre pourquoi le conducteur revient à 180 m/min.',
+  de: 'Beim simulierten Offsetauftrag Néroli liegt die dritte Messung nach 120 Druckbogen erstmals innerhalb der Toleranz. Vergleichen Sie beim Flexoauftrag Menthe die DeltaOne-Messwerte bei 180 und 190 m/min. Warum geht der Drucker auf 180 m/min zurück?',
+  it: 'Nella simulazione offset Néroli, la terza misurazione è la prima in tolleranza, dopo 120 fogli stampati. Per la commessa flexo Menthe, confronta i dati di DeltaOne a 180 e 190 m/min per capire perché lo stampatore torna a 180 m/min.',
+  es: 'En la simulación offset de Néroli, la tercera medición es la primera dentro de la tolerancia, tras imprimir 120 pliegos. En el trabajo flexográfico Menthe, compara las lecturas de DeltaOne a 180 y 190 m/min para ver por qué el operario vuelve a 180 m/min.',
+  pt: 'Na simulação offset de Néroli, a terceira medição é a primeira dentro da tolerância, após 120 folhas impressas. No trabalho de flexografia Menthe, compare as leituras do DeltaOne a 180 e 190 m/min para perceber por que razão o impressor volta aos 180 m/min.',
+  zh: '在 Néroli 胶印模拟中，印到第 120 张时进行的第三次测量首次达到公差要求。在 Menthe 柔印模拟中，对比印速为 180 和 190 米/分钟时的 DeltaOne 测量结果，了解机长为何将速度调回 180 米/分钟。',
+  th: 'ในงานออฟเซตจำลอง Néroli ผลวัดสีครั้งที่ 3 อยู่ในเกณฑ์เป็นครั้งแรกหลังพิมพ์ไป 120 แผ่น ส่วนงานเฟล็กโซ Menthe ลองเทียบผลวัดจาก DeltaOne ที่ 180 และ 190 เมตร/นาที เพื่อดูว่าทำไมช่างพิมพ์จึงลดความเร็วกลับมาที่ 180 เมตร/นาที',
+};
+
+const fr: typeof zh = {
+  play: 'Lire la vidéo', book: 'Réserver une démo', check: 'Vérifier gratuitement ma presse',
+  pitch: 'Votre atelier à portée de main.',
+  pitchIntro: 'Une alerte pendant la pause café. La presse est-elle en calage ou à l’arrêt pour un incident ? FX le vérifie sur sa tablette.',
+  pitchLabel: 'François-Xavier David présente ColorConnect en une minute',
+  portal: 'Un seul portail pour le prépresse, les presses et vos équipes.',
+  steps: [
+    { title: 'Au prépresse', text: 'Déposez vos fichiers dans un dossier. ColorConnect prépare le travail avec les encres et leurs taux de couverture.', alt: 'Travaux issus du prépresse avec visuels, plaques et consommation d’encre pour 1 000 feuilles' },
+    { title: 'Sur les presses', text: 'ColorLoop en offset, DeltaOne en flexo. Les préréglages partent vers les presses et les données de production remontent en direct.', alt: 'Corrections des vis d’encrage à chaque mesure sur une presse offset' },
+    { title: 'Avec vos équipes et vos clients', text: 'Vos équipes suivent les tirages sur tout écran. Vos clients disposent d’un lien sécurisé. Les justificatifs PPWR sont regroupés par travail.', alt: 'ColorConnect sur un iPhone' },
+  ],
+  security: 'Vos données restent dans l’imprimerie.',
+  securityBody: 'ColorConnect fonctionne sur votre serveur. Vous gardez la maîtrise de vos fichiers de production et de vos données clients.',
+  securityNote: 'Conçu en tenant compte du règlement européen sur la cyberrésilience (CRA).',
+  tour: 'La visite complète avec FX.',
+  tourIntro: 'Huit minutes pour découvrir l’écran de suivi de l’atelier. Choisissez un chapitre.',
+  tourLabel: 'Démonstration de ColorConnect par François-Xavier David en 8 min 35 s',
+  chapterTitle: 'Chapitres',
+  chapters: ['Toutes les presses sur un écran', 'État, vitesse et consommation en direct', 'Vue d’ensemble', 'Projets et scores par travail', 'Mesure en ligne en flexo', 'Une barre de contrôle par presse', 'Encres, supports et PPWR', 'Un système pour plusieurs sites'],
+  essentials: [
+    { title: 'Dans votre imprimerie', body: 'Un poste Windows ou un serveur. Vos fichiers de production et vos données clients restent chez vous.' },
+    { title: 'Dans votre navigateur', body: 'Au bureau ou dans l’atelier, sur tablette ou téléphone. Comptes, rôles et authentification à deux facteurs.' },
+    { title: 'En 8 langues', body: 'Français, anglais, allemand, espagnol, portugais, italien, chinois et thaï.' },
+  ],
+  group: 'Trois produits, un seul écran.',
+  groupIntro: 'ColorLoop et DeltaOne sont déjà connectés. PPWR Connect suivra.',
+  by: 'par', soon: 'Bientôt dans ColorConnect',
+  products: [
+    { body: 'Régulation de la couleur en boucle fermée sur les presses offset. ColorLoop prérègle les vis d’encrage et les corrige au pupitre.', link: 'Découvrir ColorLoop' },
+    { body: 'Contrôle couleur en ligne pour la flexo et l’étiquette. DeltaOne mesure chaque encre sans arrêter la presse.', link: 'Découvrir DeltaOne' },
+    { body: 'Un dossier par emballage pour documenter les exigences du règlement européen PPWR et la responsabilité élargie du producteur (REP).', link: 'Voir PPWR Connect' },
+  ],
+  questions: 'Questions sur ColorConnect',
+  faq: [
+    { q: 'ColorConnect mesure-t-il ou corrige-t-il la couleur ?', a: 'Non. ColorLoop prérègle et corrige l’encrage en offset feuille. DeltaOne mesure la couleur en ligne sur les presses flexo et étiquettes. ColorConnect prépare les dossiers et rassemble les données pour vos équipes.' },
+    { q: 'Quelles presses peut-on connecter ?', a: 'Les presses offset équipées de ColorLoop transmettent en direct les données de couleur et de production. Pour la flexo, nous vérifions la compatibilité de vos machines lors de l’étude du projet.' },
+    { q: 'ColorConnect certifie-t-il mes emballages ?', a: 'Non. Il utilise vos données de production pour préparer les justificatifs demandés par vos clients et la réglementation. Les modules disponibles dépendent de votre licence.' },
+    { q: 'Que faut-il pour installer ColorConnect ?', a: 'Un poste ou un serveur Windows dans l’imprimerie, un dossier où déposer les fichiers du prépresse et un navigateur sur chaque poste de consultation.' },
+  ],
+  closing: 'Essayez avec vos propres fichiers.',
+  closingBody: 'Une démonstration sur vos presses avec vos fichiers prépresse. Veoria développe ColorConnect et ColorLoop, commercialisés par Rutherford.fr.',
+};
+
+const de: typeof zh = {
+  play: 'Video abspielen', book: 'Demo buchen', check: 'Druckmaschine kostenlos prüfen lassen',
+  pitch: 'Die Druckerei immer im Blick.',
+  pitchIntro: 'Eine Meldung in der Kaffeepause. Wird die Maschine gerade eingerichtet oder liegt eine Störung vor? FX sieht auf dem Tablet nach.',
+  pitchLabel: 'François-Xavier David stellt ColorConnect in einer Minute vor',
+  portal: 'Ein Portal für Druckvorstufe, Maschinen und Team.',
+  steps: [
+    { title: 'In der Druckvorstufe', text: 'Aus den Dateien im Eingangsordner entstehen Aufträge mit Druckfarben und Flächendeckung.', alt: 'Aufträge aus der Druckvorstufe mit Motiv, Druckplatten und Farbverbrauch pro 1.000 Bogen' },
+    { title: 'An der Maschine', text: 'ColorLoop im Offsetdruck, DeltaOne im Flexodruck. Voreinstellungen gehen an die Maschine, Produktionsdaten kommen in Echtzeit zurück.', alt: 'Korrekturen der Farbzonen nach jeder Bogenmessung im Offsetdruck' },
+    { title: 'Für Team und Kunden', text: 'Ihr Team verfolgt die Aufträge an jedem Bildschirm, Kunden über einen sicheren Link. PPWR-Nachweise sind dem Auftrag zugeordnet.', alt: 'ColorConnect auf einem iPhone' },
+  ],
+  security: 'Ihre Daten bleiben in der Druckerei.',
+  securityBody: 'ColorConnect läuft auf Ihrem eigenen Server. Sie behalten die Kontrolle über Produktionsdateien und Kundendaten.',
+  securityNote: 'Die Anforderungen des EU Cyber Resilience Act (CRA) wurden bei der Entwicklung berücksichtigt.',
+  tour: 'Der Rundgang mit FX.',
+  tourIntro: 'In acht Minuten durch die Produktionsübersicht. Wählen Sie ein Kapitel.',
+  tourLabel: 'ColorConnect mit François-Xavier David in 8 Minuten und 35 Sekunden',
+  chapterTitle: 'Kapitel',
+  chapters: ['Alle Maschinen auf einem Bildschirm', 'Status, Geschwindigkeit und Verbrauch in Echtzeit', 'Produktionsübersicht', 'Projekte und Auftragsbewertungen', 'Inline-Messung im Flexodruck', 'Kontrollstreifen für jede Maschine', 'Farben, Bedruckstoffe und PPWR', 'Ein System für mehrere Standorte'],
+  essentials: [
+    { title: 'In Ihrer Druckerei', body: 'Ein Windows-Rechner oder Server genügt. Produktionsdateien und Kundendaten bleiben bei Ihnen.' },
+    { title: 'Im Browser', body: 'Im Büro und im Drucksaal, auf Tablet oder Smartphone. Benutzerkonten, Rollen und Zwei-Faktor-Authentifizierung.' },
+    { title: 'In 8 Sprachen', body: 'Deutsch, Englisch, Französisch, Spanisch, Portugiesisch, Italienisch, Chinesisch und Thai.' },
+  ],
+  group: 'Drei Produkte auf einem Bildschirm.',
+  groupIntro: 'ColorLoop und DeltaOne sind bereits angebunden. PPWR Connect folgt.',
+  by: 'von', soon: 'Demnächst in ColorConnect',
+  products: [
+    { body: 'Farbregelung im geschlossenen Regelkreis für den Offsetdruck. ColorLoop stellt die Farbzonen am Leitstand vor und korrigiert sie.', link: 'ColorLoop entdecken' },
+    { body: 'Inline-Farbkontrolle im Etiketten- und Flexodruck. DeltaOne misst jede Druckfarbe bei laufender Maschine.', link: 'DeltaOne entdecken' },
+    { body: 'Ein Datensatz pro Verpackung für die EU-Verpackungsverordnung (PPWR) und die erweiterte Herstellerverantwortung (EPR).', link: 'Zu PPWR Connect' },
+  ],
+  questions: 'Fragen zu ColorConnect',
+  faq: [
+    { q: 'Misst oder korrigiert ColorConnect die Farbe?', a: 'Nein. ColorLoop übernimmt die Farbvoreinstellung und die Korrekturen im Bogenoffsetdruck. DeltaOne misst inline im Flexo- und Etikettendruck. ColorConnect bereitet die Aufträge vor und führt die Produktionsdaten für Ihr Team zusammen.' },
+    { q: 'Welche Druckmaschinen lassen sich anbinden?', a: 'Offsetmaschinen mit ColorLoop liefern Farb- und Produktionsdaten in Echtzeit. Die Anbindung Ihrer Flexodruckmaschinen prüfen wir bei der Projektplanung.' },
+    { q: 'Zertifiziert ColorConnect meine Verpackungen?', a: 'Nein. ColorConnect hilft Ihnen, anhand Ihrer Produktionsdaten die von Kunden und Behörden geforderten Nachweise zusammenzustellen. Die verfügbaren Module hängen von Ihrer Lizenz ab.' },
+    { q: 'Was brauchen wir für die Installation?', a: 'Einen Windows-Rechner oder Server in der Druckerei, einen Ordner für die Dateien aus der Druckvorstufe und einen Browser an jedem Arbeitsplatz mit Zugriff.' },
+  ],
+  closing: 'Testen Sie ColorConnect mit eigenen Dateien.',
+  closingBody: 'Wir zeigen Ihnen ColorConnect an Ihren Maschinen mit Ihren Druckdaten. Veoria entwickelt ColorConnect und ColorLoop, Rutherford.fr übernimmt den Vertrieb.',
+};
+
+const it: typeof zh = {
+  play: 'Riproduci il video', book: 'Prenota una demo', check: 'Verifica gratis la compatibilità della macchina',
+  pitch: 'La tipografia a portata di mano.',
+  pitchIntro: 'Una segnalazione durante la pausa caffè. La macchina è in avviamento o c’è un problema? FX lo verifica dal tablet.',
+  pitchLabel: 'François-Xavier David presenta ColorConnect in un minuto',
+  portal: 'Un unico portale per prestampa, macchine e operatori.',
+  steps: [
+    { title: 'In prestampa', text: 'Dai file depositati in una cartella nascono le commesse con gli inchiostri e le relative coperture.', alt: 'Commesse create dai file di prestampa con grafica, lastre e consumo di inchiostro per 1.000 fogli' },
+    { title: 'Sulle macchine', text: 'ColorLoop per l’offset, DeltaOne per la flexo. Le macchine ricevono le preimpostazioni e inviano i dati in tempo reale.', alt: 'Correzioni delle zone di inchiostrazione a ogni misurazione su una macchina offset' },
+    { title: 'Per il team e i clienti', text: 'Il team segue le commesse su qualsiasi schermo, i clienti tramite un link sicuro. La documentazione PPWR è associata alla commessa.', alt: 'ColorConnect su un iPhone' },
+  ],
+  security: 'I dati rimangono in tipografia.',
+  securityBody: 'ColorConnect funziona sul tuo server. Mantieni il controllo dei file di produzione e dei dati dei clienti.',
+  securityNote: 'Progettato tenendo conto del regolamento europeo sulla ciberresilienza (CRA).',
+  tour: 'La visita completa con FX.',
+  tourIntro: 'Otto minuti per scoprire la schermata del reparto stampa. Scegli un capitolo.',
+  tourLabel: 'Dimostrazione di ColorConnect con François-Xavier David in 8 minuti e 35 secondi',
+  chapterTitle: 'Capitoli',
+  chapters: ['Tutte le macchine su un solo schermo', 'Stato, velocità e consumi in tempo reale', 'Panoramica della produzione', 'Progetti e punteggi per commessa', 'Misura in linea nella stampa flexo', 'Barre di controllo per ogni macchina', 'Inchiostri, supporti e PPWR', 'Un sistema per più stabilimenti'],
+  essentials: [
+    { title: 'Nella tua tipografia', body: 'Basta un PC o un server Windows. File di produzione e dati dei clienti restano in azienda.' },
+    { title: 'Nel browser', body: 'In ufficio o in reparto, su tablet o telefono. Account, ruoli e autenticazione a due fattori.' },
+    { title: 'In 8 lingue', body: 'Italiano, inglese, francese, tedesco, spagnolo, portoghese, cinese e thailandese.' },
+  ],
+  group: 'Tre prodotti su un unico schermo.',
+  groupIntro: 'ColorLoop e DeltaOne sono già collegati. PPWR Connect sarà il prossimo.',
+  by: 'di', soon: 'Prossimamente in ColorConnect',
+  products: [
+    { body: 'Controllo del colore a ciclo chiuso per la stampa offset. ColorLoop preimposta e corregge le zone di inchiostrazione al pulpito.', link: 'Scopri ColorLoop' },
+    { body: 'Controllo del colore in linea per la stampa flexo e di etichette. DeltaOne misura ogni inchiostro senza fermare la macchina.', link: 'Scopri DeltaOne' },
+    { body: 'Una scheda per ogni imballaggio per documentare i requisiti del regolamento europeo PPWR e la responsabilità estesa del produttore (EPR).', link: 'Vai a PPWR Connect' },
+  ],
+  questions: 'Domande su ColorConnect',
+  faq: [
+    { q: 'ColorConnect misura o corregge il colore?', a: 'No. ColorLoop preimposta e corregge l’inchiostrazione sulle macchine offset a foglio. DeltaOne misura in linea sulle macchine flexo e per etichette. ColorConnect prepara le commesse e riunisce i dati per il team.' },
+    { q: 'Quali macchine posso collegare?', a: 'Le macchine offset dotate di ColorLoop trasmettono in tempo reale i dati di colore e produzione. Per la flexo verifichiamo la compatibilità delle macchine in fase di progettazione.' },
+    { q: 'ColorConnect certifica i miei imballaggi?', a: 'No. Ti aiuta a preparare la documentazione richiesta dai clienti e dalla normativa a partire dai dati di produzione. I moduli disponibili dipendono dalla licenza.' },
+    { q: 'Cosa serve per l’installazione?', a: 'Un PC o un server Windows in tipografia, una cartella in cui depositare i file di prestampa e un browser su ogni postazione che deve accedere al sistema.' },
+  ],
+  closing: 'Provalo con i tuoi file.',
+  closingBody: 'Una demo sulle tue macchine con i tuoi file di prestampa. Veoria sviluppa ColorConnect e ColorLoop, distribuiti da Rutherford.fr.',
+};
+
+const es: typeof zh = {
+  play: 'Reproducir vídeo', book: 'Reservar una demo', check: 'Comprobar gratis la compatibilidad de mi máquina',
+  pitch: 'Tu imprenta al alcance de la mano.',
+  pitchIntro: 'Una alerta durante la pausa del café. ¿La máquina está en puesta a punto o hay un problema? FX lo comprueba en su tableta.',
+  pitchLabel: 'François-Xavier David presenta ColorConnect en un minuto',
+  portal: 'Un portal para preimpresión, máquinas y equipos.',
+  steps: [
+    { title: 'En preimpresión', text: 'Los archivos que depositas en una carpeta se convierten en trabajos con sus tintas y porcentajes de cobertura.', alt: 'Trabajos creados a partir de archivos de preimpresión con diseños, planchas y consumo de tinta por cada 1000 pliegos' },
+    { title: 'En las máquinas', text: 'ColorLoop para offset y DeltaOne para flexografía. Las máquinas reciben los preajustes y envían datos en tiempo real.', alt: 'Correcciones de las llaves de tinta en cada medición de una máquina offset' },
+    { title: 'Para tu equipo y tus clientes', text: 'Tu equipo sigue los trabajos desde cualquier pantalla y tus clientes mediante un enlace seguro. Cada trabajo reúne su documentación PPWR.', alt: 'ColorConnect en un iPhone' },
+  ],
+  security: 'Tus datos se quedan en la imprenta.',
+  securityBody: 'ColorConnect funciona en tu propio servidor. Conservas el control de los archivos de producción y los datos de tus clientes.',
+  securityNote: 'Diseñado teniendo en cuenta el Reglamento Europeo de Ciberresiliencia (CRA).',
+  tour: 'El recorrido completo con FX.',
+  tourIntro: 'Ocho minutos para conocer la pantalla de seguimiento del taller. Elige un capítulo.',
+  tourLabel: 'Demostración de ColorConnect con François-Xavier David en 8 minutos y 35 segundos',
+  chapterTitle: 'Capítulos',
+  chapters: ['Todas las máquinas en una pantalla', 'Estado, velocidad y consumo en directo', 'Resumen de la producción', 'Proyectos y puntuación por trabajo', 'Medición en línea en flexografía', 'Barras de control para cada máquina', 'Tintas, soportes y PPWR', 'Un sistema para varias plantas'],
+  essentials: [
+    { title: 'En tu imprenta', body: 'Un ordenador o servidor Windows. Los archivos de producción y los datos de tus clientes se quedan en tu empresa.' },
+    { title: 'En el navegador', body: 'En la oficina o en el taller, desde la tableta o el móvil. Cuentas, roles y autenticación de dos factores.' },
+    { title: 'En 8 idiomas', body: 'Español, inglés, francés, alemán, portugués, italiano, chino y tailandés.' },
+  ],
+  group: 'Tres productos en una pantalla.',
+  groupIntro: 'ColorLoop y DeltaOne ya están conectados. PPWR Connect será el siguiente.',
+  by: 'de', soon: 'Próximamente en ColorConnect',
+  products: [
+    { body: 'Control de color en bucle cerrado para offset. ColorLoop preajusta y corrige las llaves de tinta en la consola.', link: 'Descubre ColorLoop' },
+    { body: 'Control de color en línea para flexografía y etiquetas. DeltaOne mide cada tinta sin detener la máquina.', link: 'Descubre DeltaOne' },
+    { body: 'Un expediente por envase para documentar los requisitos del reglamento europeo PPWR y la responsabilidad ampliada del productor (RAP).', link: 'Visita PPWR Connect' },
+  ],
+  questions: 'Preguntas sobre ColorConnect',
+  faq: [
+    { q: '¿ColorConnect mide o corrige el color?', a: 'No. ColorLoop preajusta y corrige el entintado en offset de pliegos. DeltaOne mide en línea en máquinas de flexografía y etiquetas. ColorConnect prepara los trabajos y reúne los datos para tu equipo.' },
+    { q: '¿Qué máquinas se pueden conectar?', a: 'Las máquinas offset equipadas con ColorLoop transmiten datos de color y producción en tiempo real. En flexografía, comprobamos la compatibilidad de cada máquina al estudiar el proyecto.' },
+    { q: '¿ColorConnect certifica mis envases?', a: 'No. Te ayuda a preparar la documentación que exigen tus clientes y la normativa a partir de los datos de producción. Los módulos disponibles dependen de tu licencia.' },
+    { q: '¿Qué hace falta para instalarlo?', a: 'Un ordenador o servidor Windows en la imprenta, una carpeta para los archivos de preimpresión y un navegador en cada puesto que necesite acceso.' },
+  ],
+  closing: 'Pruébalo con tus archivos.',
+  closingBody: 'Una demostración en tus máquinas con tus archivos de preimpresión. Veoria desarrolla ColorConnect y ColorLoop, que comercializa Rutherford.fr.',
+};
+
+const pt: typeof zh = {
+  play: 'Reproduzir vídeo', book: 'Marcar uma demonstração', check: 'Verificar gratuitamente a compatibilidade da máquina',
+  pitch: 'A sua gráfica sempre à mão.',
+  pitchIntro: 'Um alerta durante a pausa para café. A máquina está em acerto ou há algum problema? O FX verifica no tablet.',
+  pitchLabel: 'François-Xavier David apresenta o ColorConnect num minuto',
+  portal: 'Um portal para a pré-impressão, as máquinas e as equipas.',
+  steps: [
+    { title: 'Na pré-impressão', text: 'Os ficheiros colocados numa pasta dão origem a trabalhos com as respetivas tintas e percentagens de cobertura.', alt: 'Trabalhos criados a partir de ficheiros de pré-impressão com artes-finais, chapas e consumo de tinta por 1000 folhas' },
+    { title: 'Nas máquinas', text: 'ColorLoop no offset e DeltaOne na flexografia. As máquinas recebem as pré-regulações e enviam os dados em tempo real.', alt: 'Correções das zonas de tinta em cada medição numa máquina offset' },
+    { title: 'Para a equipa e os clientes', text: 'A equipa acompanha os trabalhos em qualquer ecrã e os clientes através de uma ligação segura. Cada trabalho reúne a documentação do PPWR.', alt: 'ColorConnect num iPhone' },
+  ],
+  security: 'Os dados ficam na sua gráfica.',
+  securityBody: 'O ColorConnect funciona no seu próprio servidor. Mantém o controlo dos ficheiros de produção e dos dados dos clientes.',
+  securityNote: 'Desenvolvido tendo em conta o Regulamento Europeu da Ciberresiliência (CRA).',
+  tour: 'A visita completa com o FX.',
+  tourIntro: 'Oito minutos para conhecer o ecrã de acompanhamento da produção. Escolha um capítulo.',
+  tourLabel: 'Demonstração do ColorConnect por François-Xavier David em 8 minutos e 35 segundos',
+  chapterTitle: 'Capítulos',
+  chapters: ['Todas as máquinas num só ecrã', 'Estado, velocidade e consumo em direto', 'Visão geral da produção', 'Projetos e pontuações por trabalho', 'Medição em linha na flexografia', 'Barras de controlo para cada máquina', 'Tintas, suportes e PPWR', 'Um sistema para várias fábricas'],
+  essentials: [
+    { title: 'Na sua gráfica', body: 'Um computador ou servidor Windows. Os ficheiros de produção e os dados dos clientes ficam na sua empresa.' },
+    { title: 'No navegador', body: 'No escritório ou na produção, no tablet ou no telemóvel. Contas, funções e autenticação de dois fatores.' },
+    { title: 'Em 8 idiomas', body: 'Português, inglês, francês, alemão, espanhol, italiano, chinês e tailandês.' },
+  ],
+  group: 'Três produtos num só ecrã.',
+  groupIntro: 'O ColorLoop e o DeltaOne já estão ligados. Segue-se o PPWR Connect.',
+  by: 'de', soon: 'Brevemente no ColorConnect',
+  products: [
+    { body: 'Controlo de cor em circuito fechado para impressão offset. O ColorLoop pré-regula e corrige as zonas de tinta na consola.', link: 'Conheça o ColorLoop' },
+    { body: 'Controlo de cor em linha para flexografia e impressão de rótulos. O DeltaOne mede cada tinta sem parar a máquina.', link: 'Conheça o DeltaOne' },
+    { body: 'Um registo por embalagem para documentar os requisitos do regulamento europeu PPWR e a responsabilidade alargada do produtor (RAP).', link: 'Visite o PPWR Connect' },
+  ],
+  questions: 'Perguntas sobre o ColorConnect',
+  faq: [
+    { q: 'O ColorConnect mede ou corrige a cor?', a: 'Não. O ColorLoop pré-regula e corrige a tintagem no offset de folha. O DeltaOne mede em linha nas máquinas de flexografia e de rótulos. O ColorConnect prepara os trabalhos e reúne os dados para a sua equipa.' },
+    { q: 'Que máquinas é possível ligar?', a: 'As máquinas offset equipadas com o ColorLoop transmitem dados de cor e produção em tempo real. Na flexografia, verificamos a compatibilidade das máquinas durante o estudo do projeto.' },
+    { q: 'O ColorConnect certifica as minhas embalagens?', a: 'Não. Ajuda a preparar a documentação exigida pelos clientes e pela regulamentação a partir dos dados de produção. Os módulos disponíveis dependem da licença.' },
+    { q: 'O que é necessário para a instalação?', a: 'Um computador ou servidor Windows na gráfica, uma pasta para os ficheiros de pré-impressão e um navegador em cada posto que precise de acesso.' },
+  ],
+  closing: 'Experimente com os seus ficheiros.',
+  closingBody: 'Uma demonstração nas suas máquinas com os seus ficheiros de pré-impressão. A Veoria desenvolve o ColorConnect e o ColorLoop, comercializados pela Rutherford.fr.',
+};
+
+const localizedCopy: Record<Exclude<SiteLocale, 'en'>, typeof zh> = { fr, de, it, es, pt, zh, th };
+
+export function colorConnectCopy(locale: SiteLocale) {
+  return locale === 'en' ? undefined : localizedCopy[locale];
 }
