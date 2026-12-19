@@ -46,4 +46,11 @@ for (const patch of [
   assert.equal(parse({ ...draft, ...patch }), null);
 }
 assert.equal(parse({ ...action, action: 'prepare' }), null);
+const prepare = { id, brand: 'V', action: 'prepare', revision: 1, asOf: '2026-03-01T10:00:00Z' };
+assert.deepEqual(parse(prepare), prepare);
+const scoped = { ...prepare, audienceRevision: '0abc'.repeat(16) };
+assert.deepEqual(parse(scoped), scoped);
+for (const audienceRevision of [null, 1, 'x'.repeat(64), 'a'.repeat(63), 'a'.repeat(65)]) {
+  assert.equal(parse({ ...prepare, audienceRevision }), null);
+}
 console.log('Campaign commands, input limits and LinkedIn review passed');

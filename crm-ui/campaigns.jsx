@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Sequence, personalize } from './sequence';
+import { DealNumber, dealRoleChoices, partyOptions } from './contacts';
 import './campaigns.css';
 
 const brands = { R: 'Rutherford', V: 'VEORIA' };
@@ -23,9 +24,12 @@ const errors = {
 };
 const fields = {
   kind: 'Profil',
-  role: 'Rôle',
-  distributor: 'Distributeur',
-  reseller: 'Revendeur',
+  role: 'Rôle Pipedrive',
+  dealRole: 'Rôle dans l’affaire',
+  viaParty: 'Partenaire de l’affaire',
+  linkedDeal: 'Affaire',
+  distributor: 'Distributeur Pipedrive',
+  reseller: 'Revendeur Pipedrive',
   country: 'Pays',
   language: 'Langue',
   product: 'Produit',
@@ -38,6 +42,7 @@ const fields = {
   assignment: 'Attribution',
 };
 const choices = {
+  dealRole: dealRoleChoices,
   role: {
     end: 'Client final',
     distributor: 'Distributeur',
@@ -203,13 +208,16 @@ function Pages({ page, total, set }) {
     </div>
   ) : null;
 }
-function Tags({ filters, remove }) {
+function Tags({ filters, remove, partners }) {
   return (
     <div className="cp-tags">
       {Object.entries(filters)
         .filter(([, v]) => v)
         .map(([k, v]) => {
-          const label = fields[k] + ' · ' + (choices[k]?.[v] || v);
+          const label =
+            k === 'linkedDeal'
+              ? 'Affaire #' + v
+              : fields[k] + ' · ' + (k === 'viaParty' ? partners[v] : choices[k]?.[v] || v);
           return remove ? (
             <button key={k} type="button" aria-label={'Retirer ' + label} onClick={() => remove(k)}>
               {label} ×
@@ -224,6 +232,7 @@ function Tags({ filters, remove }) {
 function Target({ brand, filters, update, preview, page, setPage, index, setIndex, version }) {
   const { data: source } = useQuery({ brand }, 'contacts', version);
   const options = source?.facets || {};
+  const partners = partyOptions(options.viaParty, brand === 'A', filters.viaParty);
   const { data: p, error } = preview;
   function change(k, v) {
     const next = { ...filters, [k]: v };
@@ -238,7 +247,13 @@ function Target({ brand, filters, update, preview, page, setPage, index, setInde
         <small>Abonnés Pipedrive · Adresses uniques</small>
       </div>
       <div className="cp-fields">
+        <label>
+          Numéro d’affaire
+          <DealNumber value={filters.linkedDeal} change={change} />
+        </label>
         {[
+          'dealRole',
+          'viaParty',
           'kind',
           'role',
           'distributor',
@@ -249,9 +264,12 @@ function Target({ brand, filters, update, preview, page, setPage, index, setInde
           'product',
           'hasLinkedin',
         ].map((k) => {
-          const list = choices[k]
-            ? Object.entries(choices[k])
-            : (options[k] || []).filter(Boolean).map((v) => [v, v]);
+          const list =
+            k === 'viaParty'
+              ? Object.entries(partners)
+              : choices[k]
+                ? Object.entries(choices[k])
+                : (options[k] || []).filter(Boolean).map((v) => [v, v]);
           return (
             <label key={k}>
               {fields[k]}
@@ -270,7 +288,7 @@ function Target({ brand, filters, update, preview, page, setPage, index, setInde
           );
         })}
       </div>
-      <Tags filters={filters} remove={(k) => change(k, '')} />
+      <Tags filters={filters} partners={partners} remove={(k) => change(k, '')} />
       <Stats
         values={[
           ['Sélection', p?.total],
@@ -316,6 +334,7 @@ function Plan({ model, brand, save, prepare, busy, version, dirty, mark }) {
     [confirm, C] = useState(false);
   const preview = useQuery({ brand, action: 'preview', filters, page }, 'campaigns', version);
   const p = preview.data;
+  const previewKey = p && JSON.stringify([p.asOf, p.audienceRevision, version]);
   const pageTo = (n) => {
     P(n);
     S(0);
@@ -386,7 +405,7 @@ function Plan({ model, brand, save, prepare, busy, version, dirty, mark }) {
             <button className="secondary" disabled={busy || !name.trim()} onClick={save}>
               Enregistrer
             </button>
-            <button className="primary" disabled={!ready || busy} onClick={() => C(true)}>
+            <button className="primary" disabled={!ready || busy} onClick={() => C(previewKey)}>
               Préparer les actions
             </button>
           </div>
@@ -398,7 +417,7 @@ function Plan({ model, brand, save, prepare, busy, version, dirty, mark }) {
               : 'Enregistre le brouillon pour pouvoir préparer les actions.'}
           </small>
         )}
-        {confirm && ready && (
+        {confirm && confirm === previewKey && ready && (
           <div className="cp-note">
             <b>
               Créer le suivi de {quantity(p.eligible, 'contact')} chez {brands[brand]} ?
@@ -411,7 +430,7 @@ function Plan({ model, brand, save, prepare, busy, version, dirty, mark }) {
               <button className="secondary" onClick={() => C(false)}>
                 Annuler
               </button>
-              <button disabled={busy} className="primary" onClick={() => prepare(p.asOf)}>
+              <button disabled={busy} className="primary" onClick={() => prepare(p.asOf, p.audienceRevision)}>
                 Créer les tâches sans envoyer
               </button>
             </div>
@@ -634,13 +653,16 @@ function Task({ row, model, operate, busy, live }) {
   );
 }
 function Follow({ detail: d, page, setPage, operate, busy }) {
+  const { company, filters } = d.campaign;
+  const { data: source } = useQuery(filters.viaParty ? { brand: company } : null, 'contacts');
+  const partners = partyOptions(source?.facets?.viaParty, company === 'A', filters.viaParty);
   const [chosen, select] = useState(null);
   const row = d.rows.find((x) => x.person === chosen) || d.rows[0];
   const live = d.fresh && Date.now() - Date.parse(d.asOf) < 75 * 60000;
   return (
     <>
       <section className="panel cp-box">
-        <Tags filters={d.campaign.filters} />
+        <Tags filters={filters} partners={partners} />
         <Stats
           values={[
             ['Contacts', d.total],
@@ -707,6 +729,11 @@ export function Campaigns({ b, seed, chooseBrand, dirtyRef }) {
     [note, N] = useState(''),
     [dirty, F] = useState(false),
     [archiving, A] = useState(false);
+  useEffect(() => {
+    const refresh = () => V((n) => n + 1);
+    window.addEventListener('crm-parties-updated', refresh);
+    return () => window.removeEventListener('crm-parties-updated', refresh);
+  }, []);
   const lock = useRef(false);
   const { data: list, error: loadError } = useQuery(
     b !== 'A' && !model ? { brand: b, action: 'list' } : null,
@@ -987,7 +1014,7 @@ export function Campaigns({ b, seed, chooseBrand, dirtyRef }) {
             brand={b}
             busy={busy}
             save={() => operate('save', { name: model.name, steps: model.steps, filters: model.filters })}
-            prepare={(asOf) => operate('prepare', { asOf })}
+            prepare={(asOf, audienceRevision) => operate('prepare', { asOf, audienceRevision })}
           />
         </fieldset>
       ) : (

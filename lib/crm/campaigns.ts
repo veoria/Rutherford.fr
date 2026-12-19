@@ -62,6 +62,11 @@ export function campaignRequest(raw: unknown) {
     )
       return null;
     out.asOf = raw.asOf;
+    if (raw.audienceRevision !== undefined) {
+      if (typeof raw.audienceRevision !== 'string' || !/^[0-9a-f]{64}$/.test(raw.audienceRevision))
+        return null;
+      out.audienceRevision = raw.audienceRevision;
+    }
   }
   if (action === 'preview' || action === 'save') {
     if (!record(raw.filters) || 'brand' in raw.filters || 'page' in raw.filters) return null;

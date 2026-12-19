@@ -10,13 +10,50 @@ const roles = {
   other: 'Autre partenaire',
   review: 'À vérifier',
 };
+const dealRoleLabels = {
+  distributor: 'Distributeur',
+  reseller: 'Revendeur',
+  referrer: 'Apporteur d’affaires',
+  direct: 'Client direct',
+  end: 'Client final',
+};
+export const dealRoleChoices = { ...dealRoleLabels, end: 'Client final (direct inclus)' };
 const assignments = { unassigned: 'À attribuer', assigned: 'Déjà attribuées' };
 const linkedinChoices = { 1: 'Avec profil LinkedIn', 0: 'Sans profil LinkedIn' };
 const brands = { R: 'Rutherford', V: 'VEORIA' };
+// Resolve deal partners locally. Only the opaque key belongs in filters and campaign drafts.
+export function partyOptions(parties = [], dual = false, selected) {
+  const options = {};
+  const names = new Map();
+  const normalized = (p) => p.name?.trim().toLocaleLowerCase('fr');
+  for (const p of parties) {
+    const name = normalized(p);
+    names.set(name, (names.get(name) || 0) + 1);
+  }
+  function label({ name, role, entity, id, brand }) {
+    const identify = !name?.trim() || names.get(normalized({ name })) > 1;
+    return [
+      name?.trim(),
+      dealRoleLabels[role],
+      identify && (entity === 'person' ? 'Personne' : 'Organisation') + ' #' + id,
+      dual && brands[brand],
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  }
+  for (const party of parties) options[party.key] = label(party);
+  if (selected && !Object.hasOwn(options, selected)) {
+    const [brand, role, entity, id] = selected.split(':');
+    options[selected] = label({ brand, role, entity, id });
+  }
+  return options;
+}
 const fields = {
   assignment: ['Attribution à une société', 'Toutes les fiches'],
   kind: ['Profil', 'Tous les profils'],
-  role: ['Rôle', 'Tous les rôles'],
+  role: ['Rôle Pipedrive', 'Rôle Pipedrive'],
+  dealRole: ['Rôle dans l’affaire', 'Rôle dans l’affaire'],
+  viaParty: ['Partenaire de l’affaire', 'Partenaire de l’affaire'],
   distributor: ['Distributeur', 'Tous les distributeurs'],
   reseller: ['Revendeur', 'Tous les revendeurs'],
   country: ['Pays', 'Tous les pays'],
@@ -42,6 +79,11 @@ const stamp = new Intl.DateTimeFormat('fr-FR', {
 function useContacts(params) {
   const [result, setResult] = useState(null);
   const [attempt, retry] = useState(0);
+  useEffect(() => {
+    const refresh = () => retry((n) => n + 1);
+    window.addEventListener('crm-parties-updated', refresh);
+    return () => window.removeEventListener('crm-parties-updated', refresh);
+  }, []);
   const body = JSON.stringify(
     Object.fromEntries(Object.entries(params).filter(([, v]) => v !== '' && v != null)),
   );
@@ -112,12 +154,27 @@ function Feedback({ error, retry }) {
 
 function Filter({ field, value = '', choices = [], change }) {
   const [title, empty] = fields[field];
-  const labels = { kind: kinds, assignment: assignments, role: roles, hasLinkedin: linkedinChoices }[field];
+  const labels = {
+    kind: kinds,
+    assignment: assignments,
+    role: roles,
+    dealRole: dealRoleChoices,
+    viaParty: choices,
+    hasLinkedin: linkedinChoices,
+  }[field];
   const options = labels ? Object.keys(labels) : choices.filter(Boolean);
   const display = (v) => (labels ? labels[v] : v);
   return (
-    <label className="select" data-active={!!value}>
-      <span className="cut">{value ? display(value) : empty}</span>
+    <label
+      className="select"
+      data-active={!!value}
+      data-filter={field}
+      title={field === 'viaParty' && value ? display(value) : undefined}
+    >
+      <span className="cut">
+        {value && field === 'role' && 'Pipedrive · '}
+        {value ? display(value) : empty}
+      </span>
       <Icon name="down" />
       <select aria-label={title} value={value} onChange={(event) => change(field, event.target.value)}>
         <option value="">{empty}</option>
@@ -132,12 +189,98 @@ function Filter({ field, value = '', choices = [], change }) {
   );
 }
 
+export function DealNumber({ value, change }) {
+  return (
+    <input
+      className="people-deal-number"
+      type="text"
+      inputMode="numeric"
+      aria-label="Numéro d’affaire"
+      autoComplete="off"
+      placeholder="N° d’affaire"
+      value={value || ''}
+      onChange={(event) => {
+        const input = event.currentTarget;
+        const next = input.value.trim();
+        if (next && (!/^[1-9]\d{0,15}$/.test(next) || !Number.isSafeInteger(Number(next)))) {
+          input.setCustomValidity('Indique le numéro de l’affaire en chiffres, sans préfixe.');
+          input.reportValidity();
+          input.setCustomValidity('');
+          return;
+        }
+        change('linkedDeal', next);
+      }}
+    />
+  );
+}
+
 function Role({ role }) {
   if (!Object.hasOwn(roles, role)) return null;
   return (
-    <span className="person-role" data-role={role}>
+    <span className="person-role" data-role={role} title={'Rôle Pipedrive · ' + roles[role]}>
       {roles[role]}
     </span>
+  );
+}
+
+function ConfirmedRoles({ links, b, openDeal }) {
+  if (!Array.isArray(links)) return null;
+  const deals = new Map();
+  for (const link of links) {
+    const { brand, deal, role, entity } = link || {};
+    if (
+      !Object.hasOwn(brands, brand) ||
+      (b !== 'A' && b !== brand) ||
+      !Number.isSafeInteger(deal) ||
+      deal < 1 ||
+      !Object.hasOwn(dealRoleLabels, role) ||
+      !['person', 'org'].includes(entity)
+    )
+      continue;
+    const key = brand + '-' + deal;
+    if (!deals.has(key)) deals.set(key, { brand, deal, person: new Set(), org: new Set() });
+    deals.get(key)[entity].add(role);
+  }
+  if (!deals.size) return null;
+  return (
+    <section className="person-deals" aria-label="Rôles confirmés par affaire">
+      <strong>Rôles confirmés par affaire</strong>
+      <ul>
+        {[...deals.values()]
+          .sort((a, b) => b.deal - a.deal)
+          .map((entry) => (
+            <li key={entry.brand + '-' + entry.deal}>
+              <div className="person-deal-heading">
+                <span>{brands[entry.brand]}</span>
+                {typeof openDeal === 'function' ? (
+                  <button
+                    type="button"
+                    className="all"
+                    aria-label={'Ouvrir l’affaire #' + entry.deal + ' · ' + brands[entry.brand]}
+                    onClick={() => openDeal(entry.deal)}
+                  >
+                    Affaire #{entry.deal} <Icon name="next" size={14} />
+                  </button>
+                ) : (
+                  <b>Affaire #{entry.deal}</b>
+                )}
+              </div>
+              {['person', 'org'].map((entity) =>
+                entry[entity].size ? (
+                  <div key={entity} className="person-deal-roles">
+                    <small>{entity === 'person' ? 'Contact' : 'Organisation'}</small>
+                    {Object.entries(dealRoleLabels)
+                      .filter(([role]) => entry[entity].has(role))
+                      .map(([role, title]) => (
+                        <span key={role}>{title}</span>
+                      ))}
+                  </div>
+                ) : null,
+              )}
+            </li>
+          ))}
+      </ul>
+    </section>
   );
 }
 
@@ -225,7 +368,7 @@ function CopyEmail({ email }) {
   );
 }
 
-function Detail({ person, openOrg }) {
+function Detail({ person, b, openOrg, openDeal }) {
   const profile =
     typeof person.linkedin === 'string' &&
     /^https:\/\/www\.linkedin\.com\/in\/[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,98}[a-zA-Z0-9])?$/.test(person.linkedin);
@@ -260,8 +403,13 @@ function Detail({ person, openOrg }) {
     <div className="person-info">
       <div className="person-title">
         <strong>{person.name || 'Contact sans nom'}</strong>
-        <Role role={person.role} />
+        {Object.hasOwn(roles, person.role) && (
+          <span className="person-inferred">
+            Rôle Pipedrive <Role role={person.role} />
+          </span>
+        )}
       </div>
+      <ConfirmedRoles links={person.dealRoles} b={b} openDeal={openDeal} />
       <Channel person={person} />
       <dl>
         {fields
@@ -289,7 +437,7 @@ function Detail({ person, openOrg }) {
   );
 }
 
-function People({ rows, openOrg, compact = false, dual = false }) {
+function People({ rows, b, openOrg, openDeal, compact = false, dual = false }) {
   const [selected, select] = useState(null);
   const prefix = useId();
   const hasRoles = rows.some((person) => Object.hasOwn(roles, person.role));
@@ -301,7 +449,7 @@ function People({ rows, openOrg, compact = false, dual = false }) {
           <span>Organisation</span>
           {dual && <span>Société</span>}
           <span className="person-locale">Pays et langue</span>
-          <span className="person-type">{hasRoles ? 'Profil et rôle' : 'Profil'}</span>
+          <span className="person-type">{hasRoles ? 'Profil Pipedrive' : 'Profil'}</span>
           <span>Statut marketing</span>
           <span />
         </div>
@@ -383,7 +531,7 @@ function People({ rows, openOrg, compact = false, dual = false }) {
             </button>
             {expanded && (
               <div id={id}>
-                <Detail person={person} openOrg={openOrg} />
+                <Detail person={person} b={b} openOrg={openOrg} openDeal={openDeal} />
               </div>
             )}
           </div>
@@ -393,7 +541,7 @@ function People({ rows, openOrg, compact = false, dual = false }) {
   );
 }
 
-function ContactList({ b, orgId, openOrg, dual, initialFilters, onCampaign }) {
+function ContactList({ b, orgId, openOrg, openDeal, dual, initialFilters, onCampaign }) {
   const [filters, setFilters] = useState(() => {
     const { brand, page, audience, ...selection } = initialFilters || {};
     return { ...selection, orgId: orgId ?? selection.orgId };
@@ -430,6 +578,9 @@ function ContactList({ b, orgId, openOrg, dual, initialFilters, onCampaign }) {
     filters.distributor ||
     filters.reseller;
   const selected = advanced.filter((k) => filters[k]);
+  const partners = partyOptions(result.facets.viaParty, b === 'A', filters.viaParty);
+  const selectedDeals = ['dealRole', 'viaParty', 'linkedDeal'].filter((k) => filters[k]);
+  const selectedCount = selected.length + selectedDeals.length;
   const hasFilters = Object.values(filters).some(Boolean) || !!text;
   function change(field, value) {
     setFilters((prev) => ({
@@ -454,7 +605,13 @@ function ContactList({ b, orgId, openOrg, dual, initialFilters, onCampaign }) {
     list.current?.scrollIntoView({ block: 'start' });
   }
   const filter = (k) => (
-    <Filter key={k} field={k} change={change} choices={result.facets[k]} value={filters[k]} />
+    <Filter
+      key={k}
+      field={k}
+      change={change}
+      choices={k === 'viaParty' ? partners : result.facets[k]}
+      value={filters[k]}
+    />
   );
   const audienceHint =
     'L’audience regroupe les adresses uniques des abonnés Pipedrive après contrôle des e-mails. Vérifie l’accord pour chaque société avant tout envoi.';
@@ -550,11 +707,12 @@ function ContactList({ b, orgId, openOrg, dual, initialFilters, onCampaign }) {
             <circle cx="8.5" cy="7" r="2.5" />
             <circle cx="15.5" cy="17" r="2.5" />
           </svg>
-          Filtres {selected.length > 0 && <b>{selected.length}</b>}
+          Filtres {selectedCount > 0 && <b>{selectedCount}</b>}
         </button>
       </div>
       {channels && (
-        <div className="people-channel" role="group" aria-label="Circuit commercial">
+        <div className="people-channel" role="group" aria-label="Circuit commercial Pipedrive">
+          <small>Pipedrive</small>
           {filter('distributor')}
           <Icon name="next" />
           {filter('reseller')}
@@ -588,6 +746,12 @@ function ContactList({ b, orgId, openOrg, dual, initialFilters, onCampaign }) {
         </div>
       )}
       <div className="people-more" id={suffix} hidden={!more}>
+        <div className="people-deal-filters" role="group" aria-label="Rôles confirmés par affaire">
+          <strong>Affaires</strong>
+          {filter('dealRole')}
+          {filter('viaParty')}
+          <DealNumber value={filters.linkedDeal} change={change} />
+        </div>
         {advanced.map(filter)}
       </div>
       <div className="people-summary">
@@ -600,6 +764,27 @@ function ContactList({ b, orgId, openOrg, dual, initialFilters, onCampaign }) {
             <Icon name="close" size={14} />
           </button>
         )}
+        {selectedDeals.map((key) => {
+          const label =
+            key === 'linkedDeal'
+              ? 'Affaire #' + filters.linkedDeal
+              : key === 'viaParty'
+                ? 'Affaire · ' + partners[filters.viaParty]
+                : 'Rôle confirmé · ' + dealRoleChoices[filters.dealRole];
+          return (
+            <button
+              type="button"
+              key={key}
+              data-filter={key}
+              title={label}
+              aria-label={'Retirer ' + label}
+              onClick={() => change(key, '')}
+            >
+              <span className="cut">{label}</span>
+              <Icon name="close" size={14} />
+            </button>
+          );
+        })}
         {!more &&
           selected.map((k) => (
             <button key={k} onClick={() => change(k, '')}>
@@ -630,7 +815,7 @@ function ContactList({ b, orgId, openOrg, dual, initialFilters, onCampaign }) {
         {!data ? (
           <Feedback error={busy ? null : result.error} retry={result.retry} />
         ) : data.rows.length ? (
-          <People rows={data.rows} openOrg={openOrg} dual={b === 'A'} />
+          <People rows={data.rows} b={b} openOrg={openOrg} openDeal={openDeal} dual={b === 'A'} />
         ) : (
           <div className="people-state">
             {audience ? 'Aucun contact dans cette audience.' : 'Aucun contact pour cette sélection.'}
@@ -679,7 +864,7 @@ export function Contacts(props) {
   return <ContactList key={JSON.stringify([props.b, props.orgId, props.initialFilters])} {...props} />;
 }
 
-export function OrgContacts({ b, orgId, showAll, showNetwork }) {
+export function OrgContacts({ b, orgId, showAll, showNetwork, openDeal }) {
   const { data, error, retry } = useContacts({ brand: b, orgId, page: 1 });
   return (
     <section className="people-org">
@@ -695,7 +880,7 @@ export function OrgContacts({ b, orgId, showAll, showNetwork }) {
       {!data ? (
         <Feedback error={error} retry={retry} />
       ) : data.rows.length ? (
-        <People key={b + '-' + orgId} compact rows={data.rows.slice(0, 3)} />
+        <People key={b + '-' + orgId} b={b} compact rows={data.rows.slice(0, 3)} openDeal={openDeal} />
       ) : (
         <p>Aucun contact rattaché à cette organisation.</p>
       )}
