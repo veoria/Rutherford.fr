@@ -1239,7 +1239,7 @@ function render(DATA) {
       .sort((a, b) => a.label.localeCompare(b.label, 'fr', { numeric: true }));
     return (
       <>
-        <Head sub="Catalogue Pennylane · Prix hors taxes dans la devise d’origine." />
+        <Head sub="Produits déjà facturés par la société sélectionnée · Prix HT dans la devise d’origine." />
         <div className="catalog-state">
           {companies.map((k) => {
             const catalog = catalogs.find((c) => c.company === k);
@@ -1249,7 +1249,9 @@ function render(DATA) {
                 <B b={k} tag />
                 {catalog ? (
                   <>
-                    <strong>{fmt(catalog.products.filter((p) => !p.archived).length)} produits actifs</strong>
+                    <strong>
+                      {fmt(catalog.products.filter((p) => !p.archived).length)} produits actifs déjà facturés
+                    </strong>
                     <p>
                       Dernier relevé le{' '}
                       {new Date(catalog.as_of).toLocaleString('fr-FR', {
@@ -1266,7 +1268,7 @@ function render(DATA) {
                     <p>
                       {configured
                         ? 'Le catalogue apparaîtra après la première synchronisation réussie.'
-                        : 'La connexion en lecture seule de cette société reste à configurer.'}
+                        : 'Lecture des produits et des factures clients à configurer dans Pennylane.'}
                     </p>
                   </>
                 )}

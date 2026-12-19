@@ -38,6 +38,12 @@ begin
   assert (select failed_at is not null and lease is null from rutherford_crm.jobs where source='pipedrive');
   uid:=(public.crm_sync_claim('products_R')->>'ticket')::uuid;
   cat:='{"company":"R","provider_id":33,"products":[{"id":10,"label":"Demo"}]}';
+  begin
+    perform public.crm_sync_finish('products_R',uid,cat);
+    assert false;
+  exception when check_violation then null; end;
+  assert (select count(*)=0 from rutherford_crm.catalogs);
+  cat:=jsonb_set(cat,'{products,0,invoiced}','true'::jsonb);
   assert public.crm_sync_finish('products_R',uid,cat);
   uid:=(public.crm_sync_claim('products_V')->>'ticket')::uuid;
   begin
