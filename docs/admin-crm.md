@@ -44,6 +44,16 @@ Le champ Pipedrive Distributor contient un identifiant d’organisation. Le rôl
 
 Pour Rutherford, la règle Afrique du Sud complète les liens manquants avec Digital View lorsqu’il existe une seule organisation revendeur de ce nom. Un lien explicite vers un autre revendeur entraîne une vérification. Corriger les liens et étiquettes dans Pipedrive, puis attendre la synchronisation.
 
+### Campagnes
+
+Installer `20261220011500_crm_campaigns.sql` avec les droits privés avant de déployer le site. Cette version ne dispose d’aucun service d’envoi. Les invitations, messages, e-mails et appels sont effectués manuellement. Aucun accès aux boîtes de réception. Un clic sur « Réponse reçue » arrête les tâches de cette personne dans cette campagne. « Arrêter ce suivi » interrompt aussi la séquence pour cette personne. Aucun de ces clics ne modifie les abonnements de Pipedrive. Répercuter dans Pipedrive les demandes de désabonnement.
+
+Ouvrir **Campagnes** pour choisir un modèle ou partir de **Contacts → Préparer une campagne**. Les filtres s’appliquent à toutes les pages. Chaque campagne correspond à une seule société. L’aperçu indique le nombre d’abonnés retenus après dédoublonnage et les profils LinkedIn disponibles. Les brouillons et les tâches sont privés. Seuls les abonnés ayant une adresse e-mail éligible entrent dans cette première version, quel que soit le canal. Vérifier l’accord applicable au canal et à la société avant chaque prise de contact. L’abonnement à la newsletter ne prouve pas l’accord pour LinkedIn.
+
+Le prénom provient du champ Pipedrive first_name. Le lien LinkedIn provient d’un profil individuel enregistré dans la fiche personne. Les URL en dehors du domaine attendu, ambiguës ou partagées entre plusieurs personnes sont écartées. Une campagne LinkedIn suggère le filtre « Avec profil ». Les profils ne sont ni visités ni enrichis automatiquement.
+
+Après avoir enregistré un brouillon, relire la sélection puis créer les tâches pour figer la séquence et les identifiants. Le suivi refuse une sélection périmée ou modifiée. Les changements de coordonnées ou de rattachement, les exclusions et les synchronisations datant de plus de 75 minutes bloquent la réalisation des tâches concernées. Pour LinkedIn, relire et valider le texte de chaque invitation ou message. Pour un message, confirmer aussi la mise en relation. Copier le texte validé, ouvrir le profil et effectuer l’envoi dans LinkedIn. La confirmation manuelle fait démarrer le délai de l’étape suivante. Une étape peut être passée. Les compteurs reposent sur les actions déclarées et ne mesurent ni la délivrabilité ni les ouvertures.
+
 ## Vérification
 
 Utiliser Node 24, npm et PostgreSQL 17. Lancer `npm ci`, `npm run test:crm`, `npm run test:reseller-activity`, `npm run test:console-email` et `npm run build`. Le script de précompilation produit la feuille de style, la police et le JavaScript sans données commerciales. Vérifier que les trois ressources répondent sous `/internal-crm/`, que le navigateur anonyme est redirigé vers la connexion, que la route de données refuse les requêtes sans session et que les autres domaines refusent le CRM.

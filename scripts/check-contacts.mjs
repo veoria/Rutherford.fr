@@ -68,6 +68,8 @@ const { contacts: rows, channels } = await collectContacts('example', fake);
 const pick = (n) => rows.find((r) => r.data.id === n);
 assert.equal(pick(10).data.kind, 'client');
 assert.equal(pick(10).data.eligible, true);
+assert.equal(pick(10).data.linkedin, '');
+assert.equal(pick(10).data.firstName, '');
 assert.equal(pick(11).brand, 'V');
 assert.equal(pick(11).data.eligible, false);
 assert.equal(pick(12).brand, 'U');
@@ -91,12 +93,16 @@ assert.deepEqual(
 );
 assert(!JSON.stringify(rows).includes('private note'));
 assert.equal(parseContactFilters({ brand: 'V', q: 'Éric  Dupont' }).q, 'eric dupont');
+assert.equal(parseContactFilters({ brand: 'R', hasLinkedin: '0' }).hasLinkedin, '0');
+assert.equal(parseContactFilters({ brand: 'V', hasLinkedin: '1' }).hasLinkedin, '1');
 for (const f of [
   {},
   { brand: 'U' },
   { brand: 'A', orgId: '-1' },
   { brand: 'R', page: 0 },
   { brand: 'V', all: true },
+  { brand: 'R', hasLinkedin: 'true' },
+  { brand: 'V', hasLinkedin: '2' },
   { brand: 'V', q: 'x'.repeat(250) },
 ])
   assert.equal(parseContactFilters(f), null);
@@ -193,3 +199,71 @@ assert.deepEqual(
 );
 assert.equal(batches[0].payload[0].data.name, 'Imprimerie 🎨');
 assert.equal(batches[2].expected, 601);
+
+const surfe = { is_custom_field: true, field_code: 'profile_link', field_name: 'LinkedIn URL (Surfe)' };
+const invalidUrls = [
+  null,
+  false,
+  'javascript:alert(1)',
+  'http://www.linkedin.com/in/sample',
+  'https://linkedin.com.example.org/in/sample',
+  'https://sales.linkedin.com/in/sample',
+  'https://linkedin.com@evil.example/in/sample',
+  'https://user:pass@linkedin.com/in/sample',
+  'https://www.linkedin.com:443/in/sample',
+  'https://www.linkedin.com/company/sample',
+  'https://www.linkedin.com/in/../in/sample',
+  'https://www.linkedin.com/in/sample/extra',
+  'https://www.linkedin.com/in/sample%2fother',
+  'https://www.linkedin.com/in/sample\u0000other',
+  'https://www.linkedin.com/in/' + 'a'.repeat(101),
+];
+const samples = [
+  {
+    first_name: '  Zoé  ',
+    custom_fields: { profile_link: ' https://fr.linkedin.com/in/test-01/?trk=remove#view ' },
+  },
+  { linkedin: 'https://linkedin.com/in/test-02/' },
+  { linkedin_url: 'https://www.linkedin.com/in/test-03#fragment' },
+  {
+    linkedin: 'https://linkedin.com/in/alpha',
+    custom_fields: { profile_link: 'https://linkedin.com/in/beta' },
+  },
+  {},
+  ...invalidUrls.map((profile_link) => ({ custom_fields: { profile_link } })),
+];
+const profileFixture = async (url, opts) => {
+  const endpoint = url.pathname.split('/').pop();
+  const response = (data) => Response.json({ success: true, data, additional_data: { next_cursor: null } });
+  if (endpoint === 'personFields') return response([...fields, surfe]);
+  if (endpoint === 'persons') {
+    assert.ok(url.searchParams.get('custom_fields').split(',').includes(surfe.field_code));
+    return response(samples.map((extra, i) => person(500 + i, 1, 'same@example.org', extra)));
+  }
+  if (endpoint === 'organizations') {
+    assert.ok(!url.searchParams.get('custom_fields').includes(surfe.field_code));
+    return response(data.organizations.map((o) => ({ ...o, linkedin: 'https://linkedin.com/in/wrong' })));
+  }
+  return fake(url, opts);
+};
+const imported = await collectContacts('example', profileFixture);
+assert.equal(imported.contacts[0].data.firstName, 'Zoé');
+assert.equal(imported.contacts[1].data.firstName, '');
+assert.deepEqual(
+  imported.contacts.slice(0, 3).map((row) => row.data.linkedin),
+  [1, 2, 3].map((n) => 'https://www.linkedin.com/in/test-0' + n),
+);
+assert.ok(imported.contacts.slice(3).every((row) => row.data.linkedin === ''));
+assert.ok(imported.channels.every((row) => !('linkedin' in row.data)));
+assert.equal(
+  Array.from(contactBatches(imported))[0].payload[0].data.linkedin,
+  'https://www.linkedin.com/in/test-01',
+);
+const fallback = await collectContacts('example', async (url, opts) => {
+  if (url.pathname.endsWith('/personFields')) return profileFixture(url, opts);
+  if (url.pathname.endsWith('/persons') && url.searchParams.get('custom_fields').includes(surfe.field_code))
+    return new Response(null, { status: 422 });
+  return fake(url, opts);
+});
+assert.ok(fallback.contacts.length && fallback.contacts.every((row) => row.data.linkedin === ''));
+console.log('Optional personal LinkedIn URLs, profile filters and supplied first names passed');
