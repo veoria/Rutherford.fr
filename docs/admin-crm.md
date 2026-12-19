@@ -24,6 +24,16 @@ Le catalogue d’une société ne retient que les identifiants de produits prés
 
 Le prix HT et la devise viennent de Pennylane. L’identifiant d’un produit reste propre à sa société. Aucun rapprochement automatique avec les codes ou les libellés de Pipedrive. Le nombre de lignes produit des affaires reste issu de Pipedrive.
 
+### Contacts et ciblage
+
+La tâche indépendante `/api/cron/crm-contacts` fonctionne toutes les 30 minutes. Installer la migration `20261220001500_crm_contacts.sql` avant son activation. Le traitement lit les personnes, les organisations, leurs champs et les rattachements aux affaires. Le remplacement de la liste complète est atomique. Une baisse supérieure à 10 % du nombre total de personnes bloque l’import. Vérifier `rutherford_crm.jobs` pour la source `contacts`. Le bouton de mise à jour des affaires ne force pas cette tâche.
+
+Une étiquette ou un produit explicitement associé à Rutherford ou VEORIA sur une personne et ses affaires directes déterminent son rattachement. En l’absence de ces indices, seule une organisation liée à une unique société permet de conclure. Les personnes sans correspondance claire sont accessibles dans **Toutes les entreprises → Contacts → À attribuer** aux seuls administrateurs habilités aux deux entreprises. Les contacts liés à un autre pipeline sans lien individuel avec les deux sociétés sont exclus. Un compte commun ne partage pas automatiquement toutes ses personnes.
+
+Le profil distingue les partenaires (revendeur, distributeur, OEM), les clients (affaire gagnée dans la société ou étiquette Customer sans ambiguïté), les prospects (affaire ou étiquette de prospection) et les autres contacts à qualifier. Les champs Produits indiquent des centres d’intérêt. La langue reprend le segment de campagne lorsqu’il existe. La recherche et les filtres restent dans le corps d’une requête privée POST. Les réponses se limitent à 30 fiches par page. Aucun contenu de note, historique de correspondance ni adresse secondaire n’est importé.
+
+L’audience potentielle retient les adresses principales valides et abonnées dans Pipedrive. Elle écarte les adresses signalées, les statuts contradictoires, les doublons et les fiches sans société. Les compteurs de clients, prospects et abonnés portent sur toute la sélection avant ce filtrage. Après 75 minutes sans synchronisation, le répertoire reste consultable et l’audience est suspendue. L’accord applicable à chaque marque et les exclusions doivent être vérifiés au moment de la campagne dans Pipedrive. Le CRM ne modifie aucun abonnement et n’envoie aucun e-mail.
+
 ## Vérification
 
 Utiliser Node 24, npm et PostgreSQL 17. Lancer `npm ci`, `npm run test:crm`, `npm run test:reseller-activity`, `npm run test:console-email` et `npm run build`. Le script de précompilation produit la feuille de style, la police et le JavaScript sans données commerciales. Vérifier que les trois ressources répondent sous `/internal-crm/`, que le navigateur anonyme est redirigé vers la connexion, que la route de données refuse les requêtes sans session et que les autres domaines refusent le CRM.

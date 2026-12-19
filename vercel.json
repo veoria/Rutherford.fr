@@ -1,5 +1,6 @@
 {
   "crons": [
+    { "path": "/api/cron/crm-contacts", "schedule": "16,46 * * * *" },
     { "path": "/api/cron/crm-sync", "schedule": "24,54 * * * *" },
     { "path": "/api/cron/storage-check", "schedule": "0 8 1 * *" },
     { "path": "/api/cron/partner-domains", "schedule": "0 4 * * *" },

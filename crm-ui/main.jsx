@@ -4,6 +4,7 @@ import { ViewSwitch } from '../components/reseller-print';
 import { PressSketch } from '../components/reseller-press';
 import { inkOrder } from '../lib/reseller-activity';
 import './styles.css';
+import { Contacts, OrgContacts } from './contacts';
 const node = document.getElementById('root');
 const root = createRoot(node);
 function sessionRequest(method) {
@@ -104,6 +105,7 @@ function render(DATA) {
     home: 'Vue d’ensemble',
     pipeline: 'Pipeline',
     org: 'Organisations',
+    contacts: 'Contacts',
     products: 'Produits',
     shared: 'Comptes communs',
     val: 'Console Validations',
@@ -114,6 +116,8 @@ function render(DATA) {
     home: 'M3 4a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v6H3ZM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
     pipeline: 'M3 4h4v11H3zM10 4h4v16h-4zM17 4h4v7h-4z',
     products: 'M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5',
+    contacts:
+      'M14 21v-2a6 6 0 0 0-12 0v2M12 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M16 3a4 4 0 0 1 0 8m1 3a6 6 0 0 1 5 6v1',
     org: 'M3 21h18M5 21V4q0-1 1-1h9v18m0-14h4v14M8 7h1m2 0h1M8 11h1m2 0h1M8 15h1m2 0h1M9 21v-3h2v3',
     shared: 'M14 12a6 6 0 1 1-12 0 6 6 0 0 1 12 0M22 12a6 6 0 1 1-12 0 6 6 0 0 1 12 0',
     val: 'M20 12v7q0 2-2 2H6q-2 0-2-2V6q0-2 2-2h8M9 11l3 3L22 4',
@@ -1380,6 +1384,12 @@ function render(DATA) {
           {state === 'pending' ? 'Actualisation…' : 'Actualiser depuis Pipedrive'} <I n="db" z={16} />
         </button>
         {state && state !== 'pending' && <p role="status">{state}</p>}
+        <h3>Contacts</h3>
+        <p>
+          Le répertoire se met à jour séparément toutes les 30 minutes. La langue vient du segment e-mail
+          Pipedrive lorsqu’il est renseigné. Les produits indiquent des centres d’intérêt. Les achats sont
+          suivis dans les affaires. Les fiches sans attribution restent hors des audiences.
+        </p>
         <h3>Périmètre</h3>
         <p>
           {fmt(ds.length)} affaires et {fmt(organisations.length)} organisations rattachées.{' '}
@@ -1432,8 +1442,9 @@ function render(DATA) {
     );
   }
   function OrgDetail({ o, all }) {
-    const { open, b } = useApp(),
+    const { open, b, showContacts } = useApp(),
       [scope, S] = useState(!all && b !== 'A' && o.bs.includes(b) ? b : 'A');
+    const contactScope = scope === 'A' && o.bs.length === 1 ? o.bs[0] : scope;
     const list = o.deals.filter((d) => scope === 'A' || scope === d.b);
     return (
       <div className="detail">
@@ -1469,6 +1480,7 @@ function render(DATA) {
             );
           })}
         </div>
+        <OrgContacts b={contactScope} orgId={o.id} showAll={() => showContacts(contactScope, o.id)} />
         <div className="line">
           <h2>Historique</h2>
           {o.common && (
@@ -1722,6 +1734,7 @@ function render(DATA) {
   function App() {
     const [page, P] = useState('home'),
       [b, Bs] = useState(scopes[0]),
+      [contactOrg, setContactOrg] = useState(null),
       [year, Y] = useState(String(current)),
       [c, C] = useState('EUR'),
       [menu, H] = useState(false),
@@ -1734,7 +1747,12 @@ function render(DATA) {
         T(false);
         S((s) => [...s, x]);
       };
-    function go(k) {
+    function showContacts(scope, orgId) {
+      Bs(scope);
+      go('contacts', orgId);
+    }
+    function go(k, orgId = null) {
+      setContactOrg(orgId);
       P(k);
       H(false);
       T(false);
@@ -1796,7 +1814,7 @@ function render(DATA) {
       </button>
     );
     return (
-      <ctx.Provider value={{ page, go, year, Y, b, brand, open, c, C }}>
+      <ctx.Provider value={{ page, go, showContacts, year, Y, b, brand, open, c, C }}>
         {menu && <button className="veil" aria-label="Fermer la navigation" onClick={() => H(false)} />}
         <aside className={menu ? 'visible' : ''}>
           <div className="logo">
@@ -1831,7 +1849,7 @@ function render(DATA) {
           </div>
           <nav>
             <h4>Commercial</h4>
-            {['home', 'pipeline', 'org', ...(dual ? ['shared'] : []), 'products'].map(nav)}
+            {['home', 'pipeline', 'org', 'contacts', ...(dual ? ['shared'] : []), 'products'].map(nav)}
             {scopes.includes('R') && (
               <>
                 <h4>Technique</h4>
@@ -1893,6 +1911,15 @@ function render(DATA) {
           <div key={page + b} className="canvas">
             {page === 'home' ? (
               <Dash />
+            ) : page === 'contacts' ? (
+              <Contacts
+                b={b}
+                dual={dual}
+                orgId={contactOrg}
+                openOrg={(id) => {
+                  if (orgs[id]) open({ o: orgs[id] });
+                }}
+              />
             ) : page === 'products' ? (
               <Products />
             ) : ['org', 'shared'].includes(page) ? (
@@ -1903,7 +1930,7 @@ function render(DATA) {
               <Machines val={page === 'val'} />
             )}
             <footer>
-              Rutherford CRM <span>·</span> Pipedrive du {stamp}{' '}
+              Rutherford CRM <span>·</span> Affaires du {stamp}{' '}
               <button onClick={() => open({ infoPage: true })}>
                 Sources et calculs <I n="info" z={14} />
               </button>
