@@ -67,6 +67,17 @@ begin
   assert public.crm_contacts_batch(uid,1,301,jsonb_build_array(jsonb_set(sample->0,'{data,id}','301')));
   assert (select count(*)=301 from rutherford_crm.contacts);
   assert (select count(*)=0 from rutherford_crm.contact_batches);
+  assert (select count(*)=301 from rutherford_crm.contacts where company='R');
+  -- Refresh a changed person, reassign another and retain all other keys.
+  update rutherford_crm.jobs set started_at=now()-interval '4 minutes' where source='contacts';
+  uid:=(public.crm_sync_claim('contacts')->>'ticket')::uuid;
+  sample:=jsonb_set(jsonb_set(sample,'{0,data,name}','"Nouveau"'),'{1,brand}','"V"');
+  assert public.crm_contacts_batch(uid,0,300,sample);
+  assert (select data->>'name'='Nouveau' from rutherford_crm.contacts where person=1);
+  assert (select company='V' from rutherford_crm.contacts where person=2);
+  assert (select count(*)=300 from rutherford_crm.contacts);
+  assert not exists(select from rutherford_crm.contacts where person=301);
+  assert position('delete from rutherford_crm.contacts;' in lower(pg_get_functiondef('public.crm_contacts_finish(uuid,jsonb)'::regprocedure)))=0;
   delete from auth.sessions;
   assert public.admin_crm_contacts(a,sid,'{"brand":"A"}') is null;
 end $$;
