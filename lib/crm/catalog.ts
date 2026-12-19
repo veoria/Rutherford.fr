@@ -17,12 +17,55 @@ export function catalogSources(env = process.env) {
   return sources;
 }
 
+type Resource = 'products' | 'customer_invoices' | `customer_invoices/${number}/invoice_lines`;
+const validId = (id: unknown): id is number => typeof id === 'number' && Number.isSafeInteger(id) && id > 0;
+const salesOnly = JSON.stringify(
+  ['draft', 'credit_note'].map((field) => ({ field, operator: 'eq', value: 'false' })),
+);
+
+// Only product IDs survive the invoice scan. Never retain invoice numbers, line labels,
+// amounts, customer details or upstream URLs, even in diagnostics.
 export async function readProducts(source: CatalogSource, call = fetch) {
-  const signal = AbortSignal.timeout(48000);
-  async function get(path: 'me' | 'products', cursor?: string) {
+  const signal = AbortSignal.timeout(68000);
+  const recent: number[] = [];
+  let includeLines = true;
+  type Line = { product?: { id?: number } | null };
+  type Invoice = {
+    id: number;
+    draft: boolean;
+    credit_note?: boolean;
+    credited_invoice?: unknown;
+    status: string;
+  };
+  type Product = {
+    id: number;
+    label: string;
+    reference: string;
+    unit: string;
+    currency: string;
+    price_before_tax: string;
+    archived_at?: string;
+  };
+  type Row<P> = P extends 'customer_invoices' ? Invoice : P extends 'products' ? Product : Line;
+  type Reply<P> = {
+    company?: { id: number };
+    items?: Row<P>[];
+    has_more?: boolean;
+    next_cursor?: string;
+    included?: { invoice_lines?: Record<number, { has_more: boolean; items: Line[] }> };
+  };
+  async function get<P extends 'me' | Resource>(
+    path: P,
+    params: Record<string, string> = {},
+  ): Promise<Reply<P>> {
     const url = new URL('https://app.pennylane.com/api/external/v2/' + path);
-    if (path === 'products') url.searchParams.set('limit', '100');
-    if (cursor) url.searchParams.set('cursor', cursor);
+    url.search = new URLSearchParams(params).toString();
+    if (recent.length === 24) {
+      const delay = recent.shift()! + 5100 - Date.now();
+      if (delay > 0) await new Promise((resolve) => setTimeout(resolve, delay));
+    }
+    signal.throwIfAborted();
+    recent.push(Date.now());
     const res = await call(url, {
       method: 'GET',
       cache: 'no-store',
@@ -30,39 +73,104 @@ export async function readProducts(source: CatalogSource, call = fetch) {
       signal,
       headers: { Authorization: 'Bearer ' + source.token, Accept: 'application/json' },
     });
+    if (params.include && (res.status === 400 || res.status === 422)) {
+      // The bulk inclusion is experimental. Preserve the filters on fallback.
+      includeLines = false;
+      const { include, ...plain } = params;
+      return get(path, plain);
+    }
     if (!res.ok) throw Error('Pennylane ' + res.status);
     return res.json();
   }
+  async function* pages<P extends Resource>(path: P, params: Record<string, string> = {}) {
+    const cursors = new Set<string>();
+    let cursor: string | undefined;
+    for (;;) {
+      const result = await get(path, {
+        limit: '100',
+        ...params,
+        ...(cursor ? { cursor } : {}),
+        ...(path === 'customer_invoices' && includeLines ? { include: 'invoice_lines' } : {}),
+      });
+      if (!Array.isArray(result?.items) || typeof result.has_more !== 'boolean')
+        throw Error('Incomplete Pennylane response');
+      yield { ...result, items: result.items };
+      if (!result.has_more) return;
+      cursor = result.next_cursor;
+      if (typeof cursor !== 'string' || !cursor || cursors.has(cursor))
+        throw Error('Missing Pennylane cursor');
+      cursors.add(cursor);
+    }
+  }
+
   const who = await get('me');
   if (who?.company?.id !== source.id) throw Error('Company mismatch');
-  const products = [],
-    ids = new Set<number>(),
-    cursors = new Set<string>();
-  let cursor: string | undefined;
-  for (let i = 0; i < 50; i++) {
-    const response = await get('products', cursor);
-    if (!Array.isArray(response.items) || typeof response.has_more !== 'boolean')
-      throw Error('Invalid catalog');
-    for (const p of response.items) {
-      if (!Number.isSafeInteger(p.id) || p.id < 1 || ids.has(p.id) || !clean(p.label))
-        throw Error('Invalid product');
-      ids.add(p.id);
-      products.push({
-        id: p.id,
-        label: clean(p.label, 240),
-        reference: clean(p.reference),
-        unit: clean(p.unit, 30),
-        currency: clean(p.currency, 3),
-        price: /^\d+(\.\d+)?$/.test(String(p.price_before_tax)) ? String(p.price_before_tax) : null,
-        archived: !!p.archived_at,
-      });
+  const used = new Set<number>();
+  function collect(lines: Line[]) {
+    for (const line of lines) {
+      if (line.product == null) continue; // Free-text lines cannot establish a product match.
+      if (!validId(line.product.id)) throw Error('Invalid invoice product');
+      used.add(line.product.id);
     }
-    if (!response.has_more) return { company: source.company, provider_id: source.id, products };
-    cursor = response.next_cursor;
-    if (!cursor || typeof cursor !== 'string' || cursors.has(cursor)) throw Error('Incomplete catalog');
-    cursors.add(cursor);
   }
-  throw Error('Catalog too large');
+  for await (const page of pages('customer_invoices', {
+    filter: salesOnly,
+    include_invoices_created_from_ledger_entries: 'true',
+  })) {
+    for (const invoice of page.items) {
+      if (!validId(invoice?.id) || typeof invoice.draft !== 'boolean')
+        throw Error('Invalid customer invoice');
+      if (
+        invoice.draft ||
+        invoice.credit_note ||
+        invoice.credited_invoice ||
+        invoice.status?.startsWith('estimate') ||
+        [
+          'draft',
+          'credit_note',
+          'cancelled',
+          'incomplete',
+          'proforma',
+          'shipping_order',
+          'purchasing_order',
+        ].includes(invoice.status)
+      )
+        continue;
+      const lines = page.included?.invoice_lines?.[invoice.id];
+      if (lines?.has_more === false && Array.isArray(lines.items)) {
+        collect(lines.items);
+      } else {
+        // Reread from the first line if the included block is missing or truncated.
+        for await (const batch of pages(`customer_invoices/${invoice.id}/invoice_lines`))
+          collect(batch.items);
+      }
+    }
+  }
+
+  const products = [],
+    ids = [...used].sort((a, b) => a - b);
+  for (let i = 0; i < ids.length; i += 50) {
+    const batch = ids.slice(i, i + 50);
+    const pending = new Set(batch);
+    const filter = JSON.stringify([{ field: 'id', operator: 'in', value: batch }]);
+    for await (const page of pages('products', { filter })) {
+      for (const p of page.items) {
+        if (!validId(p?.id) || !pending.delete(p.id) || !clean(p.label)) throw Error('Unexpected product');
+        products.push({
+          id: p.id,
+          invoiced: true,
+          label: clean(p.label, 240),
+          reference: clean(p.reference),
+          unit: clean(p.unit, 30),
+          currency: clean(p.currency, 3),
+          price: /^\d+(\.\d+)?$/.test(String(p.price_before_tax)) ? String(p.price_before_tax) : null,
+          archived: !!p.archived_at,
+        });
+      }
+    }
+    if (pending.size) throw Error('Incomplete product list');
+  }
+  return { company: source.company, provider_id: source.id, products };
 }
 
 // Recheck scope and current tenant even when a token has been removed or changed.
@@ -72,7 +180,7 @@ export function visibleCatalogs(
   rows: {
     company: Company;
     provider_id: number;
-    products: unknown[];
+    products: { invoiced?: boolean }[];
     as_of: string;
   }[],
 ) {
@@ -81,5 +189,9 @@ export function visibleCatalogs(
       (r) =>
         scopes.includes(r.company) && sources.some((s) => s.company === r.company && s.id === r.provider_id),
     )
-    .map(({ company, products, as_of }) => ({ company, products, as_of }));
+    .map(({ company, products, as_of }) => ({
+      company,
+      products: products.filter((p) => p?.invoiced === true),
+      as_of,
+    }));
 }

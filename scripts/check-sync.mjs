@@ -33,6 +33,14 @@ async function fake(url, opts) {
   if (url.host === 'app.pennylane.com') {
     assert.equal(opts.headers.Authorization, 'Bearer sample');
     if (url.pathname.endsWith('/me')) return Response.json({ company: { id: 77 } });
+    if (url.pathname.endsWith('/customer_invoices'))
+      return Response.json({
+        items: [{ id: 7, draft: false, status: 'paid' }],
+        has_more: false,
+        included: {
+          invoice_lines: { 7: { items: [{ product: { id: 1 } }, { product: { id: 2 } }], has_more: false } },
+        },
+      });
     const cursor = url.searchParams.has('cursor');
     return Response.json({
       has_more: !cursor,
@@ -105,3 +113,102 @@ try {
   console.error = log;
 }
 console.log('Scheduled sync and catalog isolation passed');
+
+async function invoicing(opts = {}) {
+  const calls = [];
+  const id = opts.veoria ? 6 : 1;
+  const tenant = opts.veoria ? { id: 78, company: 'V', token: 'v-sample' } : source;
+  const result = await readProducts(tenant, async (url, request) => {
+    assert.equal(url.origin, 'https://app.pennylane.com');
+    assert.equal(request.method, 'GET');
+    assert.equal(request.headers.Authorization, 'Bearer ' + tenant.token);
+    const endpoint = url.pathname.split('/').pop();
+    const cursor = url.searchParams.get('cursor');
+    const page = (items, extra = {}) => Response.json({ items, has_more: false, ...extra });
+    if (endpoint === 'me') return Response.json({ company: { id: tenant.id } });
+    if (endpoint === 'customer_invoices') {
+      if (opts.forbidden) return new Response(null, { status: 403 });
+      if (opts.empty) return page([]);
+      assert.deepEqual(
+        JSON.parse(url.searchParams.get('filter')),
+        ['draft', 'credit_note'].map((field) => ({ field, operator: 'eq', value: 'false' })),
+      );
+      if (opts.unsupported && url.searchParams.has('include')) return new Response(null, { status: 422 });
+      if (cursor)
+        return page([{ id: 88, draft: false, status: 'upcoming' }], {
+          included: {
+            invoice_lines: {
+              88: { has_more: true, next_url: 'https://example.invalid/', items: [{ product: { id: 555 } }] },
+            },
+          },
+        });
+      const invoice = { draft: false, status: 'paid', invoice_number: 'private reference' };
+      const rows = [
+        { ...invoice, id: 11 },
+        { ...invoice, id: 12, draft: true },
+        { ...invoice, id: 13, status: 'credit_note' },
+        { ...invoice, id: 14, credited_invoice: { id: 1 } },
+        { ...invoice, id: 15, status: 'cancelled' },
+        { ...invoice, id: 16, status: 'estimate_pending' },
+      ];
+      const lines = Object.fromEntries(
+        rows.map((r) => [
+          r.id,
+          {
+            has_more: false,
+            items: [{ product: { id: r.id === 11 ? id : 999 } }, { product: null, label: 'Same name' }],
+          },
+        ]),
+      );
+      return page(rows, {
+        has_more: true,
+        next_cursor: opts.broken ? null : 'second',
+        included: opts.unsupported ? undefined : { invoice_lines: lines },
+      });
+    }
+    if (endpoint === 'invoice_lines') {
+      if (url.pathname.endsWith('/11/invoice_lines')) return page([{ product: { id } }]);
+      assert(url.pathname.endsWith('/88/invoice_lines'));
+      return cursor
+        ? page([{ product: { id: 8 } }])
+        : page([{ product: { id } }], { has_more: true, next_cursor: 'lines2' });
+    }
+    assert.equal(endpoint, 'products');
+    const filter = JSON.parse(url.searchParams.get('filter'));
+    assert.deepEqual(filter, [{ field: 'id', operator: 'in', value: [id, 8] }]);
+    calls.push(endpoint);
+    return page(
+      [id, 8, ...(opts.unrelated ? [9] : [])].map((i) => ({
+        id: i,
+        label: 'Same name',
+        reference: 'DUPLICATE',
+        archived_at: i === 8 ? '2025-01-01' : null,
+      })),
+    );
+  });
+  assert.equal(calls.length, opts.empty ? 0 : 1);
+  assert(!JSON.stringify(result).includes('private reference'));
+  return result.products.map((p) => [p.id, p.invoiced, p.archived]);
+}
+assert.deepEqual(await invoicing(), [
+  [1, true, false],
+  [8, true, true],
+]);
+assert.deepEqual(await invoicing({ veoria: true }), [
+  [6, true, false],
+  [8, true, true],
+]);
+assert.deepEqual(await invoicing({ unsupported: true }), [
+  [1, true, false],
+  [8, true, true],
+]);
+assert.deepEqual(await invoicing({ empty: true }), []);
+await assert.rejects(invoicing({ unrelated: true }), /Unexpected product/);
+await assert.rejects(invoicing({ broken: true }), /cursor/);
+await assert.rejects(invoicing({ forbidden: true }), /403/);
+assert.equal(
+  visibleCatalogs(['R'], [source], [{ ...catalog, products: [{ id: 5 }, { id: 6, invoiced: false }] }])[0]
+    .products.length,
+  0,
+);
+console.log('Verified invoiced products, missing access, interrupted scans and tenant isolation');
