@@ -104,6 +104,7 @@ function render(DATA) {
     home: 'Vue d’ensemble',
     pipeline: 'Pipeline',
     org: 'Organisations',
+    products: 'Produits',
     shared: 'Comptes communs',
     val: 'Console Validations',
     press: 'Parc machines',
@@ -112,6 +113,7 @@ function render(DATA) {
   const paths = {
     home: 'M3 4a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v6H3ZM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
     pipeline: 'M3 4h4v11H3zM10 4h4v16h-4zM17 4h4v7h-4z',
+    products: 'M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5',
     org: 'M3 21h18M5 21V4q0-1 1-1h9v18m0-14h4v14M8 7h1m2 0h1M8 11h1m2 0h1M8 15h1m2 0h1M9 21v-3h2v3',
     shared: 'M14 12a6 6 0 1 1-12 0 6 6 0 0 1 12 0M22 12a6 6 0 1 1-12 0 6 6 0 0 1 12 0',
     val: 'M20 12v7q0 2-2 2H6q-2 0-2-2V6q0-2 2-2h8M9 11l3 3L22 4',
@@ -1220,6 +1222,121 @@ function render(DATA) {
     );
   }
 
+  function Products() {
+    const { b } = useApp();
+    const [q, Q] = useState(''),
+      [status, K] = useState('active'),
+      [page, P] = useState(0);
+    const companies = b === 'A' ? scopes : [b];
+    const catalogs = (DATA.catalogs || []).filter((r) => companies.includes(r.company));
+    const list = catalogs
+      .flatMap((c) => c.products.map((p) => ({ ...p, company: c.company })))
+      .filter(
+        (p) =>
+          (status === 'all' || p.archived === (status === 'archived')) &&
+          hit(norm([p.label, p.reference, p.unit, brands[p.company]].join(' ')), q),
+      )
+      .sort((a, b) => a.label.localeCompare(b.label, 'fr', { numeric: true }));
+    return (
+      <>
+        <Head sub="Catalogue Pennylane · Prix hors taxes dans la devise d’origine." />
+        <div className="catalog-state">
+          {companies.map((k) => {
+            const catalog = catalogs.find((c) => c.company === k);
+            const configured = DATA.configured?.includes(k);
+            return (
+              <section className="panel" key={k}>
+                <B b={k} tag />
+                {catalog ? (
+                  <>
+                    <strong>{fmt(catalog.products.filter((p) => !p.archived).length)} produits actifs</strong>
+                    <p>
+                      Dernier relevé le{' '}
+                      {new Date(catalog.as_of).toLocaleString('fr-FR', {
+                        dateStyle: 'short',
+                        timeStyle: 'short',
+                        timeZone: 'Europe/Paris',
+                      })}{' '}
+                      · Paris
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <strong>{configured ? 'Premier relevé en attente' : 'Pennylane à connecter'}</strong>
+                    <p>
+                      {configured
+                        ? 'Le catalogue apparaîtra après la première synchronisation réussie.'
+                        : 'La connexion en lecture seule de cette société reste à configurer.'}
+                    </p>
+                  </>
+                )}
+              </section>
+            );
+          })}
+        </div>
+        {!!catalogs.length && (
+          <>
+            <div className="filters">
+              <Field
+                q={q}
+                set={(v) => {
+                  Q(v);
+                  P(0);
+                }}
+                hint="Nom ou référence du produit…"
+              />
+              <Select
+                v={status}
+                set={(v) => {
+                  K(v);
+                  P(0);
+                }}
+                label="État du produit"
+                items={[
+                  ['active', 'Actifs'],
+                  ['archived', 'Archivés'],
+                  ['all', 'Tous les produits'],
+                ]}
+              />
+              <strong>
+                {fmt(list.length)} {list.length === 1 ? 'produit' : 'produits'}
+              </strong>
+            </div>
+            <div className="panel">
+              {list.slice(page * 20, page * 20 + 20).map((p) => (
+                <div className="product-row" key={p.company + '-' + p.id}>
+                  <B b={p.company} />
+                  <div>
+                    <b>{p.label}</b>
+                    <p>
+                      {p.reference || 'Sans référence'}
+                      {p.archived ? ' · Archivé' : ''}
+                    </p>
+                  </div>
+                  <div>
+                    <b>
+                      {p.price === null
+                        ? '—'
+                        : Number(p.price).toLocaleString('fr-FR', {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 6,
+                          }) +
+                          ' ' +
+                          p.currency}
+                    </b>
+                    <p>{p.unit}</p>
+                  </div>
+                </div>
+              ))}
+              {!list.length && <div className="empty">Aucun produit pour cette sélection.</div>}
+              <Pager n={page} set={P} total={list.length} />
+            </div>
+          </>
+        )}
+      </>
+    );
+  }
+
   function Info() {
     const [state, S] = useState('');
     async function refresh() {
@@ -1247,9 +1364,16 @@ function render(DATA) {
       <div className="detail info">
         <h1>Synchronisation Pipedrive</h1>
         <p>
-          Dernier relevé le {stamp}, heure de Paris. Les modifications commerciales restent dans Pipedrive.
+          La synchronisation se lance toutes les 30 minutes, même quand le CRM est fermé. Dernier relevé
+          affiché le {stamp}, heure de Paris. Les modifications commerciales restent dans Pipedrive.
           L’actualisation relit les affaires et organisations de {scopes.map((k) => brands[k]).join(' et ')}.
         </p>
+        {Date.now() - Date.parse(asOf) > 65 * 60 * 1000 && (
+          <p role="status">
+            Ce relevé a plus d’une heure. Recharge la page pour vérifier si des données plus récentes sont
+            disponibles.
+          </p>
+        )}
         <button className="primary" disabled={state === 'pending'} onClick={refresh}>
           {state === 'pending' ? 'Actualisation…' : 'Actualiser depuis Pipedrive'} <I n="db" z={16} />
         </button>
@@ -1705,7 +1829,7 @@ function render(DATA) {
           </div>
           <nav>
             <h4>Commercial</h4>
-            {['home', 'pipeline', 'org', ...(dual ? ['shared'] : [])].map(nav)}
+            {['home', 'pipeline', 'org', ...(dual ? ['shared'] : []), 'products'].map(nav)}
             {scopes.includes('R') && (
               <>
                 <h4>Technique</h4>
@@ -1719,7 +1843,7 @@ function render(DATA) {
             <button onClick={() => open({ infoPage: true })}>
               <span className="pd">p</span>
               <span>
-                <b>Pipedrive</b>
+                <b>Pipedrive · 30 min</b>
                 <small>{stamp}</small>
               </span>
               <I n="info" z={16} />
@@ -1767,6 +1891,8 @@ function render(DATA) {
           <div key={page + b} className="canvas">
             {page === 'home' ? (
               <Dash />
+            ) : page === 'products' ? (
+              <Products />
             ) : ['org', 'shared'].includes(page) ? (
               <OrgView common={page === 'shared'} />
             ) : ['pipeline', 'audit'].includes(page) ? (
@@ -1775,7 +1901,7 @@ function render(DATA) {
               <Machines val={page === 'val'} />
             )}
             <footer>
-              Rutherford CRM <span>·</span> Données du {stamp}{' '}
+              Rutherford CRM <span>·</span> Pipedrive du {stamp}{' '}
               <button onClick={() => open({ infoPage: true })}>
                 Sources et calculs <I n="info" z={14} />
               </button>

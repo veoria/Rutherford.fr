@@ -16,7 +16,8 @@ function parseValue(x: unknown): string {
   return clean(x);
 }
 
-export async function refresh(parts: Snapshot[], token: string, call = fetch) {
+export type Baseline = Pick<Snapshot, 'company' | 'as_of'> & { count: number };
+export async function refresh(parts: (Snapshot | Baseline)[], token: string, call = fetch) {
   if (!token || !parts.length) throw Error('Missing configuration');
   const controller = AbortSignal.timeout(48000);
   async function list(
@@ -37,10 +38,22 @@ export async function refresh(parts: Snapshot[], token: string, call = fetch) {
       });
       if (!r.ok) throw Error('Pipedrive ' + endpoint + ' ' + r.status);
       const result = await r.json();
-      if (!result.success || !Array.isArray(result.data)) throw Error('Bad Pipedrive response');
+      if (
+        result.success !== true ||
+        !Array.isArray(result.data) ||
+        (!result.additional_data && endpoint === 'deals' && result.data.length >= Number(query.limit || 500))
+      )
+        throw Error('Bad Pipedrive response');
       all.push(...result.data);
       cursor = result.additional_data?.next_cursor;
-      if (!cursor) return all;
+      if (!cursor) {
+        if (
+          result.additional_data?.more_items_in_collection ||
+          result.additional_data?.pagination?.more_items_in_collection
+        )
+          throw Error('Missing Pipedrive cursor');
+        return all;
+      }
     }
     throw Error('Unexpected page count');
   }
@@ -110,7 +123,7 @@ export async function refresh(parts: Snapshot[], token: string, call = fetch) {
         mail: positive(x.email_messages_count) || 0,
       });
     }
-    if (!deals.length || deals.length < part.deals.length * 0.9)
+    if (!deals.length || deals.length < ('count' in part ? part.count : part.deals.length) * 0.9)
       throw Error('Incomplete Pipedrive projection');
     const ids = [...new Set(deals.flatMap((d) => (d.o ? [d.o] : [])))];
     for (let i = 0; i < ids.length; i += 100) {

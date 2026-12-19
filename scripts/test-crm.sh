@@ -24,6 +24,9 @@ create table public.profiles(id uuid primary key,account_type text,is_admin bool
 create table public.organizations(id uuid primary key,name text,type text,country text);
 \i supabase/migrations/20260719_admin_audit_log.sql
 \i supabase/migrations/20261219223000_admin_crm.sql
+\i supabase/migrations/20261219230000_crm_sync.sql
 \i scripts/check-crm.sql
+\i scripts/check-sync.sql
 SQL
 node --import tsx scripts/check-crm.mjs
+node --import tsx scripts/check-sync.mjs
