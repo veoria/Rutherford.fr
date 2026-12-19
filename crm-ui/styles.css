@@ -1026,10 +1026,9 @@ kbd {
 .drow,
 .orow {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(100px, 1fr) minmax(140px, 1.05fr) minmax(
-      102px,
-      0.8fr
-    ) 100px 15px;
+  grid-template-columns:
+    minmax(0, 2fr) minmax(100px, 1fr) minmax(140px, 1.05fr) minmax(102px, 0.8fr)
+    100px 15px;
   align-items: center;
   width: 100%;
   gap: 16px;
@@ -2775,5 +2774,56 @@ footer button {
   }
   .user > svg {
     display: none;
+  }
+}
+
+.catalog-state {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+  gap: var(--gap);
+  margin-bottom: 22px;
+}
+.catalog-state section {
+  display: grid;
+  justify-items: start;
+  gap: 7px;
+  padding: 22px;
+}
+.catalog-state strong {
+  margin-top: 12px;
+  font-size: 19px;
+  letter-spacing: -0.04em;
+}
+.catalog-state p,
+.product-row p {
+  color: var(--sub);
+  font-size: 13px;
+}
+.product-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(90px, 30%);
+  align-items: center;
+  gap: 15px;
+  padding: 15px 20px;
+  overflow-wrap: anywhere;
+}
+.product-row + .product-row {
+  border-top: 1px solid var(--line);
+}
+.product-row:hover {
+  background: #f8faff;
+}
+.product-row div:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 560px) {
+  .product-row {
+    gap: 8px;
+    padding: 12px;
+    font-size: 13px;
+  }
+  .product-row p {
+    font-size: 12px;
   }
 }

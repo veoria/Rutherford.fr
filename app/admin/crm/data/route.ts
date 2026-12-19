@@ -4,6 +4,7 @@ import { createSupabaseAdminClient } from '@/lib/supabase/server';
 import { crmScopes, crmArgs, deny, hosted, privateHeaders } from '@/lib/crm/access';
 import { type Snapshot, project } from '@/lib/crm/model';
 import { refresh } from '@/lib/crm/refresh';
+import { catalogSources, visibleCatalogs } from '@/lib/crm/catalog';
 import { history } from '@/lib/crm/history';
 
 export const dynamic = 'force-dynamic';
@@ -35,8 +36,14 @@ async function serve(request: Request) {
     }
     const records = scopes.includes('R') ? await history() : new Map();
     const projection = project(scopes, parts, records);
+    const sources = catalogSources().filter((s) => scopes.includes(s.company));
+    const { data: catalogs } = sources.length ? await db.rpc('admin_crm_catalogs', crmArgs(a)) : { data: [] };
+    const products = visibleCatalogs(scopes, sources, catalogs || []);
     if ((await crmScopes(a)).join('') !== scopes.join('')) return deny();
-    return Response.json(projection, { headers: privateHeaders });
+    return Response.json(
+      { ...projection, catalogs: products, configured: sources.map((s) => s.company) },
+      { headers: privateHeaders },
+    );
   } catch {
     console.error(post ? 'CRM refresh unavailable' : 'CRM read unavailable');
     return deny(503);
