@@ -1,3 +1,4 @@
+import { resellerReport } from '@/lib/reseller-activity-server';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { AccountHub, type ResellerClient } from '@/components/account-hub';
@@ -143,6 +144,7 @@ export default async function AccountHubRoute() {
   // Reseller → clients: shared aggregation (validations + org-linked clients).
   const resellerClientsP = getResellerClientsView(user.id, accountType);
 
+  const reportP = accountType === 'reseller' ? resellerReport(user.id) : Promise.resolve(null);
   const teamP = getTeamForUser(user.id);
   const networkResellersP =
     accountType === 'distributor' ? getDistributorResellers(user.id) : Promise.resolve([]);
@@ -168,8 +170,8 @@ export default async function AccountHubRoute() {
     }
   })();
 
-  const [{ status: supportStatus, newMessage: supportNewMessage }, resellerClients, team, networkResellers, installations, colormixSavedAt] =
-    await Promise.all([supportSummaryP, resellerClientsP, teamP, networkResellersP, installationsP, colormixP]);
+  const [{ status: supportStatus, newMessage: supportNewMessage }, resellerClients, team, networkResellers, installations, colormixSavedAt, activity] =
+    await Promise.all([supportSummaryP, resellerClientsP, teamP, networkResellersP, installationsP, colormixP, reportP]);
 
   // Plants (usines) the user may see — owners/admins see all their org's sites,
   // other members are narrowed by any site_members restriction. Sites feed the
@@ -195,6 +197,7 @@ export default async function AccountHubRoute() {
 
   return (
     <AccountHub
+      activity={activity}
       accountType={accountType}
       team={team}
       selfId={user.id}

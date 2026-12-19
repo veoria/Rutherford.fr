@@ -1444,6 +1444,7 @@ export function AdminDashboard({
                 {t.count != null ? <span className="admin-subnav-count">{t.count}</span> : null}
               </button>
             ))}
+            <a className="admin-subnav-link" href="/admin/reseller-activity">Bilans revendeurs ↗</a>
           </nav>
 
           {tab === 'overview' ? (

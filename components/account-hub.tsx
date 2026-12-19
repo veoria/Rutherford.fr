@@ -9,6 +9,7 @@ import { type Locale, useLanguage } from '@/components/language-provider';
 import type { AccountType } from '@/data/account-types';
 import { AccountSystems, type ClientSystem } from '@/components/account-systems';
 import { AccountInstallations, type AccountInstallation, type AccountSite } from '@/components/account-installations';
+import { ResellerReport, type ReportData } from '@/components/reseller-report';
 import { AccountSubnav } from '@/components/account-subnav';
 import { PreviewBar, previewHref, type PreviewContext } from '@/components/account-preview-bar';
 import { PressCard, workshopCopy, type WorkshopPress } from '@/components/account-workshop';
@@ -25,6 +26,7 @@ export type ResellerClient = {
 };
 
 type Props = {
+  activity?: ReportData | null;
   accountType: AccountType;
   team: Team;
   selfId: string;
@@ -707,6 +709,7 @@ export function AccountHub(props: Props) {
       href: '#account-system',
     });
   }
+  if (props.activity) reminders.push({ ic: ICON.console, title: a.okCtaPartner, sub: t.tiles.consoleS, href: '/console-validation' });
   if (supportStat.status) reminders.push({ ic: ICON.support, title: h.remSupportT, sub: h.remSupportS, href: '/account/support' });
 
   return (
@@ -785,10 +788,14 @@ export function AccountHub(props: Props) {
             )}
           </div>
 
+          {accountType === 'reseller' && props.activity ? (
+            <ResellerReport data={props.activity} directory={resellerClients} locale={locale} />
+          ) : null}
+
           {/* À faire maintenant — top action + reminders (not in admin preview) */}
           {!preview ? (
             <>
-              <div className="ah-hero">
+              {!props.activity && <div className="ah-hero">
                 <div>
                   <p className="ah-hero-eyebrow">{h.eyebrow}</p>
                   <h2 className="ah-hero-title">{hero.title}</h2>
@@ -797,7 +804,7 @@ export function AccountHub(props: Props) {
                 <a className="ah-hero-cta" href={hero.href}>
                   {hero.cta} <span aria-hidden="true">→</span>
                 </a>
-              </div>
+              </div>}
               {reminders.length ? (
                 <div className="ah-reminders">
                   {reminders.map((r, i) => (
