@@ -78,4 +78,34 @@ for (const t of read('support')) {
   const key = 'ticket:' + t.gid;
   rows.set(key, { ...parse(t, true), key, ticket: localDay(t.date) });
 }
+// Optional, manually checked press file, indexed by deal id. Fail closed:
+// a similar company name, shared order or related contact cannot identify a press.
+if (readdirSync(dir).includes('presses.json')) {
+  const presses = JSON.parse(readFileSync(join(dir, 'presses.json'), 'utf8'));
+  const valid = {
+    model: (v) => typeof v === 'string' && v && clean(v) === v,
+    console: (v) => typeof v === 'string' && v && clean(v) === v,
+    format: (v) => ['B0', 'B1', 'B2'].includes(v),
+    serial: (v) => typeof v === 'string' && /^[a-zA-Z0-9./-]{1,48}$/.test(v),
+    year: (v) => Number.isInteger(v) && v >= 1900 && v <= new Date().getFullYear(),
+    units: (v) => Number.isInteger(v) && v > 0 && v <= 32,
+    coater: (v) => typeof v === 'boolean',
+    keys: (v) => Number.isInteger(v) && v > 0 && v <= 128,
+    identification: (v) => ['plate', 'transcription', 'crm'].includes(v),
+    configuration: (v) => ['photo', 'model', 'crm', 'declared', 'conflict'].includes(v),
+  };
+  for (const [id, press] of Object.entries(presses)) {
+    const row = rows.get('deal:' + id);
+    if (
+      !row ||
+      !press.model ||
+      Object.entries(press).some(([field, v]) => !Object.hasOwn(valid, field) || !valid[field](v)) ||
+      ((press.serial || press.year) && !press.identification) ||
+      (press.units && (!press.configuration || press.configuration === 'conflict')) ||
+      (press.coater && !press.units)
+    )
+      throw Error('Review press data for deal ' + id);
+    row.press = press;
+  }
+}
 console.log(JSON.stringify([...rows.values()]));

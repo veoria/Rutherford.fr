@@ -789,7 +789,7 @@ export function AccountHub(props: Props) {
           </div>
 
           {accountType === 'reseller' && props.activity ? (
-            <ResellerReport data={props.activity} locale={locale} />
+            <ResellerReport data={props.activity} directory={resellerClients} locale={locale} />
           ) : null}
 
           {/* À faire maintenant — top action + reminders (not in admin preview) */}

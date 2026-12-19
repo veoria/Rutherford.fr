@@ -1,8 +1,8 @@
 import { createSupabaseAdminClient } from '@/lib/supabase/server';
-import type { Activity, ReviewRow } from './reseller-activity';
+import type { Activity, ReviewRow, ClientFile } from './reseller-activity';
 import type { ReportData } from '@/components/reseller-report';
 
-const fields = 'key,ref,company,country,machine,validated,won,po,ticket,eligibility,source,snapshot';
+const fields = 'key,ref,company,country,machine,press,validated,won,po,ticket,eligibility,source,snapshot';
 
 async function readHistory(scope: { org: string } | { admin: true }) {
   const db = createSupabaseAdminClient();
@@ -25,43 +25,79 @@ async function readHistory(scope: { org: string } | { admin: true }) {
 
 // Both the account and its admin preview pass the server-derived user id.
 // Never take an org id from a query parameter or use the submitter domain as authority.
-export async function resellerReport(userId: string): Promise<ReportData | null> {
+export async function activeReseller(userId: string) {
+  const db = createSupabaseAdminClient();
+  const { data: p } = await db
+    .from('profiles')
+    .select('organization_id')
+    .eq('id', userId)
+    .eq('account_type', 'reseller')
+    .maybeSingle();
+  if (!p?.organization_id) return null;
+  const [{ data: org }, { data: member }] = await Promise.all([
+    db
+      .from('organizations')
+      .select('id,name')
+      .eq('id', p.organization_id)
+      .eq('type', 'reseller')
+      .maybeSingle(),
+    db
+      .from('organization_members')
+      .select('user_id')
+      .eq('user_id', userId)
+      .eq('org_id', p.organization_id)
+      .eq('status', 'active')
+      .maybeSingle(),
+  ]);
+  if (!org || !member) return null;
+  return org;
+}
+export async function resellerReport(userId: string, preview = false): Promise<ReportData | null> {
   try {
+    const org = await activeReseller(userId);
+    if (!org) return null;
     const db = createSupabaseAdminClient();
-    const { data: p } = await db
-      .from('profiles')
-      .select('organization_id')
-      .eq('id', userId)
-      .eq('account_type', 'reseller')
-      .maybeSingle();
-    if (!p?.organization_id) return null;
-    const [{ data: org }, { data: member }] = await Promise.all([
-      db
-        .from('organizations')
-        .select('id,name')
-        .eq('id', p.organization_id)
-        .eq('type', 'reseller')
-        .maybeSingle(),
-      db
-        .from('organization_members')
-        .select('user_id')
-        .eq('user_id', userId)
-        .eq('org_id', p.organization_id)
-        .eq('status', 'active')
-        .maybeSingle(),
-    ]);
-    if (!org || !member) return null;
     const { rows, asOf } = await readHistory({ org: org.id });
-    if (!rows.length) return null;
+    const files: ClientFile[] = [];
+    let writable = !preview;
+    while (writable) {
+      const { data, error } = await db
+        .from('reseller_client_files')
+        .select('company,country,person,email,phone,notes,action,due,stages,version')
+        .eq('org_id', org.id)
+        .order('client_key')
+        .range(files.length, files.length + 499);
+      if (error) {
+        writable = false;
+        break;
+      }
+      files.push(...data);
+      if (data.length < 500) break;
+    }
+    if (!rows.length && !writable) return null;
     return {
       name: org.name,
-      asOf,
+      asOf: asOf || new Date().toISOString().slice(0, 10),
+      crm: writable ? { mode: 'server', files } : undefined,
       rows: rows.map(
-        ({ ref, company, country, machine, validated, won, po, ticket, eligibility, source }): Activity => ({
+        ({
           ref,
           company,
           country,
           machine,
+          press,
+          validated,
+          won,
+          po,
+          ticket,
+          eligibility,
+          source,
+        }): Activity => ({
+          ref,
+          company,
+          country,
+          machine,
+          press,
           validated,
           won,
           po,

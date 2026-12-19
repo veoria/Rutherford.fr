@@ -6,8 +6,8 @@ begin;
 create temp table input_json (body jsonb) on commit drop;
 \copy input_json from 'rows.json' with (format csv, quote E'\x01', delimiter E'\x02')
 insert into public.reseller_activity
-(key,gid,ref,company,country,machine,domain,source,eligibility,validated,won,po,ticket,snapshot)
-select r.key,r.gid,r.ref,r.company,r.country,r.machine,r.domain,r.source,r.eligibility,r.validated,
+(key,gid,ref,company,country,machine,press,domain,source,eligibility,validated,won,po,ticket,snapshot)
+select r.key,r.gid,r.ref,r.company,r.country,r.machine,r.press,r.domain,r.source,r.eligibility,r.validated,
   r.won,r.po,r.ticket,:'as_of'::date
 from input_json i cross join lateral jsonb_populate_recordset(null::public.reseller_activity,i.body) r
 where r.validated <= :'as_of'::date or r.ticket <= :'as_of'::date or r.won <= :'as_of'::date

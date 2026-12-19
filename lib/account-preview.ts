@@ -132,7 +132,7 @@ export async function getAccountHubPreview(userId: string): Promise<Omit<Account
   return {
     accountType,
     team,
-    activity: accountType === 'reseller' ? await resellerReport(userId) : null,
+    activity: accountType === 'reseller' ? await resellerReport(userId, true) : null,
     selfId: userId,
     networkResellers: [],
     email,
