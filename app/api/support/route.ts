@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
   let userId: string | null = null;
   try {
     if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
-      const { data } = await createSupabaseServerClient().auth.getUser();
+      const { data } = await (await createSupabaseServerClient()).auth.getUser();
       userId = data.user?.id ?? null;
     }
   } catch {

@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createSupabaseServerClient, createSupabaseAdminClient } from '@/lib/supabase/server';
-import { requireAdminWrite } from '@/lib/admin-access';
+import { requireAdminWrite, requireManager } from '@/lib/admin-access';
 import {
   adminRemoveMember,
   adminRevokeInvitation,
@@ -18,7 +18,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** List an org's active members + pending invites. */
 export async function GET(request: NextRequest) {
-  const gate = await requireAdminWrite();
+  const gate = await requireManager();
   if (!gate.ok) return NextResponse.json({ error: gate.error }, { status: gate.status });
 
   const orgId = new URL(request.url).searchParams.get('orgId') ?? '';
@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
     const { data: org } = await admin.from('organizations').select('name').eq('id', orgId).maybeSingle();
     const {
       data: { user },
-    } = await createSupabaseServerClient().auth.getUser();
+    } = await (await createSupabaseServerClient()).auth.getUser();
     const mail = teamInviteEmail('member', (org?.name as string | null) ?? null, user?.email ?? 'Rutherford');
     await sendMail({ to: email, subject: mail.subject, html: mail.html });
   } catch {

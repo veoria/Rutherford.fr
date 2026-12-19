@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic';
  * org. Mirrors the best-effort block in /api/auth/callback. Idempotent.
  */
 export async function POST() {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

@@ -166,8 +166,8 @@ function Film({
   youtubeId?: string;
   poster: string;
   label: string;
-  videoRef?: RefObject<HTMLVideoElement>;
-  rootRef?: RefObject<HTMLDivElement>;
+  videoRef?: RefObject<HTMLVideoElement | null>;
+  rootRef?: RefObject<HTMLDivElement | null>;
   seek?: Seek | null;
 }) {
   // The browser's own play button lands in the middle of the frame, on FX's face. Until the film starts,

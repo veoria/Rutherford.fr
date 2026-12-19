@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
   const origin = url.origin;
 
   if (code) {
-    const supabase = createSupabaseServerClient();
+    const supabase = await createSupabaseServerClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (error) {
       return NextResponse.redirect(`${origin}/account/sign-in?error=${encodeURIComponent(error.message)}`);

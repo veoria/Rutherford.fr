@@ -8,7 +8,7 @@ export async function POST(request: Request) {
   if (!request.headers.get('content-type')?.startsWith('application/json')) return fail(415);
   const {
     data: { user },
-  } = await createSupabaseServerClient().auth.getUser();
+  } = await (await createSupabaseServerClient()).auth.getUser();
   if (!user) return fail(401);
   const org = await activeReseller(user.id);
   if (!org) return fail(403);

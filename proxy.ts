@@ -5,7 +5,7 @@ import { updateSession } from '@/lib/supabase/middleware';
 // These locales get a URL prefix and are rewritten to the same pages.
 import { fallbackLocale, isSiteLocale } from '@/lib/site-locales';
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const seg = pathname.split('/')[1];
   const localized = seg !== 'en' && isSiteLocale(seg);

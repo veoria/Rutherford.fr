@@ -8,7 +8,7 @@ export type ProgressRow = {
 
 /** All of a user's completed-module rows (RLS scopes this to themselves). */
 export async function getUserProgress(userId: string): Promise<ProgressRow[]> {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data } = await supabase
     .from('course_progress')
     .select('course_slug, lesson_index, completed_at')

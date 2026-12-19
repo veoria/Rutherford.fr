@@ -33,7 +33,7 @@ async function colormixData(admin: AdminClient, userId: string): Promise<Record<
 
 /** GDPR data export — downloads everything we hold about the signed-in user. */
 export async function GET() {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -86,7 +86,7 @@ export async function GET() {
  * Cascades to academy data; console_validations are kept with user_id set null
  * (request history survives, detached). */
 export async function DELETE() {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

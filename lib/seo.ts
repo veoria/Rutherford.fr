@@ -24,8 +24,8 @@ const OG_LOCALE: Record<Locale, string> = {
   pt: 'pt_PT',
 };
 
-export function requestLocale(): Locale {
-  const locale = headers().get('x-locale') as Locale | null;
+export async function requestLocale(): Promise<Locale> {
+  const locale = (await headers()).get('x-locale') as Locale | null;
   return locale && ALL_LOCALES.includes(locale) ? locale : 'en';
 }
 
@@ -57,7 +57,7 @@ function pick(value: Localized | string, locale: Locale): string {
   return typeof value === 'string' ? value : value[locale] || value.en;
 }
 
-export function localizedMetadata({
+export async function localizedMetadata({
   path,
   title,
   description,
@@ -65,11 +65,11 @@ export function localizedMetadata({
   type = 'website',
   locales = ALL_LOCALES,
   keywords,
-}: LocalizedMetadataInput): Metadata {
-  const requested = requestLocale();
+}: LocalizedMetadataInput): Promise<Metadata> {
+  const requested = await requestLocale();
   const locale = locales.includes(requested) ? requested : 'en';
   const copy = pageCopy(path);
-  const siteLocale = headers().get('x-site-locale');
+  const siteLocale = (await headers()).get('x-site-locale');
   const extraLocale = copy && (siteLocale === 'zh' || siteLocale === 'th') ? siteLocale : null;
   const strings = extraLocale ? copy[extraLocale] : null;
   const t = strings?.[0] ?? pick(title, locale);

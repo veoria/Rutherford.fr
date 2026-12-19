@@ -5,16 +5,15 @@ import { articleLocales, getAllArticles, getArticleBySlug } from '@/lib/blog';
 import { localizedMetadata, type Localized } from '@/lib/seo';
 
 type ArticlePageProps = {
-  params: {
-    slug: string;
-  };
+  params: Promise<{ slug: string }>;
 };
 
 export function generateStaticParams() {
   return getAllArticles().map((article) => ({ slug: article.slug }));
 }
 
-export function generateMetadata({ params }: ArticlePageProps): Metadata {
+export async function generateMetadata({ params: paramsPromise }: ArticlePageProps): Promise<Metadata> {
+  const params = await paramsPromise;
   const article = getArticleBySlug(params.slug);
   if (!article) {
     return {
@@ -41,7 +40,8 @@ export function generateMetadata({ params }: ArticlePageProps): Metadata {
   });
 }
 
-export default function ArticlePage({ params }: ArticlePageProps) {
+export default async function ArticlePage({ params: paramsPromise }: ArticlePageProps) {
+  const params = await paramsPromise;
   const article = getArticleBySlug(params.slug);
 
   if (!article) {

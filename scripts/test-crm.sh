@@ -1,0 +1,29 @@
+#!/bin/bash
+# New, socket-only cluster. Never read a linked database, application env file or PG service.
+set -euo pipefail
+unset PGHOSTADDR PGDATABASE PGSERVICE PGSERVICEFILE PGOPTIONS PGPASSFILE PGPASSWORD
+export PGUSER=postgres PGDATABASE=postgres PGPORT=55357
+tmp=$(mktemp -d /tmp/rutherford-crm-test.XXXXXXXX)
+export PGHOST="$tmp"
+cleanup() {
+  if [ -f "$tmp/data/postmaster.pid" ]; then pg_ctl -D "$tmp/data" -w stop >/dev/null || return; fi
+  if [[ "$tmp" == /tmp/rutherford-crm-test.???????? ]]; then rm -rf -- "$tmp"; fi
+}
+trap cleanup EXIT
+initdb -U postgres --auth=trust --encoding=UTF8 --locale=C -D "$tmp/data" >/dev/null
+pg_ctl -D "$tmp/data" -l "$tmp/pg.log" -o "-h '' -k $tmp -p $PGPORT" -w start >/dev/null
+psql -X -q -v ON_ERROR_STOP=1 <<'SQL'
+create role anon;
+create role authenticated;
+create role service_role bypassrls;
+create schema auth;
+create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,deleted_at timestamptz,banned_until timestamptz);
+create table auth.mfa_factors(id uuid primary key,user_id uuid,status text);
+create table auth.sessions(id uuid primary key,user_id uuid,factor_id uuid,aal text,not_after timestamptz,oauth_client_id uuid);
+create table public.profiles(id uuid primary key,account_type text,is_admin boolean);
+create table public.organizations(id uuid primary key,name text,type text,country text);
+\i supabase/migrations/20260719_admin_audit_log.sql
+\i supabase/migrations/20261219223000_admin_crm.sql
+\i scripts/check-crm.sql
+SQL
+node --import tsx scripts/check-crm.mjs

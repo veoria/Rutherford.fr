@@ -6,7 +6,7 @@ import type { Locale } from '@/components/language-provider';
 import { ConsoleValidationPage, type ConsoleValidationFaqItem } from '@/components/console-validation-page';
 import { getCvInvitationByToken } from '@/lib/console-invitations';
 
-export function generateMetadata(): Metadata {
+export async function generateMetadata(): Promise<Metadata> {
   return localizedMetadata({
     path: '/console-validation',
     title: SEO_COPY.consoleValidation.title,
@@ -131,12 +131,13 @@ const FAQ: Record<Locale, ConsoleValidationFaqItem[]> = {
 };
 
 export default async function ConsoleValidationRoute({
-  searchParams,
+  searchParams: searchParamsPromise,
 }: {
-  searchParams: { invite?: string };
+  searchParams: Promise<{ invite?: string }>;
 }) {
-  const locale = requestLocale();
-  const site = headers().get('x-site-locale');
+  const searchParams = await searchParamsPromise;
+  const locale = await requestLocale();
+  const site = (await headers()).get('x-site-locale');
   const extra = site === 'zh' || site === 'th' ? site : undefined;
   const faq = extra ? validationFaq(extra) : FAQ[locale] ?? FAQ.en;
   const faqJsonLd = {

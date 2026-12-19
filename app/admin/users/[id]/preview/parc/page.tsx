@@ -13,12 +13,14 @@ export const dynamic = 'force-dynamic';
 
 // Read-only « Parc clients » of the previewed reseller / distributor.
 export default async function PreviewFleetRoute({
-  params,
-  searchParams,
+  params: paramsPromise,
+  searchParams: searchParamsPromise,
 }: {
-  params: { id: string };
-  searchParams: { back?: string };
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ back?: string }>;
 }) {
+  const params = await paramsPromise;
+  const searchParams = await searchParamsPromise;
   await requirePreviewAccess(`/admin/users/${params.id}/preview/parc`);
   const target = await getPreviewTarget(params.id);
   if (!target || (target.accountType !== 'reseller' && target.accountType !== 'distributor')) notFound();

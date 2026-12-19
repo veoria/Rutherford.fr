@@ -19,7 +19,7 @@ const EXT_BY_TYPE: Record<string, string> = {
  * owner/admin of the org). Stored in the public account-media bucket; the
  * profile/org url is updated. */
 export async function POST(request: NextRequest) {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

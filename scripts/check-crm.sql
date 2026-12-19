@@ -1,0 +1,52 @@
+do $$
+declare
+  a uuid:=gen_random_uuid(); b uuid:=gen_random_uuid(); f uuid:=gen_random_uuid();
+  sid uuid:=gen_random_uuid(); previous timestamptz:=now()-interval '2 hours';
+  content jsonb; updates jsonb;
+begin
+  assert not has_schema_privilege('authenticated','rutherford_crm','usage');
+  assert not has_table_privilege('anon','rutherford_crm.snapshots','select');
+  assert not has_function_privilege('authenticated','public.admin_crm_scope(uuid,uuid)','execute');
+  assert not has_function_privilege('anon','public.admin_crm_read(uuid,uuid)','execute');
+  assert not has_function_privilege('authenticated','public.admin_crm_refresh(uuid,uuid,jsonb)','execute');
+  assert has_function_privilege('service_role','public.admin_crm_read(uuid,uuid)','execute');
+  insert into auth.users(id,email,email_confirmed_at) values(a,'test@rutherford.fr',now()),(b,'other@veoria.fr',now());
+  insert into auth.mfa_factors values(f,a,'verified');
+  insert into auth.sessions values(sid,a,f,'aal2',null,null);
+  insert into public.profiles values(a,'team',true),(b,'team',true);
+  insert into rutherford_crm.snapshots values
+  ('R',previous,'[{"b":"R","id":1}]','[]'),('V',previous,'[{"b":"V","id":2}]','[]');
+  assert public.admin_crm_read(a,sid) is null;
+  insert into rutherford_crm.access(actor,email,company) values(a,'test@rutherford.fr','R');
+  assert public.admin_crm_read(b,sid) is null;
+  assert public.admin_crm_read(a,gen_random_uuid()) is null;
+  content:=public.admin_crm_read(a,sid);
+  assert jsonb_array_length(content)=1 and content#>>'{0,company}'='R';
+  updates:=jsonb_build_array(jsonb_build_object('company','R','previous',previous,'deals','[{"b":"R","id":3}]'::jsonb,'orgs','[]'::jsonb));
+  assert not public.admin_crm_refresh(b,sid,updates);
+  assert public.admin_crm_refresh(a,sid,updates);
+  assert public.admin_crm_read(a,sid)#>>'{0,deals,0,id}'='3';
+  insert into rutherford_crm.access(actor,email,company) values(a,'test@rutherford.fr','V');
+  assert jsonb_array_length(public.admin_crm_read(a,sid))=2;
+  delete from rutherford_crm.access where company='R';
+  assert public.admin_crm_read(a,sid)#>>'{0,company}'='V';
+  update auth.sessions set aal='aal1';
+  assert public.admin_crm_read(a,sid) is null;
+  update auth.sessions set aal='aal2',not_after=now()-interval '1 second';
+  assert public.admin_crm_read(a,sid) is null;
+  update auth.sessions set not_after=null;
+  update public.profiles set is_admin=false;
+  assert public.admin_crm_read(a,sid) is null;
+  update public.profiles set is_admin=true,account_type='reseller';
+  assert public.admin_crm_read(a,sid) is null;
+  update public.profiles set account_type='team';
+  update auth.users set email='new@veoria.fr' where id=a;
+  assert public.admin_crm_read(a,sid) is null;
+  update auth.users set email='test@rutherford.fr' where id=a;
+  update auth.mfa_factors set status='unverified';
+  assert public.admin_crm_read(a,sid) is null;
+  update auth.mfa_factors set status='verified';
+  delete from auth.sessions;
+  assert public.admin_crm_read(a,sid) is null;
+  assert (select count(*)=1 from public.admin_audit_log where action='crm.refresh');
+end $$;

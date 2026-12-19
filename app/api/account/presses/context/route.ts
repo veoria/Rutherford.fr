@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 // Support form prefill: the press a « Support » button was clicked on (title,
 // plant, AnyDesk, company, equipment). Only for a press of the caller's org.
 export async function GET(request: NextRequest) {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

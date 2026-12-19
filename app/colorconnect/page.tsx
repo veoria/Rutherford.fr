@@ -62,13 +62,13 @@ const image = BASE + '/images/colorconnect/og-colorconnect.jpg';
 const languages = Object.fromEntries(SITE_LOCALES.map(lang => [lang, localeUrl(path, lang)]));
 const applicationId = 'https://colorloop.ai/#colorconnect';
 
-function pageLocale(): SiteLocale {
-  const locale = headers().get('x-site-locale');
+async function pageLocale(): Promise<SiteLocale> {
+  const locale = (await headers()).get('x-site-locale');
   return isSiteLocale(locale) ? locale : 'en';
 }
 
-export function generateMetadata(): Metadata {
-  const locale = pageLocale();
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await pageLocale();
   const { title, description, alt, og } = metadataCopy[locale];
   const canonical = languages[locale];
   const images = [{ url: image, width: 1200, height: 630, alt }];
@@ -84,8 +84,8 @@ export function generateMetadata(): Metadata {
   };
 }
 
-export default function ColorConnectRoute() {
-  const locale = pageLocale();
+export default async function ColorConnectRoute() {
+  const locale = await pageLocale();
   const { title, description } = metadataCopy[locale];
   const url = languages[locale];
   const demo = demoCopy[locale];

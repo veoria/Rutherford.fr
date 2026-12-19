@@ -34,7 +34,7 @@ export async function getCourseAccess(course: AcademyCourse): Promise<CourseAcce
     return { hasAccess: false, source: null, expiresAt: null, signedIn: false, onboarded: false };
   }
 
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

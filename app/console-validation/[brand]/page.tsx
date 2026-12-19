@@ -13,7 +13,8 @@ export function generateStaticParams(): RouteParams[] {
   return PRESS_BRANDS_PAGES.map((b) => ({ brand: b.slug }));
 }
 
-export function generateMetadata({ params }: { params: RouteParams }): Metadata {
+export async function generateMetadata({ params: paramsPromise }: { params: Promise<RouteParams> }): Promise<Metadata> {
+  const params = await paramsPromise;
   const brand = getPressBrand(params.brand);
   if (!brand) return { title: 'Console validation | Rutherford.fr' };
   const seo = brandConsoleSeo(brand.name, brand.consoles);
@@ -34,12 +35,13 @@ const BREADCRUMB_PARENT: Record<Locale, string> = {
   pt: 'Validação de consola',
 };
 
-export default function BrandConsoleValidationRoute({ params }: { params: RouteParams }) {
+export default async function BrandConsoleValidationRoute({ params: paramsPromise }: { params: Promise<RouteParams> }) {
+  const params = await paramsPromise;
   const source = getPressBrand(params.brand);
   if (!source) notFound();
 
-  const locale = requestLocale();
-  const site = headers().get('x-site-locale');
+  const locale = await requestLocale();
+  const site = (await headers()).get('x-site-locale');
   const extra = site === 'zh' || site === 'th' ? site : undefined;
   const brand = localizePressBrand(source, locale);
 

@@ -20,7 +20,7 @@ const HAS_ADMIN = Boolean(
  * DERIVED here server-side — never accepted from the client.
  */
 export async function POST(request: NextRequest) {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

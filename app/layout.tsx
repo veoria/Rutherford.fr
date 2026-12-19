@@ -16,7 +16,7 @@ const PREFIX_LOCALES = ['fr', 'de', 'it', 'es', 'pt', 'zh', 'th'];
 // Default metadata (home page and any page without its own): localized title
 // and description, self canonical and hreflang derived from the request URL.
 export async function generateMetadata(): Promise<Metadata> {
-  const h = headers();
+  const h = await headers();
   const pathname = h.get('x-pathname') || '/';
   const seg = pathname.split('/')[1];
   const basePath = PREFIX_LOCALES.includes(seg) ? pathname.slice(seg.length + 1) || '/' : pathname;
@@ -31,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
       ? { url: `${previewOrigin}/images/og-colorloop-home-v4.png`, alt: 'ColorLoop | Rutherford customer? Switch to ColorLoop. 3 months free.' }
       : { url: '/images/og-home.png', alt: 'Rutherford.fr | Closed-loop color control' };
 
-  const metadata = localizedMetadata({
+  const metadata = await localizedMetadata({
     path: basePath,
     title: SEO_COPY.home.title,
     description: SEO_COPY.home.description,
@@ -84,8 +84,11 @@ const WEBSITE_JSON_LD = {
   inLanguage: ['en', 'fr', 'de', 'it', 'es', 'pt', 'zh', 'th'],
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const locale = ((headers().get('x-site-locale') as SiteLocale) || 'en') as SiteLocale;
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const request = await headers();
+  const locale = (request.get('x-site-locale') as SiteLocale) || 'en';
+  const pathname = request.get('x-pathname') || '/';
+  const privateArea = /^\/(?:[a-z]{2}\/)?(?:admin|account)(?:\/|$)/.test(pathname);
 
   return (
     <html lang={locale}>
@@ -96,11 +99,15 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           {children}
           <CookieConsent />
         </LanguageProvider>
-        <AttributionCapture />
-        <GoogleAnalytics />
-        <PostHogAnalytics />
-        <LinkedInInsight />
-        <Analytics />
+        {!privateArea && (
+          <>
+            <AttributionCapture />
+            <GoogleAnalytics />
+            <PostHogAnalytics />
+            <LinkedInInsight />
+            <Analytics />
+          </>
+        )}
       </body>
     </html>
   );

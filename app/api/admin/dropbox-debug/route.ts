@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { getAdminAccess } from '@/lib/admin-access';
+import { getAdminAccess, requireAdminWrite } from '@/lib/admin-access';
 import { createSupabaseAdminClient } from '@/lib/supabase/server';
 import { dropboxEnabled, dropboxDiagnostics, dropboxMoveFolder, getAccessToken } from '@/lib/dropbox';
 import { recordAudit } from '@/lib/admin-audit';
@@ -39,7 +39,7 @@ export async function POST(request: NextRequest) {
 }
 
 async function handle(request: NextRequest, allowMove: boolean) {
-  const access = await getAdminAccess();
+  const access = request.method === 'GET' ? await getAdminAccess() : await requireAdminWrite();
   if (!access.ok || !access.canManage) {
     return NextResponse.json({ error: 'forbidden' }, { status: 403 });
   }

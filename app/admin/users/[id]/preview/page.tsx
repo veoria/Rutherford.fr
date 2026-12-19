@@ -14,12 +14,14 @@ export const dynamic = 'force-dynamic';
 // Read-only "view as client": renders the client's own account hub with their
 // real data, every action disabled. Same admin gate as the account detail page.
 export default async function ClientPreviewRoute({
-  params,
-  searchParams,
+  params: paramsPromise,
+  searchParams: searchParamsPromise,
 }: {
-  params: { id: string };
-  searchParams: { back?: string };
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ back?: string }>;
 }) {
+  const params = await paramsPromise;
+  const searchParams = await searchParamsPromise;
   await requirePreviewAccess(`/admin/users/${params.id}/preview`);
   // « Retour admin » : là d'où l'aperçu a été ouvert (page org ou fiche user).
   const back = safePreviewBack(searchParams.back);

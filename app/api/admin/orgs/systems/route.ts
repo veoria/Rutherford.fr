@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { requireAdminWrite } from '@/lib/admin-access';
+import { requireAdminWrite, requireManager } from '@/lib/admin-access';
 import { createSupabaseAdminClient } from '@/lib/supabase/server';
 import { isSystemKind } from '@/data/press-config';
 import {
@@ -19,7 +19,7 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** List an org's systems (license, AnyDesk, versions) for the org drawer. */
 export async function GET(request: NextRequest) {
-  const gate = await requireAdminWrite();
+  const gate = await requireManager();
   if (!gate.ok) return NextResponse.json({ error: gate.error }, { status: gate.status });
 
   const orgId = new URL(request.url).searchParams.get('orgId') ?? '';

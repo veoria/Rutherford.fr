@@ -131,14 +131,15 @@ function wrap(font: PDFFont, text: string, size: number, maxWidth: number): stri
   return lines;
 }
 
-export async function GET(request: NextRequest, { params }: { params: { slug: string } }) {
+export async function GET(request: NextRequest, { params: paramsPromise }: { params: Promise<{ slug: string }> }) {
+  const params = await paramsPromise;
   if (!ACCOUNT_ENABLED) {
     return new NextResponse('Not found', { status: 404 });
   }
   const course = getCourseBySlug(params.slug);
   if (!course) return new NextResponse('Not found', { status: 404 });
 
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

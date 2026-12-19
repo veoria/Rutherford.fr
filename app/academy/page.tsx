@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { ACADEMY_ENABLED } from '@/lib/features';
 import { AcademyPage } from '@/components/academy-page';
 
-export function generateMetadata(): Metadata {
+export async function generateMetadata(): Promise<Metadata> {
   return localizedMetadata({
     path: '/academy',
     title: SEO_COPY.academy.title,

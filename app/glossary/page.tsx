@@ -8,7 +8,7 @@ const title = 'Offset color management glossary | Rutherford.fr';
 const description =
   'Clear definitions of the vocabulary of offset color control: makeready, DeltaE, ink keys, G7, ISO 12647-2, closed-loop color control and more, written from the pressroom floor.';
 
-export function generateMetadata(): Metadata {
+export async function generateMetadata(): Promise<Metadata> {
   return localizedMetadata({
     path: '/glossary',
     title: SEO_COPY.glossary.title,

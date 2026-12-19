@@ -20,7 +20,7 @@ export default async function ConsoleValidationsRoute() {
   // Gated independently of the Academy so the tracking portal can launch on its own.
   if (process.env.NEXT_PUBLIC_CONSOLE_TRACKING_ENABLED !== 'true') notFound();
 
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

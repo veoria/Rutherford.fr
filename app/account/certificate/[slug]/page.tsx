@@ -14,12 +14,13 @@ export const metadata: Metadata = {
 
 export const dynamic = 'force-dynamic';
 
-export default async function CertificateRoute({ params }: { params: { slug: string } }) {
+export default async function CertificateRoute({ params: paramsPromise }: { params: Promise<{ slug: string }> }) {
+  const params = await paramsPromise;
   if (!ACCOUNT_ENABLED) notFound();
   const course = getCourseBySlug(params.slug);
   if (!course) notFound();
 
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

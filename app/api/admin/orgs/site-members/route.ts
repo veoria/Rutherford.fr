@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { requireAdminWrite } from '@/lib/admin-access';
+import { requireAdminWrite, requireManager } from '@/lib/admin-access';
 import { getRestrictedSiteIds, setMemberSites } from '@/lib/sites';
 
 export const dynamic = 'force-dynamic';
@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 /** The site ids a member is currently restricted to within an org (for the
  * member's site-access editor). Empty array = sees all the org's sites. */
 export async function GET(request: NextRequest) {
-  const gate = await requireAdminWrite();
+  const gate = await requireManager();
   if (!gate.ok) return NextResponse.json({ error: gate.error }, { status: gate.status });
 
   const params = new URL(request.url).searchParams;

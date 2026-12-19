@@ -20,12 +20,13 @@ const SIGNED_URL_TTL = 60 * 60 * 24 * 365; // 1 year
 const validReplyPath = (p: unknown): p is string =>
   typeof p === 'string' && /^tmp\/[a-z0-9-]+\/reply[1-9]\.[a-z0-9]+$/i.test(p);
 
-export async function POST(request: NextRequest, { params }: { params: { id: string } }) {
+export async function POST(request: NextRequest, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise;
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
     return NextResponse.json({ error: 'Not available' }, { status: 503 });
   }
 
-  const rls = createSupabaseServerClient();
+  const rls = await createSupabaseServerClient();
   const {
     data: { user },
   } = await rls.auth.getUser();

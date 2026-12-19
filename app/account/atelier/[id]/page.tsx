@@ -16,10 +16,11 @@ export const metadata: Metadata = {
 
 export const dynamic = 'force-dynamic';
 
-export default async function AccountPressRoute({ params }: { params: { id: string } }) {
+export default async function AccountPressRoute({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise;
   if (!ACCOUNT_ENABLED) notFound();
   const next = `/account/atelier/${params.id}`;
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

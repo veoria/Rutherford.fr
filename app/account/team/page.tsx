@@ -15,7 +15,7 @@ export const dynamic = 'force-dynamic';
 
 
 export default async function AccountTeamRoute() {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

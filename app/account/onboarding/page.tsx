@@ -21,10 +21,11 @@ function safeNext(next?: string | string[]): string {
 }
 
 export default async function OnboardingRoute({
-  searchParams,
+  searchParams: searchParamsPromise,
 }: {
-  searchParams: { next?: string | string[] };
+  searchParams: Promise<{ next?: string | string[] }>;
 }) {
+  const searchParams = await searchParamsPromise;
   if (!ACCOUNT_ENABLED) notFound();
 
   const next = safeNext(searchParams.next);

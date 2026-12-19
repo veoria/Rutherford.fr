@@ -13,7 +13,7 @@ const LOCALES = ['en', 'fr', 'de', 'it', 'es', 'pt'];
 // A reseller / distributor / team member invites a client to fill out a console
 // validation. Creates an invitation (token) and emails the client a link.
 export async function POST(request: NextRequest) {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

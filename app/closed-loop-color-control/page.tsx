@@ -8,7 +8,7 @@ const title = 'Closed-loop color control for offset printing: the complete guide
 const description =
   'How closed-loop color control works on an offset press: measure, compare, correct the ink keys automatically. Up to 65% less makeready waste, ISO 12647-2 and G7 held in production, retrofit on any press.';
 
-export function generateMetadata(): Metadata {
+export async function generateMetadata(): Promise<Metadata> {
   return localizedMetadata({
     path: '/closed-loop-color-control',
     title: SEO_COPY.closedLoop.title,
