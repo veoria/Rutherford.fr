@@ -46,6 +46,24 @@ function itemValue(x: unknown) {
   return primary.length === 1 ? String(primary[0].value || '').trim() : '';
 }
 
+// Never infer a profile from a name, an email, the employer or another contact.
+// Validate the full path before stripping tracking. Truncating a slug could point to a different person.
+function linkedInProfile(person: Row, surfeCode?: string) {
+  const slugs = new Set<string>();
+  const surfe = surfeCode ? object(person.custom_fields)[surfeCode] : undefined;
+  for (const raw of [person.linkedin, person.linkedin_url, surfe]) {
+    const value = typeof raw === 'string' ? raw : object(raw).value;
+    if (typeof value !== 'string' || value.length > 4096 || /[\u0000-\u001f\u007f]/.test(value)) continue;
+    const [url] = value.trim().split(/[?#]/, 1);
+    const match =
+      /^https:\/\/(?:(?:www|[a-z]{2})\.)?linkedin\.com\/in\/([a-z0-9](?:[a-z0-9-]{0,98}[a-z0-9])?)\/?$/i.exec(
+        url,
+      );
+    if (match) slugs.add(match[1]);
+  }
+  return slugs.size === 1 ? 'https://www.linkedin.com/in/' + [...slugs][0] : '';
+}
+
 function emailFor(p: Row, control: string) {
   const email = itemValue(p.emails);
   const status = marketing.get(String(p.marketing_status)) || 'Inconnu';
@@ -86,6 +104,9 @@ export async function collectContacts(token: string, call = fetch) {
     throw Error('Pipeline mapping changed');
   const languageKey = 'Segment emailing 24-11-2026';
   const pk = fields(pf, ['Products', 'Contrôle email', languageKey, 'Department']);
+  const surfe = pf.filter((f) => f.is_custom_field === true && f.field_name === 'LinkedIn URL (Surfe)');
+  const code = surfe.length === 1 ? surfe[0].field_code : undefined;
+  const surfeCode = typeof code === 'string' && /^[a-z0-9_-]{1,100}$/i.test(code) ? code : undefined;
   const ok = fields(of, ['Products', 'Country Export', 'Distributor']);
   const flags = {
     sort_by: 'id',
@@ -93,11 +114,18 @@ export async function collectContacts(token: string, call = fetch) {
     include_labels: 'true',
     include_option_labels: 'true',
   };
-  const people = index(
-    await list('persons', {
+  const readPeople = (optional?: string) =>
+    list('persons', {
       ...flags,
       include_fields: 'marketing_status',
-      custom_fields: Object.values(pk).join(','),
+      custom_fields: [...Object.values(pk), optional].filter(Boolean).join(','),
+    });
+  const people = index(
+    await readPeople(surfeCode).catch((error) => {
+      // The optional field may have been removed since the field list was fetched.
+      if (surfeCode && error instanceof Error && /^Pipedrive persons (400|422)$/.test(error.message))
+        return readPeople();
+      throw error;
     }),
   );
   const orgs = index(await list('organizations', { ...flags, custom_fields: Object.values(ok).join(',') }));
@@ -171,8 +199,11 @@ export async function collectContacts(token: string, call = fetch) {
     delivery.set(pid, d);
   }
 
+  const profiles = new Map<string, number>();
   const partnerEmails = new Set<string>();
   for (const [pid, p] of people) {
+    const link = linkedInProfile(p, surfeCode);
+    if (link) profiles.set(link.toLowerCase(), 1 + (profiles.get(link.toLowerCase()) || 0));
     const email = delivery.get(pid)!.email;
     if (!email) continue;
     const hint = graph.contact(id(p.org_id), 'U', names(p.labels), email);
@@ -210,6 +241,7 @@ export async function collectContacts(token: string, call = fetch) {
       80,
     );
     const language = clean(custom(p, pk[languageKey]), 48) || 'Non renseignée';
+    const linkedin = linkedInProfile(p, surfeCode);
     const technical =
       deliveryInfo.why ||
       (blocked.has(deliveryInfo.email.toLowerCase()) ? 'Statuts contradictoires pour cette adresse' : '');
@@ -234,6 +266,8 @@ export async function collectContacts(token: string, call = fetch) {
         ...channel,
         id: pid,
         name: clean(p.name, 150) || 'Contact #' + pid,
+        firstName: clean(p.first_name, 80),
+        linkedin: profiles.get(linkedin.toLowerCase()) === 1 ? linkedin : '',
         email: deliveryInfo.email,
         phone: clean(itemValue(p.phones), 55),
         job: clean(p.job_title || custom(p, pk.Department), 100),
@@ -272,6 +306,7 @@ export function parseContactFilters(raw: unknown) {
     'label',
     'product',
     'marketing',
+    'hasLinkedin',
     'audience',
     'assignment',
     'page',
@@ -290,6 +325,7 @@ export function parseContactFilters(raw: unknown) {
     return null;
   if (params.kind && !['client', 'prospect', 'partner', 'unknown'].includes(params.kind)) return null;
   if (params.assignment && !['assigned', 'unassigned'].includes(params.assignment)) return null;
+  if (params.hasLinkedin && !['0', '1'].includes(params.hasLinkedin)) return null;
   if (params.audience && !['0', '1'].includes(params.audience)) return null;
   return params;
 }

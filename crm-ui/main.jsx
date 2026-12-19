@@ -4,6 +4,7 @@ import { ViewSwitch } from '../components/reseller-print';
 import { PressSketch } from '../components/reseller-press';
 import { inkOrder } from '../lib/reseller-activity';
 import './styles.css';
+import { Campaigns } from './campaigns';
 import { Contacts, OrgContacts } from './contacts';
 const node = document.getElementById('root');
 const root = createRoot(node);
@@ -106,6 +107,7 @@ function render(DATA) {
     pipeline: 'Pipeline',
     org: 'Organisations',
     contacts: 'Contacts',
+    campaigns: 'Campagnes',
     products: 'Produits',
     shared: 'Comptes communs',
     val: 'Console Validations',
@@ -113,6 +115,7 @@ function render(DATA) {
     audit: 'À rattacher',
   };
   const paths = {
+    campaigns: 'M3 9h5l11-5v16l-11-5H3zM8 9v6M5 15l2 6h4l-2-6M22 10v4',
     home: 'M3 4a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v6H3ZM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
     pipeline: 'M3 4h4v11H3zM10 4h4v16h-4zM17 4h4v7h-4z',
     products: 'M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5',
@@ -1745,6 +1748,7 @@ function render(DATA) {
   }
 
   function App() {
+    const draftDirty = useRef(false);
     const [page, P] = useState('home'),
       [b, Bs] = useState(scopes[0]),
       [contactOrg, setContactOrg] = useState(null),
@@ -1762,10 +1766,15 @@ function render(DATA) {
         S((s) => [...s, x]);
       };
     function showContacts(scope, orgId, filters = null) {
-      Bs(scope);
-      go('contacts', orgId, filters);
+      if (go('contacts', orgId, filters)) Bs(scope);
     }
     function go(k, orgId = null, filters = null) {
+      if (
+        draftDirty.current &&
+        k !== 'campaigns' &&
+        !window.confirm('Quitter la campagne sans enregistrer le brouillon ?')
+      )
+        return false;
       setContactStart(filters);
       setContactOrg(orgId);
       P(k);
@@ -1773,8 +1782,15 @@ function render(DATA) {
       T(false);
       close();
       window.scrollTo(0, 0);
+      return true;
     }
     function brand(k) {
+      if (
+        draftDirty.current &&
+        k !== b &&
+        !window.confirm('Changer de société sans enregistrer le brouillon ?')
+      )
+        return;
       Bs(k);
       C('EUR');
       go(page === 'shared' ? 'home' : page);
@@ -1864,7 +1880,15 @@ function render(DATA) {
           </div>
           <nav>
             <h4>Commercial</h4>
-            {['home', 'pipeline', 'org', 'contacts', ...(dual ? ['shared'] : []), 'products'].map(nav)}
+            {[
+              'home',
+              'pipeline',
+              'org',
+              'contacts',
+              'campaigns',
+              ...(dual ? ['shared'] : []),
+              'products',
+            ].map(nav)}
             {scopes.includes('R') && (
               <>
                 <h4>Technique</h4>
@@ -1926,12 +1950,15 @@ function render(DATA) {
           <div key={page + b} className="canvas">
             {page === 'home' ? (
               <Dash />
+            ) : page === 'campaigns' ? (
+              <Campaigns b={b} seed={contactStart} chooseBrand={brand} dirtyRef={draftDirty} />
             ) : page === 'contacts' ? (
               <Contacts
                 b={b}
                 dual={dual}
                 key={JSON.stringify([b, contactOrg, contactStart])}
                 initialFilters={contactStart}
+                onCampaign={(filters) => go('campaigns', null, filters)}
                 orgId={contactOrg}
                 openOrg={(id) => {
                   if (orgs[id]) open({ o: orgs[id] });

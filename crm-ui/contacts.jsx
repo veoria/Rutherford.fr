@@ -11,6 +11,7 @@ const roles = {
   review: 'À vérifier',
 };
 const assignments = { unassigned: 'À attribuer', assigned: 'Déjà attribuées' };
+const linkedinChoices = { 1: 'Avec profil LinkedIn', 0: 'Sans profil LinkedIn' };
 const brands = { R: 'Rutherford', V: 'VEORIA' };
 const fields = {
   assignment: ['Attribution à une société', 'Toutes les fiches'],
@@ -23,8 +24,9 @@ const fields = {
   label: ['Étiquette', 'Toutes les étiquettes'],
   product: ['Produit', 'Tous les produits'],
   marketing: ['Statut marketing', 'Tous les statuts'],
+  hasLinkedin: ['Profil LinkedIn', 'Profil LinkedIn'],
 };
-const advanced = ['language', 'label', 'product', 'marketing'];
+const advanced = ['language', 'label', 'product', 'marketing', 'hasLinkedin'];
 const count = (n) => (n == null ? '—' : n.toLocaleString('fr-FR'));
 const pageSize = 30;
 const stamp = new Intl.DateTimeFormat('fr-FR', {
@@ -110,7 +112,7 @@ function Feedback({ error, retry }) {
 
 function Filter({ field, value = '', choices = [], change }) {
   const [title, empty] = fields[field];
-  const labels = { kind: kinds, assignment: assignments, role: roles }[field];
+  const labels = { kind: kinds, assignment: assignments, role: roles, hasLinkedin: linkedinChoices }[field];
   const options = labels ? Object.keys(labels) : choices.filter(Boolean);
   const display = (v) => (labels ? labels[v] : v);
   return (
@@ -224,9 +226,26 @@ function CopyEmail({ email }) {
 }
 
 function Detail({ person, openOrg }) {
+  const profile =
+    typeof person.linkedin === 'string' &&
+    /^https:\/\/www\.linkedin\.com\/in\/[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,98}[a-zA-Z0-9])?$/.test(person.linkedin);
   const fields = [
     ['E-mail', person.email || 'Non renseigné'],
     ['Téléphone', person.phone],
+    [
+      'LinkedIn',
+      profile && (
+        <a
+          href={person.linkedin}
+          target="_blank"
+          rel="noopener noreferrer"
+          referrerPolicy="no-referrer"
+          className="person-linkedin"
+        >
+          Voir le profil LinkedIn <span aria-hidden="true">↗</span>
+        </a>
+      ),
+    ],
     ['Organisation', person.orgName],
     ['Fonction', person.job],
     ['Pays', person.country],
@@ -374,19 +393,35 @@ function People({ rows, openOrg, compact = false, dual = false }) {
   );
 }
 
-function ContactList({ b, orgId, openOrg, dual, initialFilters }) {
-  const [filters, setFilters] = useState({ ...initialFilters, orgId });
-  const [text, setText] = useState('');
+function ContactList({ b, orgId, openOrg, dual, initialFilters, onCampaign }) {
+  const [filters, setFilters] = useState(() => {
+    const { brand, page, audience, ...selection } = initialFilters || {};
+    return { ...selection, orgId: orgId ?? selection.orgId };
+  });
+  const [text, setText] = useState(initialFilters?.q || '');
   const [page, setPage] = useState(1);
   const [more, setMore] = useState(false);
-  const [audience, setAudience] = useState(false);
+  const [audience, setAudience] = useState(String(initialFilters?.audience) === '1');
   const list = useRef(null);
   const suffix = useId();
   const search = text.trim();
   const busy = (filters.q || '') !== search;
-  const result = useContacts({ ...filters, brand: b, page, audience: audience ? 1 : undefined });
+  // The campaign uses exactly the active filters across all pages, never just the visible rows.
+  const selection = Object.fromEntries(
+    Object.entries(filters)
+      .filter(([, value]) => value != null && String(value).trim())
+      .map(([key, value]) => [key, String(value).trim()]),
+  );
+  if (audience) selection.audience = '1';
+  const result = useContacts({ ...selection, brand: b, page });
   const data = busy ? null : result.data;
-  const stale = data && data.audience === 0 && Date.now() - Date.parse(data.asOf) >= 75 * 60000;
+  const stale = data && Date.now() - Date.parse(data.asOf) >= 75 * 60000;
+  const campaignReady =
+    typeof onCampaign === 'function' &&
+    (b === 'R' || b === 'V') &&
+    !stale &&
+    data?.total > 0 &&
+    data.rows.length > 0;
   // A previous API version has no channel facets and rejects unknown filters.
   const channels =
     Array.isArray(result.facets.distributor) ||
@@ -568,13 +603,21 @@ function ContactList({ b, orgId, openOrg, dual, initialFilters }) {
         {!more &&
           selected.map((k) => (
             <button key={k} onClick={() => change(k, '')}>
-              <span className="cut">{filters[k]}</span>
+              <span className="cut">{k === 'hasLinkedin' ? linkedinChoices[filters[k]] : filters[k]}</span>
               <Icon name="close" size={14} />
             </button>
           ))}
         {hasFilters && (
           <button className="all" onClick={reset}>
             Réinitialiser
+          </button>
+        )}
+        {typeof onCampaign === 'function' && b === 'A' && (
+          <span className="people-campaign-hint">Choisis une société pour préparer une campagne.</span>
+        )}
+        {campaignReady && (
+          <button type="button" className="primary" onClick={() => onCampaign(selection)}>
+            Préparer une campagne <Icon name="next" size={16} />
           </button>
         )}
       </div>
