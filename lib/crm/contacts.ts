@@ -1,3 +1,4 @@
+import { channelGraph, type ChannelOrg } from './channel';
 import { checkConsoleEmail } from '../console-email';
 import { clean, companies, type Company } from './model';
 import { pipelines, pipedriveReader } from './refresh';
@@ -85,7 +86,7 @@ export async function collectContacts(token: string, call = fetch) {
     throw Error('Pipeline mapping changed');
   const languageKey = 'Segment emailing 24-11-2026';
   const pk = fields(pf, ['Products', 'Contrôle email', languageKey, 'Department']);
-  const ok = fields(of, ['Products', 'Country Export']);
+  const ok = fields(of, ['Products', 'Country Export', 'Distributor']);
   const flags = {
     sort_by: 'id',
     sort_direction: 'asc',
@@ -132,6 +133,36 @@ export async function collectContacts(token: string, call = fetch) {
   }
   if (pipelinesSeen.size !== 2) throw Error('Missing pipeline');
   const custom = (p: Row, k: string) => object(p.custom_fields)[k];
+  const nodes = new Map<number, ChannelOrg>();
+  for (const [oid, o] of orgs) {
+    const link = byOrg.get(oid);
+    const labels = names(o.labels);
+    const brands = brandsFrom([...labels, ...names(custom(o, ok.Products))]);
+    for (const b of link?.brands || []) brands.add(b);
+    const ref = custom(o, ok.Distributor);
+    nodes.set(oid, {
+      id: oid,
+      name: clean(o.name, 125),
+      country: clean(object(o.address).country || custom(o, ok['Country Export']), 80),
+      labels,
+      brands,
+      wins: link?.wins || new Set<Company>(),
+      outside: !!link?.outside,
+      parent: id(ref) || id(object(ref).id),
+    });
+  }
+  const graph = channelGraph(nodes);
+  const channels = [];
+  for (const [oid, link] of byOrg) {
+    if (!link.brands.size) continue;
+    if (!nodes.has(oid)) throw Error('Contact data unavailable');
+    for (const b of link.brands) {
+      channels.push({
+        brand: b,
+        data: { entity: 'organization' as const, id: oid, ...graph.channel(oid, b) },
+      });
+    }
+  }
   const blocked = new Set<string>();
   const delivery = new Map<number, ReturnType<typeof emailFor>>();
   for (const [pid, p] of people) {
@@ -140,6 +171,13 @@ export async function collectContacts(token: string, call = fetch) {
     delivery.set(pid, d);
   }
 
+  const partnerEmails = new Set<string>();
+  for (const [pid, p] of people) {
+    const email = delivery.get(pid)!.email;
+    if (!email) continue;
+    const hint = graph.contact(id(p.org_id), 'U', names(p.labels), email);
+    if (['distributor', 'reseller', 'other'].includes(hint.role)) partnerEmails.add(email.toLowerCase());
+  }
   const entries = [];
   for (const [pid, p] of people) {
     const oid = id(p.org_id),
@@ -165,7 +203,6 @@ export async function collectContacts(token: string, call = fetch) {
     const variants: Brand[] = assigned.size ? [...assigned] : ['U'];
     const deliveryInfo = delivery.get(pid)!;
     const labels = unique([...pLabels, ...oLabels]);
-    const partner = labels.some((x) => /^(reseller|distributor|oem)$/i.test(x));
     const country = clean(
       object(org?.address).country ||
         object(p.postal_address).country ||
@@ -183,10 +220,18 @@ export async function collectContacts(token: string, call = fetch) {
       const lead =
         labels.some((s) => /^(prospect|(hot|warm|cold) lead)$/i.test(s)) ||
         (b !== 'U' && (personLink?.brands.has(b) || orgLink?.brands.has(b)));
+      const channel = graph.contact(oid, b, pLabels, deliveryInfo.email);
+      if (channel.role === 'end' && partnerEmails.has(deliveryInfo.email.toLowerCase())) {
+        channel.role = 'review';
+        channel.endCustomer = '';
+        channel.channelNote = 'Adresse également utilisée par un partenaire. Interlocuteur à vérifier.';
+      }
+      const partner = ['distributor', 'reseller', 'other'].includes(channel.role);
       const kind = partner ? 'partner' : customer ? 'client' : lead ? 'prospect' : 'unknown';
       const reason = b === 'U' ? 'Entreprise à attribuer' : technical;
       const inScope = (label: string) => !companyOf(label) || companyOf(label) === b;
       const data = {
+        ...channel,
         id: pid,
         name: clean(p.name, 150) || 'Contact #' + pid,
         email: deliveryInfo.email,
@@ -208,7 +253,7 @@ export async function collectContacts(token: string, call = fetch) {
     }
   }
   if (!entries.length) throw Error('Missing contacts');
-  return entries;
+  return { contacts: entries, channels };
 }
 
 export function parseContactFilters(raw: unknown) {
@@ -219,6 +264,9 @@ export function parseContactFilters(raw: unknown) {
     'q',
     'orgId',
     'kind',
+    'role',
+    'distributor',
+    'reseller',
     'country',
     'language',
     'label',
@@ -238,6 +286,8 @@ export function parseContactFilters(raw: unknown) {
   if (!['R', 'V', 'A'].includes(params.brand)) return null;
   if (params.page && !/^[1-9]\d{0,4}$/.test(params.page)) return null;
   if (params.orgId && (!/^[1-9]\d{0,15}$/.test(params.orgId) || !id(Number(params.orgId)))) return null;
+  if (params.role && !['end', 'distributor', 'reseller', 'other', 'review'].includes(params.role))
+    return null;
   if (params.kind && !['client', 'prospect', 'partner', 'unknown'].includes(params.kind)) return null;
   if (params.assignment && !['assigned', 'unassigned'].includes(params.assignment)) return null;
   if (params.audience && !['0', '1'].includes(params.audience)) return null;
@@ -246,7 +296,8 @@ export function parseContactFilters(raw: unknown) {
 
 // Keep each RPC small, even for international names and numerous labels.
 // PostgreSQL jsonb cannot represent NULs or isolated UTF-16 surrogate halves.
-export function* contactBatches(entries: Awaited<ReturnType<typeof collectContacts>>) {
+export function* contactBatches(directory: Awaited<ReturnType<typeof collectContacts>>) {
+  const entries = [...directory.contacts, ...directory.channels];
   if (!entries.length) throw Error('Missing contacts');
   for (let offset = 0; offset < entries.length; offset += 300) {
     const payload = entries.slice(offset, offset + 300).map(({ brand, data }) => {
@@ -257,7 +308,7 @@ export function* contactBatches(entries: Awaited<ReturnType<typeof collectContac
           typeof v === 'string' ? safe(v) : Array.isArray(v) ? v.map(safe) : v,
         ]),
       );
-      if (fields.email !== data.email) {
+      if ('email' in data && fields.email !== data.email) {
         fields.email = '';
         fields.eligible = false;
         fields.reason = 'Adresse invalide';

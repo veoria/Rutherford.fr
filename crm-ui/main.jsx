@@ -1480,7 +1480,12 @@ function render(DATA) {
             );
           })}
         </div>
-        <OrgContacts b={contactScope} orgId={o.id} showAll={() => showContacts(contactScope, o.id)} />
+        <OrgContacts
+          b={contactScope}
+          orgId={o.id}
+          showAll={() => showContacts(contactScope, o.id)}
+          showNetwork={(brand, filters) => showContacts(brand, null, filters)}
+        />
         <div className="line">
           <h2>Historique</h2>
           {o.common && (
@@ -1529,7 +1534,7 @@ function render(DATA) {
     );
   }
   function DealDetail({ d }) {
-    const { open } = useApp(),
+    const { open, showContacts } = useApp(),
       o = orgs[d.o],
       p = d.press;
     return (
@@ -1555,6 +1560,14 @@ function render(DATA) {
           </button>
         ) : (
           <div className="notice">Organisation à rattacher</div>
+        )}
+        {o && (
+          <OrgContacts
+            b={d.b}
+            orgId={o.id}
+            showAll={() => showContacts(d.b, o.id)}
+            showNetwork={(brand, filters) => showContacts(brand, null, filters)}
+          />
         )}
         {d.val && (
           <>
@@ -1735,6 +1748,7 @@ function render(DATA) {
     const [page, P] = useState('home'),
       [b, Bs] = useState(scopes[0]),
       [contactOrg, setContactOrg] = useState(null),
+      [contactStart, setContactStart] = useState(null),
       [year, Y] = useState(String(current)),
       [c, C] = useState('EUR'),
       [menu, H] = useState(false),
@@ -1747,11 +1761,12 @@ function render(DATA) {
         T(false);
         S((s) => [...s, x]);
       };
-    function showContacts(scope, orgId) {
+    function showContacts(scope, orgId, filters = null) {
       Bs(scope);
-      go('contacts', orgId);
+      go('contacts', orgId, filters);
     }
-    function go(k, orgId = null) {
+    function go(k, orgId = null, filters = null) {
+      setContactStart(filters);
       setContactOrg(orgId);
       P(k);
       H(false);
@@ -1915,6 +1930,8 @@ function render(DATA) {
               <Contacts
                 b={b}
                 dual={dual}
+                key={JSON.stringify([b, contactOrg, contactStart])}
+                initialFilters={contactStart}
                 orgId={contactOrg}
                 openOrg={(id) => {
                   if (orgs[id]) open({ o: orgs[id] });

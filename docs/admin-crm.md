@@ -34,6 +34,16 @@ Le profil distingue les partenaires (revendeur, distributeur, OEM), les clients 
 
 L’audience potentielle retient les adresses principales valides et abonnées dans Pipedrive. Elle écarte les adresses signalées, les statuts contradictoires, les doublons et les fiches sans société. Les compteurs de clients, prospects et abonnés portent sur toute la sélection avant ce filtrage. Après 75 minutes sans synchronisation, le répertoire reste consultable et l’audience est suspendue. L’accord applicable à chaque marque et les exclusions doivent être vérifiés au moment de la campagne dans Pipedrive. Le CRM ne modifie aucun abonnement et n’envoie aucun e-mail.
 
+### Circuit commercial
+
+Installer la migration `20261220004500_crm_distribution_channels.sql` avant la nouvelle version du site. La tâche des contacts publie les rattachements des organisations ayant des affaires dans chaque société, même sans personne connue. Le circuit décrit le rattachement actuel de l’organisation dans Pipedrive. Il ne prouve pas qui a commandé une machine précise ni qui a déposé sa Console Validation.
+
+Dans **Contacts**, choisir un distributeur puis un revendeur, et activer **Clients finaux**. Depuis la fiche d’un intermédiaire, **Voir les clients finaux** applique le même filtre. **Audience e-mail** limite le résultat aux abonnés retenus. Les fiches désabonnées ou sans adresse exploitable restent consultables dans **Tous**. Le bouton de copie est réservé aux contacts finaux retenus dans l’audience.
+
+Le champ Pipedrive Distributor contient un identifiant d’organisation. Le rôle de chaque organisation liée détermine si elle est revendeur ou distributeur. X-Rite est regroupé sous un seul nom avec son entité locale. Une organisation finale doit avoir une affaire gagnée pour la société ou une étiquette Customer sans ambiguïté. Les partenaires, les adresses X-Rite et les e-mails également utilisés par un intermédiaire ne sont jamais proposés comme contacts finaux. Les liens non qualifiés ou contradictoires restent à vérifier. Les rattachements des comptes communs ne sont pas propagés automatiquement entre sociétés.
+
+Pour Rutherford, la règle Afrique du Sud complète les liens manquants avec Digital View lorsqu’il existe une seule organisation revendeur de ce nom. Un lien explicite vers un autre revendeur entraîne une vérification. Corriger les liens et étiquettes dans Pipedrive, puis attendre la synchronisation.
+
 ## Vérification
 
 Utiliser Node 24, npm et PostgreSQL 17. Lancer `npm ci`, `npm run test:crm`, `npm run test:reseller-activity`, `npm run test:console-email` et `npm run build`. Le script de précompilation produit la feuille de style, la police et le JavaScript sans données commerciales. Vérifier que les trois ressources répondent sous `/internal-crm/`, que le navigateur anonyme est redirigé vers la connexion, que la route de données refuse les requêtes sans session et que les autres domaines refusent le CRM.

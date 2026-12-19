@@ -17,6 +17,7 @@ const org = (id, brand) => ({
 });
 const fields = [
   'Products',
+  'Distributor',
   'Department',
   'Contrôle email',
   'Segment emailing 24-11-2026',
@@ -63,7 +64,7 @@ async function fake(url, options) {
   if (endpoint === 'persons') assert.equal(url.searchParams.get('include_fields'), 'marketing_status');
   return Response.json({ success: true, data: data[endpoint], additional_data: { next_cursor: null } });
 }
-const rows = await collectContacts('example', fake);
+const { contacts: rows, channels } = await collectContacts('example', fake);
 const pick = (n) => rows.find((r) => r.data.id === n);
 assert.equal(pick(10).data.kind, 'client');
 assert.equal(pick(10).data.eligible, true);
@@ -100,6 +101,79 @@ for (const f of [
 ])
   assert.equal(parseContactFilters(f), null);
 await assert.rejects(collectContacts('example', async () => new Response(null, { status: 429 })));
+assert.equal(pick(10).data.role, 'end');
+assert.equal(pick(20).data.role, 'reseller');
+assert(!channels.some((x) => x.data.id === 4));
+assert.equal(channels.filter((x) => x.data.id === 3).length, 2);
+assert.equal(parseContactFilters({ brand: 'R', role: 'owner' }), null);
+assert.equal(
+  parseContactFilters({ brand: 'R', role: 'end', distributor: 'X-Rite', reseller: 'Digital View' }).reseller,
+  'Digital View',
+);
+const makeOrg = (id, name, labels, parent, country = 'France') => ({
+  ...org(id, 'Rutherford'),
+  name,
+  labels: labels.map((label) => ({ label })),
+  address: { country },
+  custom_fields: { Products: [{ label: 'Rutherford' }], Distributor: parent },
+});
+data.organizations.push(
+  makeOrg(101, 'X Rite UK', [], 101),
+  makeOrg(102, 'Digital View', ['Reseller'], 101),
+  makeOrg(103, 'Press Co', ['Customer'], 102),
+  makeOrg(104, 'Press Direct', ['Customer'], 101),
+  makeOrg(105, 'Press South', ['Customer'], null, 'South Africa'),
+  makeOrg(106, 'Indirect', ['Prospect'], 102),
+  makeOrg(107, 'Intermédiaire', [], 101),
+  makeOrg(108, 'Test press', ['Customer'], 107),
+  makeOrg(109, 'Cycle', ['Customer'], 109),
+  makeOrg(110, 'V supplier', ['Reseller'], 101),
+  makeOrg(111, 'Press R', ['Customer'], 110),
+  makeOrg(112, 'Other dealer', ['Reseller'], 101),
+  makeOrg(113, 'Conflicting', ['Customer'], 112, 'South Africa'),
+  makeOrg(114, 'Shared', ['Customer'], 102),
+);
+data.organizations.find((o) => o.id === 110).custom_fields.Products = [{ label: 'VEORIA' }];
+data.deals.push(
+  { org_id: 103, pipeline_id: 1, status: 'won' },
+  { org_id: 114, pipeline_id: 1, status: 'won' },
+  { org_id: 114, pipeline_id: 3, status: 'open' },
+);
+for (const o of data.organizations.filter((o) => o.id > 100))
+  data.persons.push(person(o.id, o.id, o.id + '@example.org'));
+data.persons.push(
+  person(150, 103, 'contact@XRITE.COM'),
+  person(151, 103, '102@example.org'),
+  person(152, 103, 'partner@example.org', { labels: [{ label: 'Reseller' }] }),
+);
+const result = await collectContacts('example', fake);
+const item = (id) => result.contacts.find((x) => x.data.id === id).data;
+assert.equal(item(101).role, 'distributor');
+assert.equal(item(102).role, 'reseller');
+assert.equal(item(103).role, 'end');
+assert.equal(item(103).endCustomer, 'Press Co');
+assert.equal(item(103).reseller, 'Digital View');
+assert.equal(item(103).distributor, 'X-Rite');
+assert.equal(item(103).distributorOffice, 'X Rite UK');
+assert.equal(item(104).reseller, '');
+assert.equal(item(105).reseller, 'Digital View');
+assert.match(item(105).channelNote, /Afrique/);
+assert.equal(item(106).role, 'review');
+assert.equal(item(107).role, 'review');
+assert.equal(item(108).reseller, '');
+assert.equal(item(109).reseller, '');
+assert.ok(item(109).channelNote);
+assert.equal(item(111).reseller, '');
+assert.equal(item(113).reseller, '');
+assert.equal(item(114).reseller, '');
+assert.equal(item(150).role, 'distributor');
+assert.equal(item(150).kind, 'partner');
+assert.equal(item(150).endCustomer, '');
+assert.equal(item(151).role, 'review');
+assert.equal(item(152).role, 'reseller');
+assert.ok(result.channels.some((c) => c.data.id === 103 && c.data.reseller === 'Digital View'));
+assert.ok(!result.channels.some((c) => 'email' in c.data));
+console.log('Channel roles, country rules and ambiguous contacts passed');
 console.log('Contact separation, primary address, targeting checks passed');
 
 const testRows = Array.from({ length: 601 }, (_, i) => ({
@@ -112,7 +186,7 @@ const testRows = Array.from({ length: 601 }, (_, i) => ({
     eligible: true,
   },
 }));
-const batches = Array.from(contactBatches(testRows));
+const batches = Array.from(contactBatches({ contacts: testRows, channels: [] }));
 assert.deepEqual(
   batches.map((b) => b.payload.length),
   [300, 300, 1],
