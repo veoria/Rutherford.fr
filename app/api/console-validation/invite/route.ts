@@ -1,3 +1,4 @@
+import { checkConsoleEmail } from '@/lib/console-email';
 import { NextResponse, type NextRequest } from 'next/server';
 import { createSupabaseAdminClient, createSupabaseServerClient } from '@/lib/supabase/server';
 import { sendMail } from '@/lib/msgraph';
@@ -7,7 +8,6 @@ import { createCvInvitation } from '@/lib/console-invitations';
 export const dynamic = 'force-dynamic';
 
 const SITE = 'https://rutherford.fr';
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const LOCALES = ['en', 'fr', 'de', 'it', 'es', 'pt'];
 
 // A reseller / distributor / team member invites a client to fill out a console
@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
   const note = typeof body.note === 'string' ? body.note.trim().slice(0, 1000) : '';
   const locale = typeof body.locale === 'string' && LOCALES.includes(body.locale) ? body.locale : 'en';
 
-  if (!clientEmail || !EMAIL_RE.test(clientEmail) || clientEmail.length > 200) {
+  if (!checkConsoleEmail(clientEmail).valid) {
     return NextResponse.json({ error: 'invalid_email' }, { status: 400 });
   }
 

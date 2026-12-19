@@ -1,3 +1,4 @@
+import { checkConsoleEmail } from '@/lib/console-email';
 import { NextResponse, type NextRequest } from 'next/server';
 import { createSupabaseAdminClient, createSupabaseServerClient } from '@/lib/supabase/server';
 import { addDealNote, createConsoleValidationDeal, linkDealParties, pipedriveDealUrl, renameDeal } from '@/lib/pipedrive';
@@ -61,7 +62,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Invalid body' }, { status: 400 });
   }
 
-  const email = String(body.email ?? '').trim();
+  const email = typeof body?.email === 'string' ? body.email.trim() : '';
   const companyName = String(body.companyName ?? '').trim();
   const country = String(body.country ?? '').trim();
   const machineName = String(body.machineName ?? '').trim();
@@ -76,7 +77,7 @@ export async function POST(request: NextRequest) {
   const introducer = introducerOf(parsedAttribution);
   const sourceDetails = attributionLines(parsedAttribution);
 
-  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) {
+  if (!checkConsoleEmail(email).valid) {
     return NextResponse.json({ error: 'A valid email address is required' }, { status: 400 });
   }
   if (!companyName || companyName.length > 200) {

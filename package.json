@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "test:console-email": "tsc lib/console-email.ts --outDir dist/checks --target es2020 --module commonjs --esModuleInterop --skipLibCheck && node scripts/check-console-email.mjs"
   },
   "dependencies": {
     "@stripe/stripe-js": "^9.5.0",
@@ -17,7 +18,8 @@
     "posthog-js": "^1.396.5",
     "react": "18.3.1",
     "react-dom": "18.3.1",
-    "stripe": "^22.1.1"
+    "stripe": "^22.1.1",
+    "tlds": "1.261.0"
   },
   "devDependencies": {
     "@types/node": "20.14.12",

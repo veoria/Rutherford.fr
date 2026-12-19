@@ -1,3 +1,4 @@
+import { checkConsoleEmail } from '@/lib/console-email';
 import { NextResponse, type NextRequest } from 'next/server';
 import { addDealNote } from '@/lib/pipedrive';
 import { dealFromLeadToken, cleanPhone } from '@/lib/console-lead';
@@ -20,7 +21,10 @@ export async function POST(request: NextRequest) {
   } catch {
     return NextResponse.json({ error: 'Invalid body' }, { status: 400 });
   }
-  const email = String(body.email ?? '').trim();
+  const email = typeof body?.email === 'string' ? body.email.trim() : '';
+  if (!checkConsoleEmail(email).valid) {
+    return NextResponse.json({ error: 'A valid email address is required' }, { status: 400 });
+  }
   const dealId = dealFromLeadToken(body.lead, email);
   if (!dealId) return NextResponse.json({ error: 'Unknown request' }, { status: 400 });
 

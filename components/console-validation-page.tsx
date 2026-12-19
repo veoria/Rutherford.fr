@@ -1,7 +1,9 @@
 'use client';
 
+import { ConsoleEmailField } from '@/components/console-email-field';
+import { checkConsoleEmail } from '@/lib/console-email';
 import Image from 'next/image';
-import { ChangeEvent, CSSProperties, DragEvent, FormEvent, Fragment, ReactNode, useEffect, useMemo, useState } from 'react';
+import { ChangeEvent, CSSProperties, DragEvent, FormEvent, Fragment, ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteNav } from '@/components/site-nav';
 import { type SiteLocale, useLanguage } from '@/components/language-provider';
@@ -1119,6 +1121,8 @@ export function ConsoleValidationPage({
   const [copied, setCopied] = useState(false);
 
   const [email, setEmail] = useState('');
+  const [emailAttempted, setEmailAttempted] = useState(false);
+  const leadRequest = useRef(0);
   const [companyName, setCompanyName] = useState('');
   const [country, setCountry] = useState('');
   const [pressBrand, setPressBrand] = useState(brand && BRANDS.includes(brand.name) ? brand.name : '');
@@ -1162,8 +1166,12 @@ export function ConsoleValidationPage({
         if (typeof r.notes === 'string') setNotes(r.notes);
         if (typeof r.lead === 'string') setLeadToken(r.lead);
         setStarted(true);
-        setStep(2);
-        setMaxStep(2);
+        if (typeof r.email === 'string' && checkConsoleEmail(r.email).valid) {
+          setStep(2);
+          setMaxStep(2);
+        } else {
+          setEmailAttempted(true);
+        }
       } catch {
         /* malformed link: the form simply starts empty */
       }
@@ -1270,21 +1278,29 @@ export function ConsoleValidationPage({
   const pct = requiredList.length ? Math.round((photosDone / requiredList.length) * 100) : 0;
   const inside = INSIDE_BRANDS.includes(pressBrand);
 
-  const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const emailValid = checkConsoleEmail(email).valid;
+  const matchingLead = leadEmail.toLowerCase() === email.trim().toLowerCase() ? leadToken : null;
   const step1Valid = emailValid && companyName.trim().length > 0 && country.length > 0;
   const step2Valid = pressBrand.length > 0 && model.trim().length > 0;
 
-  const goNext = () => {
-    if (step === 1 && !step1Valid) {
-      setErrorMsg(t.errStep1);
-      return;
+  const checkContact = () => {
+    setEmailAttempted(true);
+    setErrorMsg(emailValid && !step1Valid ? t.errStep1 : null);
+    if (!step1Valid) {
+      setStep(1);
+      return false;
     }
+    return true;
+  };
+
+  const goNext = () => {
+    if (step === 1 && !checkContact()) return;
     if (step === 2 && !step2Valid) {
       setErrorMsg(t.errStep2);
       return;
     }
     setErrorMsg(null);
-    if (step === 1 && (!leadToken || leadEmail.toLowerCase() !== email.trim().toLowerCase())) startLead();
+    if (step === 1 && !matchingLead) startLead();
     const n = Math.min(3, step + 1);
     setStep(n);
     setMaxStep((m) => Math.max(m, n));
@@ -1292,6 +1308,7 @@ export function ConsoleValidationPage({
 
   // Step 1 done: the lead reaches Pipedrive now, photos or not. Never blocks the form.
   const startLead = () => {
+    const requestId = ++leadRequest.current;
     const sentEmail = email.trim();
     const attribution = readAttribution();
     fetch('/api/console-validation/start', {
@@ -1301,7 +1318,7 @@ export function ConsoleValidationPage({
     })
       .then((r) => (r.ok ? r.json() : null))
       .then((b) => {
-        if (b?.lead) {
+        if (b?.lead && requestId === leadRequest.current) {
           setLeadToken(b.lead);
           setLeadEmail(sentEmail);
         }
@@ -1312,18 +1329,22 @@ export function ConsoleValidationPage({
   };
 
   const finishLater = async () => {
-    if (!leadToken || laterState !== 'idle') return;
+    if (!matchingLead || laterState !== 'idle') return;
     setLaterState('sending');
     const res = await fetch('/api/console-validation/later', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ lead: leadToken, email: leadEmail || email.trim(), companyName, country, phone, notes, locale }),
+      body: JSON.stringify({ lead: matchingLead, email: email.trim(), companyName, country, phone, notes, locale }),
     }).catch(() => null);
     setLaterState(res?.ok ? 'sent' : 'idle');
   };
 
   const navTo = (n: number) => {
     if (n <= maxStep) {
+      if (step === 1 && n > step) {
+        if (!checkContact()) return;
+        if (!matchingLead) startLead();
+      }
       setErrorMsg(null);
       setStep(n);
     }
@@ -1331,7 +1352,7 @@ export function ConsoleValidationPage({
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
-    if (sending) return;
+    if (sending || !checkContact()) return;
     setSending(true);
     setErrorMsg(null);
 
@@ -1364,7 +1385,7 @@ export function ConsoleValidationPage({
       const res = await fetch('/api/console-validation', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, companyName, country, machineName, notes, phone, lead: leadToken, ref: refCode, invite: invite?.token, uploadId, photos, attribution }),
+        body: JSON.stringify({ email, companyName, country, machineName, notes, phone, lead: matchingLead, ref: refCode, invite: invite?.token, uploadId, photos, attribution }),
       });
       if (!res.ok) {
         const body = await res.json().catch(() => null);
@@ -1627,18 +1648,17 @@ export function ConsoleValidationPage({
                           )
                         ) : null}
                         <div className="cv-grid2">
-                          <label className="cv-field">
-                            <span className="cv-label">
-                              {onBehalf ? t.emailClient : t.email} <em>*</em>
-                            </span>
-                            <input
-                              className="cv-input"
-                              type="email"
-                              placeholder={onBehalf ? t.emailClientPh : t.emailPh}
-                              value={email}
-                              onChange={(e) => setEmail(e.target.value)}
-                            />
-                          </label>
+                          <ConsoleEmailField
+                            label={onBehalf ? t.emailClient : t.email}
+                            placeholder={onBehalf ? t.emailClientPh : t.emailPh}
+                            value={email}
+                            attempted={emailAttempted}
+                            onChange={(value) => {
+                              setEmail(value);
+                              setErrorMsg(null);
+                              setLaterState('idle');
+                            }}
+                          />
                           <label className="cv-field">
                             <span className="cv-label">
                               {onBehalf ? t.companyClient : t.company} <em>*</em>
@@ -1807,7 +1827,7 @@ export function ConsoleValidationPage({
                       {t.photosLeft(photosLeft)}
                     </div>
                   ) : null}
-                  {step >= 2 && leadToken ? (
+                  {step >= 2 && matchingLead ? (
                     <div className="cv-stepnote">
                       {laterState === 'sent' ? (
                         <span role="status">{t.laterSent}</span>
