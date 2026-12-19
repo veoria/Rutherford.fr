@@ -1,0 +1,364 @@
+.dp-root {
+  container: dp / inline-size;
+  min-width: 0;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  margin: 22px 0 26px;
+  font-size: 13px;
+}
+.dp-root [data-role='distributor'] {
+  --dp-ink: #1b2130;
+  --dp-dot: var(--ecg-K);
+  --dp-tint: #eef0f4;
+}
+.dp-root [data-role='reseller'] {
+  --dp-ink: #05657d;
+  --dp-dot: var(--ecg-C);
+  --dp-tint: #ddf7ff;
+}
+.dp-root [data-role='referrer'] {
+  --dp-ink: #9c115b;
+  --dp-dot: var(--ecg-M);
+  --dp-tint: #ffe9f4;
+}
+.dp-root [data-role='direct'] {
+  --dp-ink: #904302;
+  --dp-dot: var(--ecg-O);
+  --dp-tint: #fff2df;
+}
+.dp-root [data-role='end'] {
+  --dp-ink: #066043;
+  --dp-dot: var(--ecg-G);
+  --dp-tint: #dff8ef;
+}
+.dp-row,
+.dp-link,
+.dp-label,
+.dp-roles,
+.dp-roles button,
+.dp-choice,
+.dp-assigned,
+.dp-open,
+.dp-search,
+.dp-add,
+.dp-saved,
+.dp-actions,
+.dp-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dp-row,
+.dp-roles,
+.dp-actions,
+.dp-notice {
+  flex-wrap: wrap;
+}
+.dp-row {
+  justify-content: space-between;
+  gap: 4px 10px;
+}
+.dp-link {
+  color: var(--blue);
+  font-weight: 610;
+  font-size: 12px;
+  gap: 5px;
+  min-height: 30px;
+}
+.dp-link:hover {
+  color: #153ab7;
+}
+.dp-source {
+  display: block;
+  line-height: 1.55;
+  margin: 4px 0 10px;
+}
+.dp-picker {
+  padding: 13px;
+  background: #f6f8fc;
+  border-radius: 14px;
+  border: 1px solid #e8ebf3;
+}
+.dp-roles {
+  gap: 7px;
+  margin-bottom: 12px;
+}
+.dp-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  background: var(--dp-dot);
+  flex-shrink: 0;
+}
+.dp-roles button {
+  min-height: 34px;
+  padding: 6px 10px;
+  background: white;
+  border: 1px solid #dfe3ed;
+  border-radius: 9px;
+  color: #465268;
+  font-size: 12px;
+  font-weight: 570;
+}
+.dp-roles button:hover,
+.dp-roles button[aria-pressed='true'] {
+  border-color: var(--dp-dot);
+  color: var(--dp-ink);
+}
+.dp-roles button[aria-pressed='true'] {
+  background: var(--dp-tint);
+  box-shadow: inset 0 0 0 0.4px var(--dp-dot);
+}
+.dp-search {
+  background: white;
+  border: 1px solid #dfe3ed;
+  min-height: 40px;
+  border-radius: 9px;
+  color: var(--sub);
+  padding: 0 10px;
+}
+.dp-search input {
+  flex: 1;
+  color: var(--ink);
+  min-height: 38px;
+}
+.dp-search input:focus-visible {
+  outline: none;
+}
+.dp-search:focus-within {
+  outline: 3px solid #90abff;
+  outline-offset: 1px;
+}
+.dp-picker > small,
+.dp-results > small {
+  display: block;
+  margin: 10px 0 2px;
+}
+.dp-picker > .dp-definition {
+  margin: 0 0 12px;
+  color: #515e74;
+}
+.dp-results {
+  max-height: 218px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.dp-results .dp-choice:first-child {
+  margin-top: 8px;
+  border-radius: 10px 10px 0 0;
+}
+.dp-results .dp-choice:last-child {
+  border-bottom-left-radius: 10px;
+  border-bottom-right-radius: 10px;
+}
+.dp-choice {
+  width: 100%;
+  border: 1px solid var(--line);
+  padding: 9px 10px;
+  background: white;
+}
+.dp-choice + .dp-choice {
+  border-top: none;
+}
+.dp-choice:disabled {
+  color: #566177;
+  background: #f9fbfe;
+  opacity: 1;
+}
+.dp-choice:enabled:hover,
+.dp-open:hover {
+  background: #f1f5ff;
+  color: #2149bf;
+}
+.dp-choice:focus-visible {
+  outline-offset: -3px;
+}
+.dp-current {
+  margin-bottom: 8px;
+  border-radius: 9px;
+  background: #f0f4ff;
+  border-color: #dbe4ff;
+}
+.dp-current:enabled:hover {
+  border-color: #b3c5ff;
+}
+.dp-add {
+  font-size: 12px;
+  color: var(--blue);
+  gap: 4px;
+  font-weight: 590;
+  flex-shrink: 0;
+}
+.dp-choice:disabled .dp-add,
+.dp-saved {
+  color: #066142;
+}
+.dp-group {
+  margin-top: 10px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+.dp-group .dp-row {
+  background: linear-gradient(95deg, var(--dp-tint), #fafbfe 85%);
+  padding: 4px 12px;
+  min-height: 37px;
+}
+.dp-label {
+  font-size: 12px;
+  color: var(--dp-ink);
+  font-weight: 630;
+}
+.dp-assigned,
+.dp-open {
+  min-height: 44px;
+}
+.dp-assigned {
+  border-top: 1px solid #eef0f6;
+  padding: 6px 10px;
+}
+.dp-open {
+  flex: 1;
+  padding: 6px 10px;
+  margin: -6px -10px;
+  outline-offset: -3px;
+}
+.dp-open > svg {
+  color: var(--sub);
+}
+.dp-icon,
+.dp-remove {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  color: #536079;
+  background: #f1f3f8;
+  border-radius: 9px;
+}
+.dp-remove {
+  background: transparent;
+}
+.dp-remove:enabled:hover {
+  background: #ffebed;
+  color: #aa3141;
+}
+.dp-who {
+  flex: 1;
+}
+.dp-who strong {
+  display: block;
+  font-weight: 570;
+}
+.dp-who small {
+  display: block;
+  font-size: 11.5px;
+  margin-top: 2px;
+}
+.dp-missing {
+  color: #8e4809;
+}
+.dp-notice,
+.dp-note {
+  padding: 10px 12px;
+  font-size: 12px;
+  background: #fff1d9;
+  color: #804709;
+  border-radius: 10px;
+  margin-top: 10px;
+}
+.dp-saved {
+  margin-top: 10px;
+}
+.dp-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  background: #fffffffa;
+  justify-content: flex-end;
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+  margin-top: 10px;
+}
+.dp-actions small {
+  flex: 1 1 175px;
+}
+.dp-actions .dp-notice {
+  margin: 0;
+  flex-basis: 100%;
+}
+.dp-actions button {
+  font-size: 12px;
+  min-height: 38px;
+  border-radius: 9px;
+  font-weight: 610;
+  padding: 7px 12px;
+}
+.dp-cancel {
+  border: 1px solid var(--line);
+}
+.dp-cancel:hover {
+  background: #f6f8fc;
+}
+.dp-save {
+  background: var(--ink);
+  color: white;
+}
+.dp-save:enabled:hover {
+  background: var(--blue);
+}
+@container dp (max-width:430px) {
+  .dp-actions small {
+    flex: 1 1 100%;
+  }
+  .dp-actions button,
+  .dp-search,
+  .dp-link {
+    min-height: 40px;
+  }
+  .dp-search input {
+    font-size: 16px;
+  }
+  .dp-picker {
+    padding: 10px;
+  }
+  .dp-roles {
+    gap: 6px;
+  }
+  .dp-roles button {
+    min-height: 38px;
+    padding-inline: 8px;
+  }
+  .dp-remove {
+    width: 36px;
+    height: 36px;
+  }
+  .dp-group .dp-row {
+    padding: 2px 10px;
+  }
+}
+@container dp (max-width:320px) {
+  .dp-picker .dp-icon {
+    display: none;
+  }
+  .dp-picker .dp-add {
+    gap: 2px;
+    font-size: 11.5px;
+  }
+  .dp-group .dp-row {
+    gap: 0 6px;
+  }
+  .dp-roles button {
+    font-size: 11.5px;
+    gap: 5px;
+  }
+  .dp-actions button {
+    padding-inline: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dp-root button {
+    transition: none;
+  }
+}

@@ -4,6 +4,8 @@ import { ViewSwitch } from '../components/reseller-print';
 import { PressSketch } from '../components/reseller-press';
 import { inkOrder } from '../lib/reseller-activity';
 import './styles.css';
+import { DealParties } from './deal-parties';
+import { Networks, OrgRoles } from './networks';
 import { Campaigns } from './campaigns';
 import { Contacts, OrgContacts } from './contacts';
 const node = document.getElementById('root');
@@ -107,6 +109,7 @@ function render(DATA) {
     pipeline: 'Pipeline',
     org: 'Organisations',
     contacts: 'Contacts',
+    networks: 'Circuits de vente',
     campaigns: 'Campagnes',
     products: 'Produits',
     shared: 'Comptes communs',
@@ -115,6 +118,7 @@ function render(DATA) {
     audit: 'À rattacher',
   };
   const paths = {
+    networks: 'M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4',
     campaigns: 'M3 9h5l11-5v16l-11-5H3zM8 9v6M5 15l2 6h4l-2-6M22 10v4',
     home: 'M3 4a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v6H3ZM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
     pipeline: 'M3 4h4v11H3zM10 4h4v16h-4zM17 4h4v7h-4z',
@@ -1393,6 +1397,12 @@ function render(DATA) {
           Pipedrive lorsqu’il est renseigné. Les produits indiquent des centres d’intérêt. Les achats sont
           suivis dans les affaires. Les fiches sans attribution restent hors des audiences.
         </p>
+        <h3>Circuits de vente</h3>
+        <p>
+          Les rôles sont confirmés affaire par affaire dans le CRM. La synchronisation Pipedrive les conserve.
+          Une vente directe inclut un client final sans distributeur ni revendeur. Un apporteur d’affaires
+          peut intervenir. Le filtre par année utilise la date de création de l’affaire.
+        </p>
         <h3>Périmètre</h3>
         <p>
           {fmt(ds.length)} affaires et {fmt(organisations.length)} organisations rattachées.{' '}
@@ -1445,7 +1455,7 @@ function render(DATA) {
     );
   }
   function OrgDetail({ o, all }) {
-    const { open, b, showContacts } = useApp(),
+    const { open, b, showContacts, openDeal, networkVersion } = useApp(),
       [scope, S] = useState(!all && b !== 'A' && o.bs.includes(b) ? b : 'A');
     const contactScope = scope === 'A' && o.bs.length === 1 ? o.bs[0] : scope;
     const list = o.deals.filter((d) => scope === 'A' || scope === d.b);
@@ -1483,7 +1493,15 @@ function render(DATA) {
             );
           })}
         </div>
+        <OrgRoles
+          brand={contactScope}
+          orgId={o.id}
+          deals={ds}
+          version={networkVersion}
+          open={(d) => open({ d })}
+        />
         <OrgContacts
+          openDeal={openDeal}
           b={contactScope}
           orgId={o.id}
           showAll={() => showContacts(contactScope, o.id)}
@@ -1537,7 +1555,7 @@ function render(DATA) {
     );
   }
   function DealDetail({ d }) {
-    const { open, showContacts } = useApp(),
+    const { open, showContacts, openDeal, onPartiesSaved } = useApp(),
       o = orgs[d.o],
       p = d.press;
     return (
@@ -1564,8 +1582,18 @@ function render(DATA) {
         ) : (
           <div className="notice">Organisation à rattacher</div>
         )}
+        <DealParties
+          deal={d}
+          organization={o}
+          showContacts={(brand, filters) => showContacts(brand, null, filters)}
+          openOrg={(id) => {
+            if (orgs[id]) open({ o: orgs[id] });
+          }}
+          onSaved={onPartiesSaved}
+        />
         {o && (
           <OrgContacts
+            openDeal={openDeal}
             b={d.b}
             orgId={o.id}
             showAll={() => showContacts(d.b, o.id)}
@@ -1749,6 +1777,7 @@ function render(DATA) {
 
   function App() {
     const draftDirty = useRef(false);
+    const [networkVersion, bumpNetwork] = useState(0);
     const [page, P] = useState('home'),
       [b, Bs] = useState(scopes[0]),
       [contactOrg, setContactOrg] = useState(null),
@@ -1765,6 +1794,14 @@ function render(DATA) {
         T(false);
         S((s) => [...s, x]);
       };
+    function onPartiesSaved() {
+      bumpNetwork((n) => n + 1);
+      window.dispatchEvent(new Event('crm-parties-updated'));
+    }
+    function openDeal(id) {
+      const d = ds.find((x) => x.id === id);
+      if (d) open({ d });
+    }
     function showContacts(scope, orgId, filters = null) {
       if (go('contacts', orgId, filters)) Bs(scope);
     }
@@ -1845,7 +1882,23 @@ function render(DATA) {
       </button>
     );
     return (
-      <ctx.Provider value={{ page, go, showContacts, year, Y, b, brand, open, c, C }}>
+      <ctx.Provider
+        value={{
+          page,
+          go,
+          showContacts,
+          year,
+          Y,
+          b,
+          brand,
+          open,
+          c,
+          C,
+          networkVersion,
+          onPartiesSaved,
+          openDeal,
+        }}
+      >
         {menu && <button className="veil" aria-label="Fermer la navigation" onClick={() => H(false)} />}
         <aside className={menu ? 'visible' : ''}>
           <div className="logo">
@@ -1885,6 +1938,7 @@ function render(DATA) {
               'pipeline',
               'org',
               'contacts',
+              'networks',
               'campaigns',
               ...(dual ? ['shared'] : []),
               'products',
@@ -1950,10 +2004,21 @@ function render(DATA) {
           <div key={page + b} className="canvas">
             {page === 'home' ? (
               <Dash />
+            ) : page === 'networks' ? (
+              <Networks
+                brand={b}
+                deals={dataFor(b)}
+                version={networkVersion}
+                open={(d) => open({ d })}
+                proper={proper}
+                showContacts={(brand, filters) => showContacts(brand, null, filters)}
+                tools={{ Field, Select, Pager, Badge, B, I }}
+              />
             ) : page === 'campaigns' ? (
               <Campaigns b={b} seed={contactStart} chooseBrand={brand} dirtyRef={draftDirty} />
             ) : page === 'contacts' ? (
               <Contacts
+                openDeal={openDeal}
                 b={b}
                 dual={dual}
                 key={JSON.stringify([b, contactOrg, contactStart])}

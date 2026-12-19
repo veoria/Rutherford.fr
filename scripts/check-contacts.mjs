@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { collectContacts, parseContactFilters, contactBatches } from '../lib/crm/contacts.ts';
+import { campaignRequest } from '../lib/crm/campaigns.ts';
 const person = (id, org_id, mail, extra = {}) => ({
   id,
   org_id,
@@ -95,6 +96,26 @@ assert(!JSON.stringify(rows).includes('private note'));
 assert.equal(parseContactFilters({ brand: 'V', q: 'Éric  Dupont' }).q, 'eric dupont');
 assert.equal(parseContactFilters({ brand: 'R', hasLinkedin: '0' }).hasLinkedin, '0');
 assert.equal(parseContactFilters({ brand: 'V', hasLinkedin: '1' }).hasLinkedin, '1');
+for (const dealRole of ['distributor', 'reseller', 'referrer', 'direct', 'end']) {
+  const filters = { brand: 'R', role: 'review', dealRole, linkedDeal: '123', audience: '1' };
+  assert.deepEqual(parseContactFilters(filters), filters);
+  assert.deepEqual(parseContactFilters({ brand: 'V', dealRole }), { brand: 'V', dealRole });
+}
+assert.deepEqual(parseContactFilters({ brand: 'A', linkedDeal: '123' }), { brand: 'A', linkedDeal: '123' });
+assert.deepEqual(parseContactFilters({ brand: 'V', dealRole: '', linkedDeal: '' }), { brand: 'V' });
+const selection = { role: 'review', linkedDeal: '123', dealRole: 'end', audience: '1' };
+const request = { brand: 'V', action: 'preview', filters: selection };
+assert.deepEqual(campaignRequest(request)?.filters, selection);
+assert.deepEqual(
+  campaignRequest({
+    ...request,
+    action: 'save',
+    name: 'Test',
+    steps: [{ channel: 'call', delay: 0, body: 'Test', subject: '' }],
+  })?.filters,
+  selection,
+);
+assert.equal(campaignRequest({ ...request, filters: { ...selection, linkedDeal: '-2' } }), null);
 for (const f of [
   {},
   { brand: 'U' },
@@ -103,6 +124,14 @@ for (const f of [
   { brand: 'V', all: true },
   { brand: 'R', hasLinkedin: 'true' },
   { brand: 'V', hasLinkedin: '2' },
+  { brand: 'R', role: 'direct' },
+  { brand: 'R', dealRole: 'review' },
+  { brand: 'V', dealRole: 'other' },
+  { brand: 'R', dealRole: ['direct', 'end'] },
+  ...['0', '-1', '+2', '1.1', '03', '1e3', '9007199254740992', '123x'].map((linkedDeal) => ({
+    brand: 'V',
+    linkedDeal,
+  })),
   { brand: 'V', q: 'x'.repeat(250) },
 ])
   assert.equal(parseContactFilters(f), null);
@@ -267,3 +296,14 @@ const fallback = await collectContacts('example', async (url, opts) => {
 });
 assert.ok(fallback.contacts.length && fallback.contacts.every((row) => row.data.linkedin === ''));
 console.log('Optional personal LinkedIn URLs, profile filters and supplied first names passed');
+
+const via = { brand: 'R', dealRole: 'end', viaParty: 'R:distributor:org:303' };
+assert.deepEqual(parseContactFilters(via), via);
+assert.equal(parseContactFilters({ ...via, brand: 'V' }), null);
+for (const viaParty of [
+  'R:end:org:1',
+  'U:reseller:person:2',
+  'R:referrer:org:0',
+  'R:reseller:org:9007199254740992',
+])
+  assert.equal(parseContactFilters({ ...via, viaParty }), null);

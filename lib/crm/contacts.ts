@@ -299,6 +299,9 @@ export function parseContactFilters(raw: unknown) {
     'orgId',
     'kind',
     'role',
+    'dealRole',
+    'linkedDeal',
+    'viaParty',
     'distributor',
     'reseller',
     'country',
@@ -320,7 +323,15 @@ export function parseContactFilters(raw: unknown) {
   }
   if (!['R', 'V', 'A'].includes(params.brand)) return null;
   if (params.page && !/^[1-9]\d{0,4}$/.test(params.page)) return null;
-  if (params.orgId && (!/^[1-9]\d{0,15}$/.test(params.orgId) || !id(Number(params.orgId)))) return null;
+  for (const value of [params.orgId, params.linkedDeal]) {
+    if (value && (!/^[1-9]\d{0,15}$/.test(value) || !id(Number(value)))) return null;
+  }
+  if (params.viaParty) {
+    const key = /^([RV]):(distributor|reseller|referrer):(org|person):([1-9]\d{0,15})$/.exec(params.viaParty);
+    if (!key || (params.brand !== 'A' && params.brand !== key[1]) || !id(Number(key[4]))) return null;
+  }
+  if (params.dealRole && !['distributor', 'reseller', 'referrer', 'direct', 'end'].includes(params.dealRole))
+    return null;
   if (params.role && !['end', 'distributor', 'reseller', 'other', 'review'].includes(params.role))
     return null;
   if (params.kind && !['client', 'prospect', 'partner', 'unknown'].includes(params.kind)) return null;

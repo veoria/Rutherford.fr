@@ -20,7 +20,7 @@ export async function GET(request: Request) {
   }
   if (!(await crmScopes(access)).length) return deny();
   return new Response(
-    '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Rutherford CRM · Administration</title><link rel="stylesheet" href="/internal-crm/main.css?v=6"></head><body><main id="root"><div class="empty" role="status">Ouverture du CRM…</div></main><script defer src="/internal-crm/main.js?v=6"></script></body></html>',
+    '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Rutherford CRM · Administration</title><link rel="stylesheet" href="/internal-crm/main.css?v=7"></head><body><main id="root"><div class="empty" role="status">Ouverture du CRM…</div></main><script defer src="/internal-crm/main.js?v=7"></script></body></html>',
     { headers: { ...privateHeaders, 'Content-Type': 'text/html; charset=utf-8' } },
   );
 }
