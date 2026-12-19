@@ -1,0 +1,498 @@
+import { useEffect, useId, useRef, useState } from 'react';
+import { Icon, ViewSwitch } from '../components/reseller-print';
+import './contacts.css';
+
+const kinds = { client: 'Client', prospect: 'Prospect', partner: 'Partenaire', unknown: 'À qualifier' };
+const assignments = { unassigned: 'À attribuer', assigned: 'Déjà attribuées' };
+const brands = { R: 'Rutherford', V: 'VEORIA' };
+const fields = {
+  assignment: ['Attribution à une société', 'Toutes les fiches'],
+  kind: ['Profil', 'Tous les profils'],
+  country: ['Pays', 'Tous les pays'],
+  language: ['Langue', 'Toutes les langues'],
+  label: ['Étiquette', 'Toutes les étiquettes'],
+  product: ['Produit', 'Tous les produits'],
+  marketing: ['Statut marketing', 'Tous les statuts'],
+};
+const advanced = ['language', 'label', 'product', 'marketing'];
+const count = (n) => (n == null ? '—' : n.toLocaleString('fr-FR'));
+const pageSize = 30;
+const stamp = new Intl.DateTimeFormat('fr-FR', {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZone: 'Europe/Paris',
+});
+
+// Keep search terms out of URLs. Never show a previous query's rows under new filters.
+function useContacts(params) {
+  const [result, setResult] = useState(null);
+  const [attempt, retry] = useState(0);
+  const body = JSON.stringify(
+    Object.fromEntries(Object.entries(params).filter(([, v]) => v !== '' && v != null)),
+  );
+  const key = attempt + '|' + body;
+  useEffect(() => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 20000);
+    let active = true;
+    async function read() {
+      try {
+        const response = await fetch('/admin/crm/contacts', {
+          method: 'POST',
+          headers: { 'X-CRM-Request': '1', 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          mode: 'same-origin',
+          cache: 'no-store',
+          redirect: 'error',
+          signal: controller.signal,
+          body,
+        });
+        if (!response.ok) throw response.status;
+        const data = await response.json();
+        if (!Array.isArray(data?.rows) || !Number.isFinite(Date.parse(data.asOf))) throw 500;
+        if (active) setResult({ key, data });
+      } catch (error) {
+        if (active) setResult({ key, error: typeof error === 'number' ? error : 500 });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+    read();
+    return () => {
+      active = false;
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [body, key]);
+  const current = result?.key === key ? result : null;
+  return {
+    data: current?.data,
+    error: current?.error,
+    facets: result?.data?.facets || {},
+    retry: () => retry((v) => v + 1),
+  };
+}
+
+function Feedback({ error, retry }) {
+  if (!error)
+    return (
+      <div className="people-state" role="status">
+        Chargement des contacts…
+      </div>
+    );
+  const expired = error === 401 || error === 403;
+  return (
+    <div className="people-state" role="alert">
+      {expired
+        ? 'Accès aux contacts refusé ou session expirée.'
+        : error === 503
+          ? 'Le relevé des contacts n’est pas encore disponible.'
+          : 'Impossible de charger les contacts.'}
+      <button className="all" onClick={expired ? () => window.location.reload() : retry}>
+        {expired ? 'Vérifier mon accès' : 'Réessayer'}
+      </button>
+    </div>
+  );
+}
+
+function Filter({ field, value = '', choices = [], change }) {
+  const [title, empty] = fields[field];
+  const labels = field === 'kind' ? kinds : field === 'assignment' ? assignments : null;
+  const options = labels ? Object.keys(labels) : choices.filter(Boolean);
+  const display = (v) => (labels ? labels[v] : v);
+  return (
+    <label className="select" data-active={!!value}>
+      <span className="cut">{value ? display(value) : empty}</span>
+      <Icon name="down" />
+      <select aria-label={title} value={value} onChange={(event) => change(field, event.target.value)}>
+        <option value="">{empty}</option>
+        {value && !options.includes(value) && <option value={value}>{display(value)}</option>}
+        {options.map((v) => (
+          <option key={v} value={v}>
+            {display(v)}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+function Detail({ person, openOrg }) {
+  const fields = [
+    ['E-mail', person.email || 'Non renseigné'],
+    ['Téléphone', person.phone],
+    ['Organisation', person.orgName],
+    ['Fonction', person.job],
+    ['Pays', person.country],
+    ['Langue', person.language],
+    ['Profil', kinds[person.kind]],
+    ['Statut marketing', person.marketing],
+    ['Étiquettes', person.labels?.join(' · ')],
+    ['Produits', person.products?.join(' · ')],
+    ['Société', person.brands?.map((b) => brands[b]).join(' · ') || 'À attribuer'],
+  ];
+  return (
+    <div className="person-info">
+      <strong>{person.name || 'Contact sans nom'}</strong>
+      <dl>
+        {fields
+          .filter(([, v]) => v)
+          .map(([k, v]) => (
+            <div key={k}>
+              <dt>{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+      </dl>
+      <div className="person-note" data-eligible={person.eligible}>
+        <b>{person.eligible ? 'Dans l’audience potentielle' : 'Hors audience'}</b>
+        {person.reason && <span>{person.reason}</span>}
+      </div>
+      {person.linked && person.orgId && openOrg && (
+        <button className="all" onClick={() => openOrg(person.orgId)}>
+          Voir la fiche de l’organisation <Icon name="next" />
+        </button>
+      )}
+    </div>
+  );
+}
+
+function People({ rows, openOrg, compact = false, dual = false }) {
+  const [selected, select] = useState(null);
+  const prefix = useId();
+  return (
+    <div className={'people-list' + (compact ? ' compact' : dual ? ' dual' : '')}>
+      {!compact && (
+        <div className="person-row thead" aria-hidden="true">
+          <span>Contact</span>
+          <span>Organisation</span>
+          {dual && <span>Société</span>}
+          <span className="person-locale">Pays et langue</span>
+          <span className="person-type">Profil</span>
+          <span>Statut marketing</span>
+          <span />
+        </div>
+      )}
+      {rows.map((person, i) => {
+        const expanded = selected === i;
+        const name = person.name || 'Contact sans nom';
+        const code = name
+          .trim()
+          .split(/\s+/)
+          .slice(0, 2)
+          .map((p) => p.charAt(0))
+          .join('')
+          .toUpperCase();
+        const id = prefix + '-' + i;
+        return (
+          <div className="person" key={person.id + '-' + i}>
+            <button
+              className="person-row"
+              aria-expanded={expanded}
+              aria-controls={expanded ? id : undefined}
+              onClick={() => select(expanded ? null : i)}
+            >
+              <span className="identity">
+                <span className={'avatar a' + (person.id % 6)} aria-hidden="true">
+                  {code}
+                </span>
+                <span>
+                  <b className="cut">{name}</b>
+                  <small className="cut">{person.email || 'Sans adresse e-mail'}</small>
+                </span>
+              </span>
+              {!compact && (
+                <>
+                  <span className="person-org">
+                    <b className="cut">{person.orgName || 'Sans organisation'}</b>
+                    <small className="cut">{person.job}</small>
+                  </span>
+                  {dual && (
+                    <span className="person-company">
+                      {person.brands?.length ? (
+                        person.brands.map((b) => (
+                          <span className={'brand tag ' + b} title={brands[b]} aria-label={brands[b]} key={b}>
+                            <i>{b}</i>
+                          </span>
+                        ))
+                      ) : (
+                        <small>À attribuer</small>
+                      )}
+                    </span>
+                  )}
+                  <span className="person-locale">
+                    <span className="cut">{person.country || '—'}</span>
+                    <small className="cut">{person.language}</small>
+                  </span>
+                  <span className="person-type">{kinds[person.kind]}</span>
+                </>
+              )}
+              <span className="person-status">
+                <span
+                  className={
+                    'badge ' +
+                    (person.eligible
+                      ? 'eligible'
+                      : /désabonn|rebond/i.test(person.marketing)
+                        ? 'rejected'
+                        : 's1')
+                  }
+                >
+                  <i />
+                  <span className="cut">{person.marketing || 'Inconnu'}</span>
+                </span>
+              </span>
+              <Icon name="down" />
+            </button>
+            {expanded && (
+              <div id={id}>
+                <Detail person={person} openOrg={openOrg} />
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function ContactList({ b, orgId, openOrg, dual }) {
+  const [filters, setFilters] = useState({ orgId });
+  const [text, setText] = useState('');
+  const [page, setPage] = useState(1);
+  const [more, setMore] = useState(false);
+  const [audience, setAudience] = useState(false);
+  const list = useRef(null);
+  const suffix = useId();
+  const search = text.trim();
+  const busy = (filters.q || '') !== search;
+  const result = useContacts({ ...filters, brand: b, page, audience: audience ? 1 : undefined });
+  const data = busy ? null : result.data;
+  const stale = data && data.audience === 0 && Date.now() - Date.parse(data.asOf) >= 75 * 60000;
+  const selected = advanced.filter((k) => filters[k]);
+  const hasFilters = Object.values(filters).some(Boolean) || !!text;
+  function change(field, value) {
+    setFilters((prev) => ({ ...prev, [field]: value }));
+    setPage(1);
+  }
+  useEffect(() => {
+    if (!busy) return;
+    const timeout = setTimeout(() => change('q', search), 250);
+    return () => clearTimeout(timeout);
+  }, [search, busy]);
+  function reset() {
+    setFilters({});
+    setText('');
+    setPage(1);
+  }
+  function navigate(to) {
+    setPage(to);
+    list.current?.scrollIntoView({ block: 'start' });
+  }
+  const filter = (k) => (
+    <Filter key={k} field={k} change={change} choices={result.facets[k]} value={filters[k]} />
+  );
+  const audienceHint =
+    'L’audience regroupe les adresses uniques des abonnés Pipedrive après contrôle des e-mails. Vérifie l’accord pour chaque société avant tout envoi.';
+  return (
+    <div className="people">
+      <div className="heading">
+        <div>
+          <h1>Contacts</h1>
+          <p>Pipedrive{data && ' · ' + stamp.format(new Date(data.asOf)) + ' · Paris'}</p>
+        </div>
+        <ViewSwitch
+          labels={['Tous', 'Audience e-mail']}
+          active={+audience}
+          onChange={(n) => {
+            setPage(1);
+            setAudience(!!n);
+          }}
+        />
+      </div>
+      <div className="panel people-totals">
+        {[
+          ['clients', 'Clients'],
+          ['prospects', 'Prospects'],
+          ['subscribed', 'Abonnés'],
+          ['audience', 'Audience potentielle'],
+        ].map(([key, title]) => (
+          <div key={key}>
+            <span>{title}</span>
+            <b>{count(data?.[key])}</b>
+          </div>
+        ))}
+      </div>
+      <p className="people-hint">
+        {audienceHint}
+        {dual && b !== 'A' && ' Choisis « Toutes les entreprises » pour voir les fiches à attribuer.'}
+      </p>
+      {stale && (
+        <div role="status" className="people-stale">
+          Le relevé date de plus de 75 minutes. L’audience est suspendue jusqu’au prochain relevé.
+          <button className="all" onClick={result.retry}>
+            Vérifier à nouveau
+          </button>
+        </div>
+      )}
+      {b === 'A' && (
+        <div className="people-assign">
+          {filter('assignment')}
+          <p>
+            {data &&
+              count(data.unassigned) +
+                ' ' +
+                (data.unassigned === 1 ? 'fiche' : 'fiches') +
+                ' à attribuer au total. '}
+            Les fiches sans société sont exclues de l’audience.
+          </p>
+        </div>
+      )}
+      <div className="people-filters">
+        <label className="field">
+          <Icon name="search" size={18} />
+          <input
+            aria-label="Rechercher un contact"
+            type="search"
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            maxLength={100}
+            placeholder="Nom, e-mail ou organisation…"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+          />
+        </label>
+        {filter('kind')}
+        {filter('country')}
+        <button
+          className="secondary"
+          aria-expanded={more}
+          aria-controls={suffix}
+          onClick={() => setMore(!more)}
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <path d="M3 7h3m5 0h10M3 17h10m5 0h3" />
+            <circle cx="8.5" cy="7" r="2.5" />
+            <circle cx="15.5" cy="17" r="2.5" />
+          </svg>
+          Filtres {selected.length > 0 && <b>{selected.length}</b>}
+        </button>
+      </div>
+      <div className="people-more" id={suffix} hidden={!more}>
+        {advanced.map(filter)}
+      </div>
+      <div className="people-summary">
+        <b role="status">
+          {data ? count(data.total) + ' ' + (data.total === 1 ? 'contact' : 'contacts') : 'Contacts'}
+        </b>
+        {filters.orgId && (
+          <button onClick={() => change('orgId', null)}>
+            <span className="cut">{data?.rows[0]?.orgName || 'Organisation #' + filters.orgId}</span>
+            <Icon name="close" size={14} />
+          </button>
+        )}
+        {!more &&
+          selected.map((k) => (
+            <button key={k} onClick={() => change(k, '')}>
+              <span className="cut">{filters[k]}</span>
+              <Icon name="close" size={14} />
+            </button>
+          ))}
+        {hasFilters && (
+          <button className="all" onClick={reset}>
+            Réinitialiser
+          </button>
+        )}
+      </div>
+      <section
+        className="panel people-results"
+        aria-label="Contacts"
+        ref={list}
+        aria-busy={!data && !result.error}
+      >
+        {!data ? (
+          <Feedback error={busy ? null : result.error} retry={result.retry} />
+        ) : data.rows.length ? (
+          <People rows={data.rows} openOrg={openOrg} dual={b === 'A'} />
+        ) : (
+          <div className="people-state">
+            {audience ? 'Aucun contact dans cette audience.' : 'Aucun contact pour cette sélection.'}
+            {audience && (
+              <button className="all" onClick={() => setAudience(false)}>
+                Voir les contacts
+              </button>
+            )}
+          </div>
+        )}
+        {data && (page > 1 || data.total > pageSize) && (
+          <div className="pager">
+            <span>
+              {data.rows.length
+                ? count((page - 1) * pageSize + 1) +
+                  '–' +
+                  count((page - 1) * pageSize + data.rows.length) +
+                  ' sur '
+                : ''}
+              {count(data.total)}
+            </span>
+            <button
+              className="ib"
+              aria-label="Page précédente"
+              disabled={page === 1}
+              onClick={() => navigate(page - 1)}
+            >
+              <Icon name="next" />
+            </button>
+            <button
+              className="ib"
+              aria-label="Page suivante"
+              disabled={page * pageSize >= data.total}
+              onClick={() => navigate(page + 1)}
+            >
+              <Icon name="next" />
+            </button>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+
+export function Contacts(props) {
+  return <ContactList key={props.b + '-' + props.orgId} {...props} />;
+}
+
+export function OrgContacts({ b, orgId, showAll }) {
+  const { data, error, retry } = useContacts({ brand: b, orgId, page: 1 });
+  return (
+    <section className="people-org">
+      <div className="line">
+        <h2>Contacts {data && '· ' + count(data.total)}</h2>
+        <button className="all" onClick={showAll}>
+          Tous les contacts <Icon name="next" />
+        </button>
+      </div>
+      {!data ? (
+        <Feedback error={error} retry={retry} />
+      ) : data.rows.length ? (
+        <People key={b + '-' + orgId} compact rows={data.rows.slice(0, 3)} />
+      ) : (
+        <p>Aucun contact rattaché à cette organisation.</p>
+      )}
+    </section>
+  );
+}

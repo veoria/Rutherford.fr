@@ -1,0 +1,57 @@
+do $$
+declare
+  a uuid:=gen_random_uuid(); f uuid:=gen_random_uuid(); sid uuid:=gen_random_uuid();
+  uid uuid; result jsonb; sample jsonb;
+begin
+  assert not has_table_privilege('authenticated','rutherford_crm.contacts','select');
+  assert not has_table_privilege('service_role','rutherford_crm.contacts','select');
+  assert not has_function_privilege('authenticated','public.admin_crm_contacts(uuid,uuid,jsonb)','execute');
+  assert not has_function_privilege('anon','public.crm_contacts_finish(uuid,jsonb)','execute');
+  assert has_function_privilege('service_role','public.admin_crm_contacts(uuid,uuid,jsonb)','execute');
+  uid:=(public.crm_sync_claim('contacts')->>'ticket')::uuid;
+  assert uid is not null;
+  assert public.crm_sync_claim('contacts') is null;
+  sample:='[
+    {"brand":"R","data":{"id":1,"name":"Éric","orgId":3,"eligible":true,"email":"a@example.org","kind":"client","labels":["Customer"],"products":["Rutherford"],"marketing":"Abonné","country":"France","language":"Français","linked":true}},
+    {"brand":"V","data":{"id":1,"name":"Éric","orgId":3,"eligible":true,"email":"a@example.org","kind":"prospect","labels":["Customer"],"products":["VEORIA"],"marketing":"Abonné","country":"France","language":"Français","linked":true}},
+    {"brand":"R","data":{"id":2,"name":"Emma","orgId":3,"eligible":true,"email":"A@example.org","kind":"prospect","labels":["Prospect"],"products":[],"marketing":"Abonné","country":"France","language":"Français","linked":true}},
+    {"brand":"V","data":{"id":3,"name":"Jane","eligible":false,"email":"b@example.org","kind":"unknown","labels":[],"products":[],"marketing":"Désabonné","country":"France","language":"Français","linked":false}},
+    {"brand":"U","data":{"id":4,"name":"Alex","eligible":false,"email":"c@example.org","kind":"unknown","labels":[],"products":[],"marketing":"Abonné","country":"France","language":"Français","linked":false}}
+  ]'::jsonb;
+  assert not public.crm_contacts_finish(gen_random_uuid(),sample);
+  assert public.crm_contacts_finish(uid,sample);
+  assert not public.crm_contacts_finish(uid,sample);
+  insert into auth.users(id,email,email_confirmed_at) values(a,'test@rutherford.fr',now());
+  insert into auth.mfa_factors values(f,a,'verified');
+  insert into auth.sessions values(sid,a,f,'aal2',null,null);
+  insert into public.profiles values(a,'team',true);
+  assert public.admin_crm_contacts(a,sid,'{"brand":"R"}') is null;
+  insert into rutherford_crm.access(actor,email,company) values(a,'test@rutherford.fr','R');
+  assert public.admin_crm_contacts(a,sid,'{"brand":"A"}') is null;
+  assert public.admin_crm_contacts(a,sid,'{"brand":"U"}') is null;
+  assert public.admin_crm_contacts(a,sid,'{"brand":"V"}') is null;
+  result:=public.admin_crm_contacts(a,sid,'{"brand":"R","orgId":3}');
+  assert result->>'total'='2' and result->>'audience'='1' and result->>'prospects'='1' and result->>'unassigned'='0';
+  assert result::text not like '%VEORIA%' and result::text not like '%Jane%';
+  result:=public.admin_crm_contacts(a,sid,'{"brand":"R","q":"eric","product":"Rutherford","country":"France","label":"Customer","marketing":"Abonné","language":"Français"}');
+  assert result->>'total'='1';
+  insert into rutherford_crm.access(actor,email,company) values(a,'test@rutherford.fr','V');
+  result:=public.admin_crm_contacts(a,sid,'{"brand":"A"}');
+  assert result->>'total'='4' and result->>'audience'='1' and result->>'unassigned'='1';
+  result:=public.admin_crm_contacts(a,sid,'{"brand":"A","assignment":"unassigned"}');
+  assert result->>'total'='1' and result->>'audience'='0';
+  result:=public.admin_crm_contacts(a,sid,'{"brand":"A","audience":1}');
+  assert result->>'total'='1' and jsonb_array_length(result#>'{rows,0,brands}')=2 and jsonb_array_length(result#>'{rows,0,products}')=2;
+  result:=public.admin_crm_contacts(a,sid,'{"brand":"V","kind":"prospect","page":2}');
+  assert result->>'total'='1' and jsonb_array_length(result->'rows')=0;
+  update rutherford_crm.jobs set succeeded_at=now()-interval '2 hours', started_at=now()-interval '2 hours' where source='contacts';
+  assert public.admin_crm_contacts(a,sid,'{"brand":"A","audience":1}')->>'total'='0';
+  uid:=(public.crm_sync_claim('contacts')->>'ticket')::uuid;
+  begin
+    perform public.crm_contacts_finish(uid,jsonb_build_array(sample->0));
+    assert false;
+  exception when raise_exception then null;end;
+  assert (select count(*)=5 from rutherford_crm.contacts);
+  delete from auth.sessions;
+  assert public.admin_crm_contacts(a,sid,'{"brand":"A"}') is null;
+end $$;

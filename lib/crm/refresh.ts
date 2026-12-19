@@ -2,7 +2,7 @@ import { type Snapshot, type Deal, type Company, type Org, clean } from './model
 
 // Incoming parameters never select a remote host, endpoint or pipeline.
 // No writes to Pipedrive. Only replace after every selected pipeline and page has loaded.
-const pipelines = { R: { name: 'Rutherford', id: 1 }, V: { name: 'VEORIA', id: 3 } };
+export const pipelines = { R: { name: 'Rutherford', id: 1 }, V: { name: 'VEORIA', id: 3 } };
 const positive = (v: unknown) => (typeof v === 'number' && Number.isSafeInteger(v) && v > 0 ? v : null);
 function day(value: unknown) {
   const s = typeof value === 'string' ? value.slice(0, 10) : '';
@@ -16,12 +16,17 @@ function parseValue(x: unknown): string {
   return clean(x);
 }
 
-export type Baseline = Pick<Snapshot, 'company' | 'as_of'> & { count: number };
-export async function refresh(parts: (Snapshot | Baseline)[], token: string, call = fetch) {
-  if (!token || !parts.length) throw Error('Missing configuration');
-  const controller = AbortSignal.timeout(48000);
-  async function list(
-    endpoint: 'deals' | 'pipelines' | 'dealFields' | 'organizations',
+export function pipedriveReader(token: string, controller: AbortSignal, call = fetch) {
+  if (!token) throw Error('Missing configuration');
+  return async function list(
+    endpoint:
+      | 'deals'
+      | 'pipelines'
+      | 'dealFields'
+      | 'organizations'
+      | 'persons'
+      | 'personFields'
+      | 'organizationFields',
     query: Record<string, string> = {},
   ) {
     const all: Row[] = [];
@@ -41,7 +46,10 @@ export async function refresh(parts: (Snapshot | Baseline)[], token: string, cal
       if (
         result.success !== true ||
         !Array.isArray(result.data) ||
-        (!result.additional_data && endpoint === 'deals' && result.data.length >= Number(query.limit || 500))
+        (!result.additional_data &&
+          ['deals', 'persons', 'organizations'].includes(endpoint) &&
+          !query.ids &&
+          result.data.length >= Number(query.limit || 500))
       )
         throw Error('Bad Pipedrive response');
       all.push(...result.data);
@@ -56,7 +64,14 @@ export async function refresh(parts: (Snapshot | Baseline)[], token: string, cal
       }
     }
     throw Error('Unexpected page count');
-  }
+  };
+}
+
+export type Baseline = Pick<Snapshot, 'company' | 'as_of'> & { count: number };
+export async function refresh(parts: (Snapshot | Baseline)[], token: string, call = fetch) {
+  if (!token || !parts.length) throw Error('Missing configuration');
+  const controller = AbortSignal.timeout(48000);
+  const list = pipedriveReader(token, controller, call);
   const [configured, fields] = await Promise.all([list('pipelines'), list('dealFields')]);
   const keys = Object.fromEntries(
     fields.filter((x) => x.is_custom_field === true).map((x) => [String(x.field_name), String(x.field_code)]),
