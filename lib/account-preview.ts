@@ -1,3 +1,4 @@
+import { resellerReport } from '@/lib/reseller-activity-server';
 // SERVER-ONLY: build the AccountHub props for an ARBITRARY user, via the admin
 // (service-role) client, so the back-office can render a read-only "view as
 // client" preview. Mirrors app/account/page.tsx, but every read is filtered by
@@ -131,6 +132,7 @@ export async function getAccountHubPreview(userId: string): Promise<Omit<Account
   return {
     accountType,
     team,
+    activity: accountType === 'reseller' ? await resellerReport(userId) : null,
     selfId: userId,
     networkResellers: [],
     email,
