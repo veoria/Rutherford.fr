@@ -1,5 +1,7 @@
 'use client';
 
+import { ConsoleEmailField } from '@/components/console-email-field';
+import { checkConsoleEmail } from '@/lib/console-email';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { type Locale, useLanguage } from '@/components/language-provider';
@@ -29,7 +31,6 @@ type Copy = {
   sending: string;
   sent: string;
   cancel: string;
-  errEmail: string;
   errGeneric: string;
   listTitle: string;
   pending: string;
@@ -56,7 +57,6 @@ const COPY: Record<Locale, Copy> = {
     sending: 'Sending…',
     sent: 'Invitation sent.',
     cancel: 'Cancel',
-    errEmail: 'Enter a valid client email.',
     errGeneric: 'Something went wrong. Please try again.',
     listTitle: 'Sent invitations',
     pending: 'Pending',
@@ -81,7 +81,6 @@ const COPY: Record<Locale, Copy> = {
     sending: 'Envoi…',
     sent: 'Invitation envoyée.',
     cancel: 'Annuler',
-    errEmail: 'Saisissez un e-mail client valide.',
     errGeneric: 'Une erreur est survenue. Veuillez réessayer.',
     listTitle: 'Invitations envoyées',
     pending: 'En attente',
@@ -106,7 +105,6 @@ const COPY: Record<Locale, Copy> = {
     sending: 'Wird gesendet…',
     sent: 'Einladung gesendet.',
     cancel: 'Abbrechen',
-    errEmail: 'Geben Sie eine gültige Kunden-E-Mail ein.',
     errGeneric: 'Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.',
     listTitle: 'Gesendete Einladungen',
     pending: 'Ausstehend',
@@ -131,7 +129,6 @@ const COPY: Record<Locale, Copy> = {
     sending: 'Invio…',
     sent: 'Invito inviato.',
     cancel: 'Annulla',
-    errEmail: 'Inserisca un’e-mail cliente valida.',
     errGeneric: 'Si è verificato un errore. Riprovi.',
     listTitle: 'Inviti inviati',
     pending: 'In attesa',
@@ -156,7 +153,6 @@ const COPY: Record<Locale, Copy> = {
     sending: 'Enviando…',
     sent: 'Invitación enviada.',
     cancel: 'Cancelar',
-    errEmail: 'Introduzca un correo de cliente válido.',
     errGeneric: 'Algo salió mal. Inténtelo de nuevo.',
     listTitle: 'Invitaciones enviadas',
     pending: 'Pendiente',
@@ -181,7 +177,6 @@ const COPY: Record<Locale, Copy> = {
     sending: 'A enviar…',
     sent: 'Convite enviado.',
     cancel: 'Cancelar',
-    errEmail: 'Indique um e-mail de cliente válido.',
     errGeneric: 'Ocorreu um erro. Tente novamente.',
     listTitle: 'Convites enviados',
     pending: 'Pendente',
@@ -198,8 +193,6 @@ const LANGS: { code: Locale; label: string }[] = [
   { code: 'it', label: 'Italiano' },
   { code: 'es', label: 'Español' },
 ];
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function fmtDate(iso: string): string {
   try {
@@ -227,9 +220,9 @@ export function CvInvite({ invitations }: { invitations: CvInviteItem[] }) {
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!EMAIL_RE.test(email.trim())) {
+    if (!checkConsoleEmail(email).valid) {
       setStatus('error');
-      setErrorMsg(t.errEmail);
+      setErrorMsg(null);
       return;
     }
     setStatus('sending');
@@ -286,20 +279,17 @@ export function CvInvite({ invitations }: { invitations: CvInviteItem[] }) {
       </div>
 
       {open ? (
-        <form className="cvi-form" onSubmit={submit}>
+        <form className="cvi-form" onSubmit={submit} noValidate>
           <div className="cvi-grid2">
-            <label className="cvi-field">
-              <span className="cvi-label">{t.emailLabel}</span>
-              <input
-                className="cvi-input"
-                type="email"
-                required
-                placeholder={t.emailPh}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                disabled={status === 'sending'}
-              />
-            </label>
+            <ConsoleEmailField
+              invitation
+              label={t.emailLabel}
+              placeholder={t.emailPh}
+              value={email}
+              onChange={setEmail}
+              attempted={status === 'error'}
+              disabled={status === 'sending'}
+            />
             <label className="cvi-field">
               <span className="cvi-label">
                 {t.companyLabel} <em>· {t.optional}</em>
