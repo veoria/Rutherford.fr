@@ -243,3 +243,27 @@ export function parseContactFilters(raw: unknown) {
   if (params.audience && !['0', '1'].includes(params.audience)) return null;
   return params;
 }
+
+// Keep each RPC small, even for international names and numerous labels.
+// PostgreSQL jsonb cannot represent NULs or isolated UTF-16 surrogate halves.
+export function* contactBatches(entries: Awaited<ReturnType<typeof collectContacts>>) {
+  if (!entries.length) throw Error('Missing contacts');
+  for (let offset = 0; offset < entries.length; offset += 300) {
+    const payload = entries.slice(offset, offset + 300).map(({ brand, data }) => {
+      const safe = (s: string) => s.replace(/[\u0000\ud800-\udfff]/gu, '');
+      const fields = Object.fromEntries(
+        Object.entries(data).map(([k, v]) => [
+          k,
+          typeof v === 'string' ? safe(v) : Array.isArray(v) ? v.map(safe) : v,
+        ]),
+      );
+      if (fields.email !== data.email) {
+        fields.email = '';
+        fields.eligible = false;
+        fields.reason = 'Adresse invalide';
+      }
+      return { brand, data: fields };
+    });
+    yield { part: offset / 300, expected: entries.length, payload };
+  }
+}

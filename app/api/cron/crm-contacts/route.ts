@@ -1,6 +1,6 @@
 import { createSupabaseAdminClient } from '@/lib/supabase/server';
 import { acceptsCron } from '@/lib/crm/sync';
-import { collectContacts } from '@/lib/crm/contacts';
+import { collectContacts, contactBatches } from '@/lib/crm/contacts';
 import { deny } from '@/lib/crm/access';
 
 export const dynamic = 'force-dynamic';
@@ -18,9 +18,15 @@ export async function GET(request: Request) {
     if (!ticket) throw Error();
     stage = 'read';
     const payload = await collectContacts(process.env.PIPEDRIVE_API_TOKEN || '');
-    stage = 'commit';
-    const saved = await db.rpc('crm_contacts_finish', { ticket, payload });
-    if (saved.error || saved.data !== true) throw Error();
+    for (const batch of contactBatches(payload)) {
+      stage = (batch.part + 1) * 300 >= batch.expected ? 'commit' : 'stage';
+      const saved = await db.rpc('crm_contacts_batch', { ticket, ...batch });
+      if (saved.error || saved.data !== true) {
+        const code = saved.error?.code || '';
+        stage += ' ' + saved.status + ' ' + (/^[A-Z0-9]{5,10}$/.test(code) ? code : '');
+        throw Error();
+      }
+    }
     return deny(204);
   } catch (e) {
     const tag = e instanceof Error ? e.message : '';
@@ -31,7 +37,12 @@ export async function GET(request: Request) {
     console.error('CRM contact sync failed', stage, safe ? tag : '');
     if (ticket)
       try {
-        await createSupabaseAdminClient().rpc('crm_contacts_finish', { ticket, payload: null });
+        await createSupabaseAdminClient().rpc('crm_contacts_batch', {
+          ticket,
+          part: 0,
+          expected: 0,
+          payload: null,
+        });
       } catch {
         /* Lease expires. */
       }

@@ -27,6 +27,7 @@ create table public.organizations(id uuid primary key,name text,type text,countr
 \i supabase/migrations/20261219230000_crm_sync.sql
 \i supabase/migrations/20261219234500_invoiced_products.sql
 \i supabase/migrations/20261220001500_crm_contacts.sql
+\i supabase/migrations/20261220002500_crm_contact_batches.sql
 \i scripts/check-crm.sql
 \i scripts/check-sync.sql
 \i scripts/check-contacts.sql
