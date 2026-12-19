@@ -12,14 +12,21 @@ begin
   assert uid is not null;
   assert public.crm_sync_claim('contacts') is null;
   sample:='[
-    {"brand":"R","data":{"id":1,"name":"Éric","orgId":3,"eligible":true,"email":"a@example.org","kind":"client","labels":["Customer"],"products":["Rutherford"],"marketing":"Abonné","country":"France","language":"Français","linked":true}},
-    {"brand":"V","data":{"id":1,"name":"Éric","orgId":3,"eligible":true,"email":"a@example.org","kind":"prospect","labels":["Customer"],"products":["VEORIA"],"marketing":"Abonné","country":"France","language":"Français","linked":true}},
+    {"brand":"R","data":{"id":1,"name":"Éric","orgId":3,"role":"end","reseller":"Dealer A","distributor":"X-Rite","eligible":true,"email":"a@example.org","kind":"client","labels":["Customer"],"products":["Rutherford"],"marketing":"Abonné","country":"France","language":"Français","linked":true}},
+    {"brand":"V","data":{"id":1,"name":"Éric","orgId":3,"role":"review","distributor":"Private B","eligible":true,"email":"a@example.org","kind":"prospect","labels":["Customer"],"products":["VEORIA"],"marketing":"Abonné","country":"France","language":"Français","linked":true}},
     {"brand":"R","data":{"id":2,"name":"Emma","orgId":3,"eligible":true,"email":"A@example.org","kind":"prospect","labels":["Prospect"],"products":[],"marketing":"Abonné","country":"France","language":"Français","linked":true}},
     {"brand":"V","data":{"id":3,"name":"Jane","eligible":false,"email":"b@example.org","kind":"unknown","labels":[],"products":[],"marketing":"Désabonné","country":"France","language":"Français","linked":false}},
     {"brand":"U","data":{"id":4,"name":"Alex","eligible":false,"email":"c@example.org","kind":"unknown","labels":[],"products":[],"marketing":"Abonné","country":"France","language":"Français","linked":false}}
   ]'::jsonb;
   assert not public.crm_contacts_finish(gen_random_uuid(),sample);
-  assert public.crm_contacts_finish(uid,sample);
+  assert public.crm_contacts_finish(uid,sample || '[
+    {"brand":"R","data":{"id":3,"entity":"organization","role":"end","reseller":"Dealer A","distributor":"X-Rite"}},
+    {"brand":"R","data":{"id":9,"entity":"organization","role":"reseller","reseller":"Dealer A","email":"unused@example.org"}},
+    {"brand":"V","data":{"id":3,"entity":"organization","role":"review","distributor":"Private B"}}
+  ]'::jsonb);
+  assert not has_table_privilege('authenticated','rutherford_crm.org_channels','select');
+  assert not has_table_privilege('service_role','rutherford_crm.org_channels','select');
+  assert (select count(*)=3 from rutherford_crm.org_channels);
   assert not public.crm_contacts_finish(uid,sample);
   insert into auth.users(id,email,email_confirmed_at) values(a,'test@rutherford.fr',now());
   insert into auth.mfa_factors values(f,a,'verified');
@@ -32,10 +39,21 @@ begin
   assert public.admin_crm_contacts(a,sid,'{"brand":"V"}') is null;
   result:=public.admin_crm_contacts(a,sid,'{"brand":"R","orgId":3}');
   assert result->>'total'='2' and result->>'audience'='1' and result->>'prospects'='1' and result->>'unassigned'='0';
-  assert result::text not like '%VEORIA%' and result::text not like '%Jane%';
+  assert result::text not like '%VEORIA%' and result::text not like '%Jane%' and result::text not like '%Private B%';
+  assert result#>>'{channels,0,distributor}'='X-Rite' and jsonb_array_length(result->'channels')=1;
+  result:=public.admin_crm_contacts(a,sid,'{"brand":"R","orgId":"9"}');
+  assert result->>'total'='0' and result#>>'{channels,0,reseller}'='Dealer A' and result::text not like '%unused@example%';
+  result:=public.admin_crm_contacts(a,sid,'{"brand":"R","role":"end","distributor":"X-Rite","reseller":"Dealer A","audience":"1"}');
+  assert result->>'total'='1' and result#>>'{rows,0,role}'='end' and result#>>'{facets,reseller,0}'='Dealer A';
+  result:=public.admin_crm_contacts(a,sid,'{"brand":"R","role":"end","distributor":"Private B"}');
+  assert result->>'total'='0';
   result:=public.admin_crm_contacts(a,sid,'{"brand":"R","q":"eric","product":"Rutherford","country":"France","label":"Customer","marketing":"Abonné","language":"Français"}');
   assert result->>'total'='1';
   insert into rutherford_crm.access(actor,email,company) values(a,'test@rutherford.fr','V');
+  result:=public.admin_crm_contacts(a,sid,'{"brand":"A","role":"review","distributor":"Private B"}');
+  assert result->>'total'='1' and result#>>'{rows,0,role}'='review';
+  result:=public.admin_crm_contacts(a,sid,'{"brand":"A","role":"end","distributor":"Private B"}');
+  assert result->>'total'='0';
   result:=public.admin_crm_contacts(a,sid,'{"brand":"A"}');
   assert result->>'total'='4' and result->>'audience'='1' and result->>'unassigned'='1';
   result:=public.admin_crm_contacts(a,sid,'{"brand":"A","assignment":"unassigned"}');

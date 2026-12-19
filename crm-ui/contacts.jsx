@@ -3,11 +3,21 @@ import { Icon, ViewSwitch } from '../components/reseller-print';
 import './contacts.css';
 
 const kinds = { client: 'Client', prospect: 'Prospect', partner: 'Partenaire', unknown: 'À qualifier' };
+const roles = {
+  end: 'Client final',
+  reseller: 'Revendeur',
+  distributor: 'Distributeur',
+  other: 'Autre partenaire',
+  review: 'À vérifier',
+};
 const assignments = { unassigned: 'À attribuer', assigned: 'Déjà attribuées' };
 const brands = { R: 'Rutherford', V: 'VEORIA' };
 const fields = {
   assignment: ['Attribution à une société', 'Toutes les fiches'],
   kind: ['Profil', 'Tous les profils'],
+  role: ['Rôle', 'Tous les rôles'],
+  distributor: ['Distributeur', 'Tous les distributeurs'],
+  reseller: ['Revendeur', 'Tous les revendeurs'],
   country: ['Pays', 'Tous les pays'],
   language: ['Langue', 'Toutes les langues'],
   label: ['Étiquette', 'Toutes les étiquettes'],
@@ -100,7 +110,7 @@ function Feedback({ error, retry }) {
 
 function Filter({ field, value = '', choices = [], change }) {
   const [title, empty] = fields[field];
-  const labels = field === 'kind' ? kinds : field === 'assignment' ? assignments : null;
+  const labels = { kind: kinds, assignment: assignments, role: roles }[field];
   const options = labels ? Object.keys(labels) : choices.filter(Boolean);
   const display = (v) => (labels ? labels[v] : v);
   return (
@@ -120,6 +130,99 @@ function Filter({ field, value = '', choices = [], change }) {
   );
 }
 
+function Role({ role }) {
+  if (!Object.hasOwn(roles, role)) return null;
+  return (
+    <span className="person-role" data-role={role}>
+      {roles[role]}
+    </span>
+  );
+}
+
+function Channel({ person, organization = false, showNetwork }) {
+  const { role, distributor, distributorOffice, reseller, endCustomer, channelNote } = person;
+  if (!role && !distributor && !distributorOffice && !reseller && !endCustomer && !channelNote) return null;
+  const network = role === 'distributor' ? distributor : role === 'reseller' ? reseller : null;
+  const brand = organization && brands[person.brand];
+  const steps = [
+    [
+      'distributor',
+      distributor,
+      distributorOffice && distributorOffice !== distributor ? distributorOffice : null,
+    ],
+    ['reseller', reseller],
+    ['end', endCustomer],
+  ];
+  return (
+    <section className="person-channel" aria-label="Circuit commercial">
+      <div className="line">
+        <strong>Circuit commercial{brand && ' · ' + brand}</strong>
+        {organization && <Role role={role} />}
+        <small>D’après Pipedrive</small>
+      </div>
+      <ol>
+        {steps.map(([key, name, office]) => (
+          <li key={key} aria-current={role === key ? 'step' : undefined}>
+            <small>{roles[key]}</small>
+            <b>{name || <span>Non renseigné</span>}</b>
+            {office && <small>Entité · {office}</small>}
+          </li>
+        ))}
+      </ol>
+      {(channelNote || role === 'review') && (
+        <p data-warning={role === 'review'}>
+          {role === 'review' && <b>À vérifier · </b>}
+          {channelNote || 'Le rôle reste à confirmer.'}
+        </p>
+      )}
+      {showNetwork && brand && network?.trim() && (
+        <button
+          type="button"
+          className="all"
+          onClick={() => showNetwork(person.brand, { role: 'end', [role]: network })}
+        >
+          Voir les clients finaux <Icon name="next" />
+        </button>
+      )}
+    </section>
+  );
+}
+
+function CopyEmail({ email }) {
+  const [notice, setNotice] = useState('');
+  async function copy() {
+    setNotice('');
+    try {
+      await navigator.clipboard.writeText(email);
+      setNotice('Adresse copiée.');
+    } catch {
+      setNotice('Copie indisponible. Sélectionne l’adresse dans la fiche.');
+    }
+  }
+  return (
+    <div className="person-copy">
+      <button className="secondary" type="button" onClick={copy}>
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <rect x="8" y="8" width="13" height="13" rx="3" />
+          <path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2" />
+        </svg>
+        Copier l’adresse e-mail
+      </button>
+      <small role="status">{notice}</small>
+    </div>
+  );
+}
+
 function Detail({ person, openOrg }) {
   const fields = [
     ['E-mail', person.email || 'Non renseigné'],
@@ -136,7 +239,11 @@ function Detail({ person, openOrg }) {
   ];
   return (
     <div className="person-info">
-      <strong>{person.name || 'Contact sans nom'}</strong>
+      <div className="person-title">
+        <strong>{person.name || 'Contact sans nom'}</strong>
+        <Role role={person.role} />
+      </div>
+      <Channel person={person} />
       <dl>
         {fields
           .filter(([, v]) => v)
@@ -151,6 +258,9 @@ function Detail({ person, openOrg }) {
         <b>{person.eligible ? 'Dans l’audience potentielle' : 'Hors audience'}</b>
         {person.reason && <span>{person.reason}</span>}
       </div>
+      {person.role === 'end' && person.eligible === true && person.email?.trim() && (
+        <CopyEmail key={person.email} email={person.email.trim()} />
+      )}
       {person.linked && person.orgId && openOrg && (
         <button className="all" onClick={() => openOrg(person.orgId)}>
           Voir la fiche de l’organisation <Icon name="next" />
@@ -163,6 +273,7 @@ function Detail({ person, openOrg }) {
 function People({ rows, openOrg, compact = false, dual = false }) {
   const [selected, select] = useState(null);
   const prefix = useId();
+  const hasRoles = rows.some((person) => Object.hasOwn(roles, person.role));
   return (
     <div className={'people-list' + (compact ? ' compact' : dual ? ' dual' : '')}>
       {!compact && (
@@ -171,7 +282,7 @@ function People({ rows, openOrg, compact = false, dual = false }) {
           <span>Organisation</span>
           {dual && <span>Société</span>}
           <span className="person-locale">Pays et langue</span>
-          <span className="person-type">Profil</span>
+          <span className="person-type">{hasRoles ? 'Profil et rôle' : 'Profil'}</span>
           <span>Statut marketing</span>
           <span />
         </div>
@@ -202,6 +313,7 @@ function People({ rows, openOrg, compact = false, dual = false }) {
                 <span>
                   <b className="cut">{name}</b>
                   <small className="cut">{person.email || 'Sans adresse e-mail'}</small>
+                  <Role role={person.role} />
                 </span>
               </span>
               {!compact && (
@@ -227,7 +339,10 @@ function People({ rows, openOrg, compact = false, dual = false }) {
                     <span className="cut">{person.country || '—'}</span>
                     <small className="cut">{person.language}</small>
                   </span>
-                  <span className="person-type">{kinds[person.kind]}</span>
+                  <span className="person-type">
+                    {kinds[person.kind]}
+                    <Role role={person.role} />
+                  </span>
                 </>
               )}
               <span className="person-status">
@@ -259,8 +374,8 @@ function People({ rows, openOrg, compact = false, dual = false }) {
   );
 }
 
-function ContactList({ b, orgId, openOrg, dual }) {
-  const [filters, setFilters] = useState({ orgId });
+function ContactList({ b, orgId, openOrg, dual, initialFilters }) {
+  const [filters, setFilters] = useState({ ...initialFilters, orgId });
   const [text, setText] = useState('');
   const [page, setPage] = useState(1);
   const [more, setMore] = useState(false);
@@ -272,10 +387,21 @@ function ContactList({ b, orgId, openOrg, dual }) {
   const result = useContacts({ ...filters, brand: b, page, audience: audience ? 1 : undefined });
   const data = busy ? null : result.data;
   const stale = data && data.audience === 0 && Date.now() - Date.parse(data.asOf) >= 75 * 60000;
+  // A previous API version has no channel facets and rejects unknown filters.
+  const channels =
+    Array.isArray(result.facets.distributor) ||
+    Array.isArray(result.facets.reseller) ||
+    filters.role ||
+    filters.distributor ||
+    filters.reseller;
   const selected = advanced.filter((k) => filters[k]);
   const hasFilters = Object.values(filters).some(Boolean) || !!text;
   function change(field, value) {
-    setFilters((prev) => ({ ...prev, [field]: value }));
+    setFilters((prev) => ({
+      ...prev,
+      ...(field === 'distributor' && value ? { reseller: '' } : {}),
+      [field]: value,
+    }));
     setPage(1);
   }
   useEffect(() => {
@@ -392,6 +518,40 @@ function ContactList({ b, orgId, openOrg, dual }) {
           Filtres {selected.length > 0 && <b>{selected.length}</b>}
         </button>
       </div>
+      {channels && (
+        <div className="people-channel" role="group" aria-label="Circuit commercial">
+          {filter('distributor')}
+          <Icon name="next" />
+          {filter('reseller')}
+          {filter('role')}
+          <button
+            type="button"
+            className="secondary"
+            aria-pressed={filters.role === 'end'}
+            onClick={() => change('role', filters.role === 'end' ? '' : 'end')}
+          >
+            {filters.role === 'end' ? (
+              <Icon name="check" />
+            ) : (
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="9" />
+                <circle cx="12" cy="12" r="5" />
+                <path d="M12 12h.2" />
+              </svg>
+            )}
+            Clients finaux
+          </button>
+        </div>
+      )}
       <div className="people-more" id={suffix} hidden={!more}>
         {advanced.map(filter)}
       </div>
@@ -473,19 +633,22 @@ function ContactList({ b, orgId, openOrg, dual }) {
 }
 
 export function Contacts(props) {
-  return <ContactList key={props.b + '-' + props.orgId} {...props} />;
+  return <ContactList key={JSON.stringify([props.b, props.orgId, props.initialFilters])} {...props} />;
 }
 
-export function OrgContacts({ b, orgId, showAll }) {
+export function OrgContacts({ b, orgId, showAll, showNetwork }) {
   const { data, error, retry } = useContacts({ brand: b, orgId, page: 1 });
   return (
     <section className="people-org">
       <div className="line">
-        <h2>Contacts {data && '· ' + count(data.total)}</h2>
+        <h2>Contacts de l’organisation {data && '· ' + count(data.total)}</h2>
         <button className="all" onClick={showAll}>
           Tous les contacts <Icon name="next" />
         </button>
       </div>
+      {data?.channels?.map((channel) => (
+        <Channel key={channel.brand} person={channel} organization showNetwork={showNetwork} />
+      ))}
       {!data ? (
         <Feedback error={error} retry={retry} />
       ) : data.rows.length ? (
