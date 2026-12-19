@@ -31,7 +31,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function AccountAcademyRoute() {
   if (!ACADEMY_ENABLED) notFound();
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -167,7 +167,7 @@ export default async function AccountAcademyRoute() {
   });
 
   // "Continue where you left off": first library course with an unfinished module.
-  const moduleWord = MODULE_WORD[headers().get('x-locale') ?? 'en'] ?? 'Module';
+  const moduleWord = MODULE_WORD[(await headers()).get('x-locale') ?? 'en'] ?? 'Module';
   let resume: { slug: string; title: string; moduleIndex: number; moduleTitle: string } | null = null;
   for (const course of enrolledCourses) {
     if (course.completedCount >= course.modules) continue;

@@ -15,7 +15,7 @@ export const dynamic = 'force-dynamic';
  * accrue on content the user is actually allowed to read.
  */
 export async function POST(request: NextRequest) {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

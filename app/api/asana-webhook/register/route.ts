@@ -1,9 +1,9 @@
-import { NextResponse, type NextRequest } from 'next/server';
+import { NextResponse } from 'next/server';
 import { requireAdminWrite } from '@/lib/admin-access';
 
 // One-time admin helper to register (or confirm) the Asana webhook(s) that drive
-// status updates + verdict emails. Visit it once, signed in as an admin, on the
-// production domain:  GET /api/asana-webhook/register
+// status updates + verdict emails. Call it once, signed in as an admin, on the
+// production domain:  POST /api/asana-webhook/register
 //
 // It registers a webhook for the Console Validation board and, when
 // ASANA_SUPPORT_PROJECT is set, for the Support Ticket project too — both point
@@ -53,7 +53,7 @@ async function ensureWebhook(project: string, label: string, target: string, hea
   return { project, label, registered: true, target, webhook: created?.data ?? created };
 }
 
-export async function GET(request: NextRequest) {
+export async function POST() {
   // Admin gate: is_admin + AAL2 (2FA this session), consistent with the other
   // admin-write endpoints (registers production webhooks, so step-up matters).
   const gate = await requireAdminWrite();
@@ -65,7 +65,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'ASANA_ACCESS_TOKEN is not set' }, { status: 500 });
   }
 
-  const target = request.nextUrl.searchParams.get('target') || DEFAULT_TARGET;
+  const target = DEFAULT_TARGET;
   const headers: Headers = { Authorization: `Bearer ${TOKEN}`, 'Content-Type': 'application/json' };
 
   const projects: { gid: string; label: string }[] = [{ gid: PROJECT, label: 'console-validation' }];

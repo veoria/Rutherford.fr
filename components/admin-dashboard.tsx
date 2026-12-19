@@ -1145,6 +1145,7 @@ export function AdminDashboard({
   orgsFull,
   auditLog,
   selfId,
+  crmEnabled,
   canManage,
   canGrantAdmin = false,
 }: {
@@ -1153,6 +1154,7 @@ export function AdminDashboard({
   orgsFull: AdminOrgFull[];
   auditLog: AuditEntry[];
   selfId: string;
+  crmEnabled?: boolean;
   canManage: boolean;
   canGrantAdmin?: boolean;
 }) {
@@ -1444,6 +1446,7 @@ export function AdminDashboard({
                 {t.count != null ? <span className="admin-subnav-count">{t.count}</span> : null}
               </button>
             ))}
+            {crmEnabled && <a className="admin-subnav-link" href="/admin/crm">CRM ↗</a>}
             <a className="admin-subnav-link" href="/admin/reseller-activity">Bilans revendeurs ↗</a>
           </nav>
 

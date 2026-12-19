@@ -1,0 +1,136 @@
+import { type Snapshot, type Deal, type Company, type Org, clean } from './model';
+
+// Incoming parameters never select a remote host, endpoint or pipeline.
+// No writes to Pipedrive. Only replace after every selected pipeline and page has loaded.
+const pipelines = { R: { name: 'Rutherford', id: 1 }, V: { name: 'VEORIA', id: 3 } };
+const positive = (v: unknown) => (typeof v === 'number' && Number.isSafeInteger(v) && v > 0 ? v : null);
+function day(value: unknown) {
+  const s = typeof value === 'string' ? value.slice(0, 10) : '';
+  return /^\d{4}-\d\d-\d\d$/.test(s) ? s : undefined;
+}
+type Row = Record<string, unknown>;
+const record = (o: unknown): Row => (o && typeof o === 'object' && !Array.isArray(o) ? (o as Row) : {});
+function parseValue(x: unknown): string {
+  if (Array.isArray(x)) return x.map(parseValue).join(', ').slice(0, 120);
+  if (x && typeof x === 'object') return parseValue(record(x).label ?? record(x).value);
+  return clean(x);
+}
+
+export async function refresh(parts: Snapshot[], token: string, call = fetch) {
+  if (!token || !parts.length) throw Error('Missing configuration');
+  const controller = AbortSignal.timeout(48000);
+  async function list(
+    endpoint: 'deals' | 'pipelines' | 'dealFields' | 'organizations',
+    query: Record<string, string> = {},
+  ) {
+    const all: Row[] = [];
+    let cursor = '';
+    for (let page = 0; page < 50; page++) {
+      const url = new URL('https://api.pipedrive.com/api/v2/' + endpoint);
+      url.search = new URLSearchParams({ limit: '500', ...query, ...(cursor ? { cursor } : {}) }).toString();
+      const r = await call(url, {
+        method: 'GET',
+        headers: { 'x-api-token': token },
+        cache: 'no-store',
+        redirect: 'error',
+        signal: controller,
+      });
+      if (!r.ok) throw Error('Pipedrive ' + endpoint + ' ' + r.status);
+      const result = await r.json();
+      if (!result.success || !Array.isArray(result.data)) throw Error('Bad Pipedrive response');
+      all.push(...result.data);
+      cursor = result.additional_data?.next_cursor;
+      if (!cursor) return all;
+    }
+    throw Error('Unexpected page count');
+  }
+  const [configured, fields] = await Promise.all([list('pipelines'), list('dealFields')]);
+  const keys = Object.fromEntries(
+    fields.filter((x) => x.is_custom_field === true).map((x) => [String(x.field_name), String(x.field_code)]),
+  );
+  const wanted = ['Press', 'Press Year', 'Number of units', 'Number of Keys', 'Order number'];
+  if (wanted.some((n) => !keys[n])) throw Error('Pipedrive field map changed');
+  const payload = [];
+  const seen = new Set();
+  for (const part of parts) {
+    const { name, id } = pipelines[part.company];
+    if (!configured.some((x) => x.id === id && x.name === name)) throw Error('Pipeline mapping changed');
+    const rows = await list('deals', {
+      pipeline_id: String(id),
+      sort_by: 'id',
+      sort_direction: 'asc',
+      include_fields: 'products_count,notes_count,email_messages_count,undone_activities_count',
+      custom_fields: wanted.map((n) => keys[n]).join(','),
+      include_option_labels: 'true',
+    });
+    const deals: Deal[] = [],
+      orgs: Org[] = [];
+    for (const x of rows) {
+      const dealId = positive(x.id),
+        a = day(x.add_time),
+        g = positive(x.stage_id),
+        w = day(x.local_won_date) || day(x.won_time),
+        l = day(x.local_lost_date) || day(x.lost_time);
+      if (
+        !a ||
+        !dealId ||
+        !g ||
+        x.pipeline_id !== id ||
+        seen.has(dealId) ||
+        x.is_deleted ||
+        !['open', 'won', 'lost'].includes(String(x.status)) ||
+        (x.status === 'won' && !w) ||
+        (x.status === 'lost' && !l)
+      )
+        throw Error('Inconsistent Pipedrive row');
+      seen.add(dealId);
+      const field = (n: string) => parseValue(record(x.custom_fields)[keys[n]]) || undefined;
+      deals.push({
+        id: dealId,
+        b: part.company,
+        o: positive(x.org_id),
+        t: clean(x.title, 165),
+        s: x.status as Deal['s'],
+        g,
+        c: clean(x.currency, 8),
+        v: Number(x.value) || 0,
+        a,
+        u: day(x.update_time) || a,
+        w,
+        l,
+        due: day(x.expected_close_date),
+        pr: field('Press'),
+        n: field('Number of units'),
+        k: field('Number of Keys'),
+        y: field('Press Year'),
+        po: field('Order number'),
+        notes: positive(x.notes_count) || 0,
+        items: positive(x.products_count) || 0,
+        todo: positive(x.undone_activities_count) || 0,
+        mail: positive(x.email_messages_count) || 0,
+      });
+    }
+    if (!deals.length || deals.length < part.deals.length * 0.9)
+      throw Error('Incomplete Pipedrive projection');
+    const ids = [...new Set(deals.flatMap((d) => (d.o ? [d.o] : [])))];
+    for (let i = 0; i < ids.length; i += 100) {
+      const batch = ids.slice(i, i + 100),
+        result = await list('organizations', { ids: batch.join(','), limit: '100' });
+      const pending = new Set(batch);
+      for (const x of result) {
+        const oid = positive(x.id),
+          addr = record(x.address);
+        if (!oid || !pending.delete(oid)) throw Error('Organization scope mismatch');
+        orgs.push({
+          id: oid,
+          name: clean(x.name, 125),
+          country: clean(addr.country),
+          city: clean(addr.locality),
+        });
+      }
+      if (pending.size) throw Error('Missing organizations');
+    }
+    payload.push({ company: part.company, previous: part.as_of, deals, orgs });
+  }
+  return payload;
+}

@@ -13,7 +13,8 @@ export const metadata: Metadata = {
 
 export const dynamic = 'force-dynamic';
 
-export default async function AdminOrgRoute({ params }: { params: { id: string } }) {
+export default async function AdminOrgRoute({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise;
   const next = `/admin/orgs/${params.id}`;
   const access = await getAdminAccess();
   if (!access.ok) {

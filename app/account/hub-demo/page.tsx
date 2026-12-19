@@ -20,7 +20,8 @@ export const dynamic = 'force-dynamic';
 // Switch the role with ?type=client|reseller|distributor|team.
 const TYPES: AccountType[] = ['client', 'reseller', 'distributor', 'team'];
 
-export default function AccountHubDemoRoute({ searchParams }: { searchParams: { type?: string; preview?: string } }) {
+export default async function AccountHubDemoRoute({ searchParams: searchParamsPromise }: { searchParams: Promise<{ type?: string; preview?: string }> }) {
+  const searchParams = await searchParamsPromise;
   if (!ACCOUNT_ENABLED) notFound();
   const preview = searchParams.preview === '1';
 

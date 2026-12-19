@@ -14,7 +14,7 @@ export const dynamic = 'force-dynamic';
 export default async function SecurityRoute() {
   if (!ACCOUNT_ENABLED) notFound();
 
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

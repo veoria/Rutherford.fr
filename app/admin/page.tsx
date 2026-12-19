@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
+import { crmScopes } from '@/lib/crm/access';
 import { getAdminAccess } from '@/lib/admin-access';
 import { getAdminOverview } from '@/lib/admin';
 import { listAuditLog } from '@/lib/admin-audit';
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic';
 
 export default async function AdminRoute() {
-  // Access = team domain (or is_admin) AND 2FA this session. Team members get a
+  // Access = verified internal team profile AND 2FA this session. Team members get a
   // read-only view; managing stays gated to is_admin (canManage).
   const access = await getAdminAccess();
   if (!access.ok) {
@@ -37,6 +38,7 @@ export default async function AdminRoute() {
       orgsFull={orgsFull}
       auditLog={auditLog}
       selfId={access.userId}
+      crmEnabled={access.canManage && (await crmScopes(access)).length > 0}
       canManage={access.canManage}
       canGrantAdmin={access.isSuperAdmin}
     />

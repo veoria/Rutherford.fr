@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { getAdminAccess } from '@/lib/admin-access';
+import { requireAdminWrite } from '@/lib/admin-access';
 import { createSupabaseAdminClient } from '@/lib/supabase/server';
 import { dropboxEnabled, uploadConsoleValidation } from '@/lib/dropbox';
 import { getConsoleValidationTaskState } from '@/lib/asana';
@@ -31,7 +31,7 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
-  const access = await getAdminAccess();
+  const access = await requireAdminWrite();
   if (!access.ok || !access.canManage) {
     return NextResponse.json({ error: 'forbidden' }, { status: 403 });
   }

@@ -1,18 +1,9 @@
-// SERVER-ONLY: who may open the back-office, and what they may do there.
-//
-// Access to /admin requires BOTH:
-//   1. a team-domain account (rutherford.fr / veoria.fr / studiodelaroche.fr)
-//      OR the explicit is_admin flag, and
-//   2. a session stepped up to AAL2 (2FA completed this session).
-//
-// "canManage" (edit / delete / change account type / toggle admin) stays
-// restricted to is_admin. Team members without the flag get a read-only view.
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+// Server only. No privileges derived from cookies alone or editable user metadata.
+import { headers } from 'next/headers';
+import { createSupabaseServerClient, createSupabaseAdminClient } from '@/lib/supabase/server';
 import { accountTypeFromDomain } from '@/lib/account-type';
+import { adminPolicy, sameSiteWrite } from './admin-policy';
 
-// Super-admins : les seuls comptes autorisés à NOMMER un administrateur (basculer
-// is_admin). Configurable via SUPER_ADMIN_EMAILS (liste séparée par des virgules) ;
-// défaut : le propriétaire Rutherford. Être admin ≠ pouvoir créer des admins.
 const SUPER_ADMIN_EMAILS = (process.env.SUPER_ADMIN_EMAILS ?? 'fx@rutherford.fr')
   .split(',')
   .map((s) => s.trim().toLowerCase())
@@ -23,57 +14,74 @@ export function isSuperAdminEmail(email: string | null | undefined): boolean {
 }
 
 export type AdminAccess =
-  | { ok: true; userId: string; canManage: boolean; isSuperAdmin: boolean }
+  | { ok: true; userId: string; email: string; sessionId: string; canManage: boolean; isSuperAdmin: boolean }
   | { ok: false; reason: 'unauthenticated' | 'forbidden' | 'needs_2fa_setup' | 'needs_2fa_challenge' };
 
 export async function getAdminAccess(): Promise<AdminAccess> {
-  const supabase = createSupabaseServerClient();
+  const db = await createSupabaseServerClient();
   const {
     data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { ok: false, reason: 'unauthenticated' };
-
-  const isTeam = accountTypeFromDomain(user.email ?? '') === 'team';
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('is_admin')
-    .eq('id', user.id)
-    .maybeSingle();
-  const isAdmin = Boolean(profile?.is_admin);
-
-  if (!isTeam && !isAdmin) return { ok: false, reason: 'forbidden' };
-
-  // Require 2FA this session.
-  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-  if (aal?.currentLevel !== 'aal2') {
-    return { ok: false, reason: aal?.nextLevel === 'aal2' ? 'needs_2fa_challenge' : 'needs_2fa_setup' };
+    error,
+  } = await db.auth.getUser();
+  if (error || !user?.email) return { ok: false, reason: 'unauthenticated' };
+  const [{ data: verified, error: tokenError }, { data: profile, error: profileError }] = await Promise.all([
+    db.auth.getClaims(),
+    db.from('profiles').select('account_type,is_admin').eq('id', user.id).maybeSingle(),
+  ]);
+  const claims = verified?.claims;
+  if (
+    tokenError ||
+    !claims ||
+    claims.sub !== user.id ||
+    claims.role !== 'authenticated' ||
+    claims.client_id ||
+    typeof claims.session_id !== 'string' ||
+    !claims.session_id
+  ) {
+    return { ok: false, reason: 'unauthenticated' };
   }
-
-  return { ok: true, userId: user.id, canManage: isAdmin, isSuperAdmin: isSuperAdminEmail(user.email) };
+  if (profileError || !profile) return { ok: false, reason: 'forbidden' };
+  const decision = adminPolicy({
+    internal: accountTypeFromDomain(user.email) === 'team',
+    confirmed: Boolean(user.email_confirmed_at),
+    team: profile.account_type === 'team',
+    admin: profile.is_admin === true,
+    verifiedFactor: !!user.factors?.some((f) => f.status === 'verified'),
+    aal2: claims.aal === 'aal2',
+  });
+  if (decision !== 'manage' && decision !== 'read') return { ok: false, reason: decision };
+  // Token verification alone cannot detect every server-side session revocation.
+  const { data: role, error: roleError } = await createSupabaseAdminClient().rpc('admin_session_role', {
+    actor: user.id,
+    sid: claims.session_id,
+  });
+  if (roleError || role !== decision) return { ok: false, reason: 'forbidden' };
+  return {
+    ok: true,
+    userId: user.id,
+    sessionId: claims.session_id,
+    email: user.email,
+    canManage: decision === 'manage',
+    isSuperAdmin: decision === 'manage' && isSuperAdminEmail(user.email),
+  };
 }
 
-/**
- * Stricter gate for write endpoints: must be is_admin AND at AAL2. Returns the
- * caller's id on success. Never trusts anything from the client.
- */
-export async function requireAdminWrite(): Promise<
-  { ok: true; userId: string } | { ok: false; error: string; status: number }
-> {
-  const supabase = createSupabaseServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { ok: false, error: 'unauthorized', status: 401 };
+export async function requireManager() {
+  const access = await getAdminAccess();
+  if (!access.ok) {
+    const anonymous = access.reason === 'unauthenticated';
+    const error = anonymous ? 'unauthorized' : access.reason === 'forbidden' ? 'forbidden' : 'mfa_required';
+    return { ok: false, error, status: anonymous ? 401 : 403 } as const;
+  }
+  if (!access.canManage) {
+    return { ok: false, error: 'forbidden', status: 403 } as const;
+  }
+  return access;
+}
 
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('is_admin')
-    .eq('id', user.id)
-    .maybeSingle();
-  if (!profile?.is_admin) return { ok: false, error: 'forbidden', status: 403 };
-
-  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-  if (aal?.currentLevel !== 'aal2') return { ok: false, error: 'mfa_required', status: 403 };
-
-  return { ok: true, userId: user.id };
+export async function requireAdminWrite() {
+  const access = await requireManager();
+  if (!access.ok) return access;
+  if (!sameSiteWrite(await headers())) return { ok: false, error: 'forbidden', status: 403 } as const;
+  return access;
 }

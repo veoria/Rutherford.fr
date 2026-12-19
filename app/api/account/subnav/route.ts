@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 // User-scoped client on purpose: RLS covers reading one's own profile/org, and
 // the admin client would throw (500) on deployments without the service key.
 export async function GET() {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

@@ -16,7 +16,8 @@ export function generateStaticParams(): RouteParams[] {
   return ALL_COURSES.map((course) => ({ slug: course.id }));
 }
 
-export function generateMetadata({ params }: { params: RouteParams }): Metadata {
+export async function generateMetadata({ params: paramsPromise }: { params: Promise<RouteParams> }): Promise<Metadata> {
+  const params = await paramsPromise;
   const course = getCourseBySlug(params.slug);
   if (!course) return { title: 'Rutherford Academy' };
   return {
@@ -26,12 +27,14 @@ export function generateMetadata({ params }: { params: RouteParams }): Metadata 
 }
 
 export default async function AcademyCourseRoute({
-  params,
-  searchParams,
+  params: paramsPromise,
+  searchParams: searchParamsPromise,
 }: {
-  params: RouteParams;
-  searchParams?: { m?: string };
+  params: Promise<RouteParams>;
+  searchParams?: Promise<{ m?: string }>;
 }) {
+  const params = await paramsPromise;
+  const searchParams = await searchParamsPromise;
   if (!ACADEMY_ENABLED) notFound();
   const course = getCourseBySlug(params.slug);
   if (!course) {
@@ -59,7 +62,7 @@ export default async function AcademyCourseRoute({
   let quizPassed = false;
   let quizBest: { score: number; total: number } | null = null;
   if (access.hasAccess) {
-    const supabase = createSupabaseServerClient();
+    const supabase = await createSupabaseServerClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();

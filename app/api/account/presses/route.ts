@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 // to owners/admins so a member can't wipe the pressroom by mistake.
 
 async function access() {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

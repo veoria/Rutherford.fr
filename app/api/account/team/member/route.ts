@@ -5,7 +5,7 @@ import { getManageableOrg, removeMember, revokeInvitation, updateMemberRole } fr
 export const dynamic = 'force-dynamic';
 
 async function caller() {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

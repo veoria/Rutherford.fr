@@ -11,7 +11,8 @@ export const metadata: Metadata = {
 
 export const dynamic = 'force-dynamic';
 
-export default async function AdminUserRoute({ params }: { params: { id: string } }) {
+export default async function AdminUserRoute({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise;
   const next = `/admin/users/${params.id}`;
   const access = await getAdminAccess();
   if (!access.ok) {

@@ -16,12 +16,14 @@ export const dynamic = 'force-dynamic';
 
 // Read-only press sheet of the previewed client (equipment, support history).
 export default async function PreviewPressRoute({
-  params,
-  searchParams,
+  params: paramsPromise,
+  searchParams: searchParamsPromise,
 }: {
-  params: { id: string; pressId: string };
-  searchParams: { back?: string };
+  params: Promise<{ id: string; pressId: string }>;
+  searchParams: Promise<{ back?: string }>;
 }) {
+  const params = await paramsPromise;
+  const searchParams = await searchParamsPromise;
   const { canManage } = await requirePreviewAccess(`/admin/users/${params.id}/preview/atelier/${params.pressId}`);
   const target = await getPreviewTarget(params.id);
   if (!target || target.accountType !== 'client' || !target.orgId) notFound();

@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { createSupabaseServerClient, createSupabaseAdminClient } from '@/lib/supabase/server';
+import { createSupabaseAdminClient } from '@/lib/supabase/server';
 import { isAccountType } from '@/data/account-types';
 import {
   isJobTitleKey,
@@ -10,7 +10,7 @@ import {
 } from '@/data/onboarding-options';
 import { ensurePersonalOrg } from '@/lib/organizations';
 import { recordAudit } from '@/lib/admin-audit';
-import { isSuperAdminEmail } from '@/lib/admin-access';
+import { requireAdminWrite } from '@/lib/admin-access';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,28 +21,13 @@ const ACCOUNT_TYPE_FR: Record<string, string> = {
   team: 'équipe',
 };
 
-// Verify the caller is a signed-in admin with 2FA this session. RLS lets a user
-// self-read is_admin; the AAL2 check matches the /admin access policy.
-async function requireAdmin() {
-  const supabase = createSupabaseServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { user: null, error: 'unauthorized', status: 401 } as const;
-  const { data } = await supabase.from('profiles').select('is_admin').eq('id', user.id).maybeSingle();
-  if (!data?.is_admin) return { user: null, error: 'forbidden', status: 403 } as const;
-  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-  if (aal?.currentLevel !== 'aal2') return { user: null, error: 'mfa_required', status: 403 } as const;
-  return { user, error: null, status: 200 } as const;
-}
-
 /** Update a user's profile fields, account type, organization or admin flag —
  * or, with `action: 'qualify'`, qualify an account (brief § 2.3.a). Fields
  * absent from the body are NEVER touched: an unknown legacy value survives
  * every save unless the admin explicitly replaces it. */
 export async function PATCH(request: NextRequest) {
-  const gate = await requireAdmin();
-  if (gate.error) return NextResponse.json({ error: gate.error }, { status: gate.status });
+  const gate = await requireAdminWrite();
+  if (!gate.ok) return NextResponse.json({ error: gate.error }, { status: gate.status });
 
   let body: Record<string, unknown>;
   try {
@@ -73,8 +58,8 @@ export async function PATCH(request: NextRequest) {
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
     await ensurePersonalOrg(id);
     await recordAudit({
-      actorId: gate.user.id,
-      actorEmail: gate.user.email ?? null,
+      actorId: gate.userId,
+      actorEmail: gate.email ?? null,
       action: 'user.qualify',
       targetType: 'user',
       targetId: id,
@@ -144,11 +129,11 @@ export async function PATCH(request: NextRequest) {
   if (typeof body.is_admin === 'boolean') {
     // Only the super-admin may grant/revoke the admin flag (« seul le vrai
     // admin nomme un administrateur »).
-    if (!isSuperAdminEmail(gate.user.email)) {
+    if (!gate.isSuperAdmin) {
       return NextResponse.json({ error: 'forbidden_admin_grant' }, { status: 403 });
     }
     // Lockout guard: an admin can't strip their own admin rights.
-    if (body.is_admin === false && id === gate.user.id) {
+    if (body.is_admin === false && id === gate.userId) {
       return NextResponse.json({ error: 'cannot_self_demote' }, { status: 400 });
     }
     // Admin is reserved to Rutherford team accounts.
@@ -202,8 +187,8 @@ export async function PATCH(request: NextRequest) {
   const otherFields = changed.filter((k) => !['account_type', 'account_type_source', 'is_admin', 'organization_id'].includes(k));
   if (otherFields.length) bits.push(`champs : ${otherFields.join(', ')}`);
   await recordAudit({
-    actorId: gate.user.id,
-    actorEmail: gate.user.email ?? null,
+    actorId: gate.userId,
+    actorEmail: gate.email ?? null,
     action: 'is_admin' in patch ? 'user.set_admin' : 'user.update',
     targetType: 'user',
     targetId: id,
@@ -248,19 +233,19 @@ export async function PATCH(request: NextRequest) {
 /** Delete a user. Cascades to academy data; console_validations are kept
  * (user_id is set null), so request history survives. */
 export async function DELETE(request: NextRequest) {
-  const gate = await requireAdmin();
-  if (gate.error) return NextResponse.json({ error: gate.error }, { status: gate.status });
+  const gate = await requireAdminWrite();
+  if (!gate.ok) return NextResponse.json({ error: gate.error }, { status: gate.status });
 
   const id = new URL(request.url).searchParams.get('id') ?? '';
   if (!id) return NextResponse.json({ error: 'missing_id' }, { status: 400 });
-  if (id === gate.user.id) return NextResponse.json({ error: 'cannot_delete_self' }, { status: 400 });
+  if (id === gate.userId) return NextResponse.json({ error: 'cannot_delete_self' }, { status: 400 });
 
   const admin = createSupabaseAdminClient();
   const { error } = await admin.auth.admin.deleteUser(id);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   await recordAudit({
-    actorId: gate.user.id,
-    actorEmail: gate.user.email ?? null,
+    actorId: gate.userId,
+    actorEmail: gate.email ?? null,
     action: 'user.delete',
     targetType: 'user',
     targetId: id,
@@ -272,8 +257,8 @@ export async function DELETE(request: NextRequest) {
 /** Suspend (ban) or reactivate a user's ability to sign in. Reversible — a
  * suspended user keeps all their data and can be reactivated at any time. */
 export async function POST(request: NextRequest) {
-  const gate = await requireAdmin();
-  if (gate.error) return NextResponse.json({ error: gate.error }, { status: gate.status });
+  const gate = await requireAdminWrite();
+  if (!gate.ok) return NextResponse.json({ error: gate.error }, { status: gate.status });
 
   let body: Record<string, unknown>;
   try {
@@ -284,7 +269,7 @@ export async function POST(request: NextRequest) {
 
   const id = typeof body.id === 'string' ? body.id : '';
   if (!id) return NextResponse.json({ error: 'missing_id' }, { status: 400 });
-  if (id === gate.user.id) return NextResponse.json({ error: 'cannot_suspend_self' }, { status: 400 });
+  if (id === gate.userId) return NextResponse.json({ error: 'cannot_suspend_self' }, { status: 400 });
 
   const suspend = body.suspend === true;
   const admin = createSupabaseAdminClient();
@@ -294,8 +279,8 @@ export async function POST(request: NextRequest) {
   });
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   await recordAudit({
-    actorId: gate.user.id,
-    actorEmail: gate.user.email ?? null,
+    actorId: gate.userId,
+    actorEmail: gate.email ?? null,
     action: 'user.suspend',
     targetType: 'user',
     targetId: id,

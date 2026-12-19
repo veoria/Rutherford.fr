@@ -3,7 +3,7 @@ import { SEO_COPY, localizedMetadata } from '@/lib/seo';
 import { BlogIndexPage } from '@/components/blog-index-page';
 import { getAllArticles } from '@/lib/blog';
 
-export function generateMetadata(): Metadata {
+export async function generateMetadata(): Promise<Metadata> {
   return localizedMetadata({
     path: '/blog',
     title: SEO_COPY.blog.title,

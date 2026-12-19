@@ -15,12 +15,14 @@ export const dynamic = 'force-dynamic';
 
 // Read-only « Mon atelier » of the previewed client, with their real data.
 export default async function PreviewWorkshopRoute({
-  params,
-  searchParams,
+  params: paramsPromise,
+  searchParams: searchParamsPromise,
 }: {
-  params: { id: string };
-  searchParams: { back?: string };
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ back?: string }>;
 }) {
+  const params = await paramsPromise;
+  const searchParams = await searchParamsPromise;
   const { canManage } = await requirePreviewAccess(`/admin/users/${params.id}/preview/atelier`);
   const target = await getPreviewTarget(params.id);
   if (!target || target.accountType !== 'client' || !target.orgId) notFound();

@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 // "Mon atelier" — save the press order the client arranged. Any active member
 // of a client org may reorder: it only changes how the pressroom is displayed.
 export async function PUT(request: NextRequest) {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

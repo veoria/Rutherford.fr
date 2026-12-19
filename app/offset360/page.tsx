@@ -8,8 +8,8 @@ import './offset360.css';
 
 const BASE = 'https://rutherford.fr';
 
-function requestLocale(): SiteLocale {
-  const locale = (headers().get('x-site-locale') as SiteLocale) || 'en';
+async function requestLocale(): Promise<SiteLocale> {
+  const locale = ((await headers()).get('x-site-locale') as SiteLocale) || 'en';
   return OFFSET360_COPY[locale] ? locale : 'en';
 }
 
@@ -17,9 +17,9 @@ type SearchParams = { [key: string]: string | string[] | undefined };
 
 // ColorLoop-first variant on the colorloop.ai domain (X-Rite kept discreet,
 // per X-Rite's request); ?colorloop=1 previews it on any host.
-function isColorloopFocus(searchParams?: SearchParams): boolean {
+async function isColorloopFocus(searchParams?: SearchParams): Promise<boolean> {
   if (searchParams?.colorloop !== undefined) return searchParams.colorloop !== '0';
-  const host = headers().get('host') ?? '';
+  const host = (await headers()).get('host') ?? '';
   return host.includes('colorloop.');
 }
 
@@ -29,10 +29,11 @@ function localizedUrl(locale: SiteLocale): string {
 
 // Localized title/description per served locale; canonical + hreflang are
 // inherited from the root layout (canonical base: rutherford.fr/offset360).
-export async function generateMetadata({ searchParams }: { searchParams?: SearchParams }): Promise<Metadata> {
-  const locale = requestLocale();
+export async function generateMetadata({ searchParams: searchParamsPromise }: { searchParams?: Promise<SearchParams> }): Promise<Metadata> {
+  const searchParams = await searchParamsPromise;
+  const locale = await requestLocale();
   const t = OFFSET360_COPY[locale];
-  const title = isColorloopFocus(searchParams) ? t.colorloop.metaTitle : t.metaTitle;
+  const title = await isColorloopFocus(searchParams) ? t.colorloop.metaTitle : t.metaTitle;
   return {
     title,
     description: t.metaDescription,
@@ -64,10 +65,11 @@ const PRODUCT_JSON_LD = {
   image: 'https://rutherford.fr/images/Bundle Rutherford-4.jpg',
 };
 
-export default function Offset360Route({ searchParams }: { searchParams?: SearchParams }) {
-  const locale = requestLocale();
+export default async function Offset360Route({ searchParams: searchParamsPromise }: { searchParams?: Promise<SearchParams> }) {
+  const searchParams = await searchParamsPromise;
+  const locale = await requestLocale();
   const t = OFFSET360_COPY[locale];
-  const colorloopFocus = isColorloopFocus(searchParams);
+  const colorloopFocus = await isColorloopFocus(searchParams);
 
   // FAQ rich-result markup in the language actually served on this URL.
   const faqJsonLd = {
