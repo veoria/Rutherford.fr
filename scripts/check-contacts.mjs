@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { collectContacts, parseContactFilters } from '../lib/crm/contacts.ts';
+import { collectContacts, parseContactFilters, contactBatches } from '../lib/crm/contacts.ts';
 const person = (id, org_id, mail, extra = {}) => ({
   id,
   org_id,
@@ -101,3 +101,21 @@ for (const f of [
   assert.equal(parseContactFilters(f), null);
 await assert.rejects(collectContacts('example', async () => new Response(null, { status: 429 })));
 console.log('Contact separation, primary address, targeting checks passed');
+
+const testRows = Array.from({ length: 601 }, (_, i) => ({
+  brand: 'R',
+  data: {
+    id: i + 1,
+    name: 'Imprimerie\u0000 🎨\ud800',
+    email: 'a@example.org',
+    labels: ['Client'],
+    eligible: true,
+  },
+}));
+const batches = Array.from(contactBatches(testRows));
+assert.deepEqual(
+  batches.map((b) => b.payload.length),
+  [300, 300, 1],
+);
+assert.equal(batches[0].payload[0].data.name, 'Imprimerie 🎨');
+assert.equal(batches[2].expected, 601);
