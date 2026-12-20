@@ -64,6 +64,16 @@ Le prénom provient du champ Pipedrive first_name. Le lien LinkedIn provient d�
 
 Après avoir enregistré un brouillon, relire la sélection puis créer les tâches pour figer la séquence et les identifiants. Le suivi refuse une sélection périmée ou modifiée. Les changements de coordonnées ou de rattachement, les exclusions et les synchronisations datant de plus de 75 minutes bloquent la réalisation des tâches concernées. Pour LinkedIn, relire et valider le texte de chaque invitation ou message. Pour un message, confirmer aussi la mise en relation. Copier le texte validé, ouvrir le profil et effectuer l’envoi dans LinkedIn. La confirmation manuelle fait démarrer le délai de l’étape suivante. Une étape peut être passée. Les compteurs reposent sur les actions déclarées et ne mesurent ni la délivrabilité ni les ouvertures.
 
+## Archives Cogilog de PLF DAVID
+
+L’accès **Commercial → Archives** ou `/admin/crm#archives` exige les deux habilitations R et V. Choisir le fichier JSON sur le Mac. Le CRM lit le fichier dans l’onglet sans transmettre son nom, son contenu ni la recherche. Les contrôles de session habituels continuent. **Fermer le fichier**, quitter la vue ou changer d’entreprise retire les données de l’écran et libère les références au fichier. Le CRM interrompt aussi toute lecture en cours à la fermeture de la page ou dès qu’il constate la perte des droits. Le fichier d’origine reste sur le Mac.
+
+Dans **Gestion**, rechercher le numéro à six chiffres, la référence préfixée par FA ou AV, ou un bon de commande. Les variantes des PDF sont regroupées par référence. Un tiret indique qu’aucun numéro de commande ne figure dans l’index pour cette pièce. L’historique disponible de 2018 à 2023 peut être incomplet.
+
+Dans **Comptabilité**, choisir une année pour afficher les cumuls de chaque journal hors paie. Les montants correspondent aux mouvements comptables. En 2021, le journal des ventes s’arrête le 26 octobre et la banque le 29 octobre. Aucun export comptable n’est disponible pour 2023.
+
+L’index local accepte le format `plf-cogilog-1` pour `PLF DAVID` en UTF-8 jusqu’à 2 Mo. La liste `sales` contient uniquement `ref`, `year`, `type`, `orders` et `ids`. La liste `journals` contient uniquement `year`, `code`, `count`, `debit` et `credit` pour AC, AN, B1, OD, ODSOGEC ou VE de 2018 à 2022. Ne placer ni index ni pièces d’origine dans le dépôt. Le test `node scripts/check-archives.mjs` utilise exclusivement des cas fictifs.
+
 ## Vérification
 
 Utiliser Node 24, npm et PostgreSQL 17. Lancer `npm ci`, `npm run test:crm`, `npm run test:reseller-activity`, `npm run test:console-email` et `npm run build`. Le script de précompilation produit la feuille de style, la police et le JavaScript sans données commerciales. Vérifier que les trois ressources répondent sous `/internal-crm/`, que le navigateur anonyme est redirigé vers la connexion, que la route de données refuse les requêtes sans session et que les autres domaines refusent le CRM.

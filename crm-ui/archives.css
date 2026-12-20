@@ -1,0 +1,102 @@
+.arc-open {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 12px;
+  padding: clamp(36px, 8vw, 104px) 20px;
+}
+.arc-icon {
+  padding: 14px;
+  border-radius: 16px;
+  background: #edf2ff;
+  color: var(--blue);
+  margin-bottom: 5px;
+}
+.arc-open p {
+  max-width: 425px;
+}
+.arc-open [role="alert"] {
+  color: #a23a29;
+}
+.arc-open button {
+  margin-top: 10px;
+}
+.arc-privacy {
+  display: flex;
+  gap: 8px;
+  margin: 15px 3px;
+  font-size: 12px;
+}
+.arc-privacy svg {
+  margin-top: 1px;
+}
+.arc-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 19px 22px;
+}
+.arc-title strong {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--blue);
+}
+.arc-title p {
+  width: 100%;
+}
+.arc-limit {
+  color: #854505;
+  font-weight: 550;
+}
+.arc-grid {
+  overflow-x: auto;
+}
+.arc-grid table {
+  width: 100%;
+  border-spacing: 0;
+  text-align: left;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.arc-grid th, .arc-grid td {
+  padding: 11px 22px;
+  border-top: 1px solid var(--line);
+  font-weight: 450;
+}
+.arc-grid th {
+  font-weight: 610;
+}
+.arc-grid thead th {
+  color: #4b566c;
+  background: #f7f8fb;
+  font-size: 12px;
+}
+.arc-journals tr > :nth-last-child(-n+3) {
+  text-align: right;
+  white-space: nowrap;
+}
+.arc-grid tbody tr:hover {
+  background: #f8faff;
+}
+.arc-grid .arc-total > * {
+  background: #edf2ff;
+  color: #233f97;
+  font-weight: 650;
+}
+@media (max-width: 690px) {
+  .archives .field {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .arc-title {
+    padding: 16px 14px;
+  }
+  .arc-grid th, .arc-grid td {
+    padding: 10px 8px;
+    font-size: 12px;
+  }
+  .arc-title strong {
+    margin-left: 0;
+  }
+}

@@ -7,6 +7,8 @@ import './styles.css';
 import { Day } from './day';
 import { DealParties } from './deal-parties';
 import { OrderLinks } from './order-links';
+import { Archives } from './archives';
+import { canReadArchives } from './archives.mjs';
 import { Networks, OrgRoles } from './networks';
 import { Campaigns } from './campaigns';
 import { Contacts, OrgContacts } from './contacts';
@@ -40,10 +42,12 @@ async function boot() {
 boot();
 function render(DATA) {
   let active = true;
+  const archiveAccess = new AbortController();
   const lock = () => {
     if (active) {
       active = false;
       document.body.style.visibility = 'hidden';
+      archiveAccess.abort();
       location.replace('/admin/crm');
     }
   };
@@ -69,12 +73,14 @@ function render(DATA) {
   });
   window.addEventListener('pagehide', () => {
     document.body.style.visibility = 'hidden';
+    archiveAccess.abort();
   });
   setInterval(verify, 90000);
 
   const { ds, orgs, scopes, asOf } = DATA,
     logo = '/images/rutherford-logo-black.png',
     dual = scopes.length === 2,
+    archivesAllowed = canReadArchives(scopes),
     options = dual ? ['R', 'V', 'A'] : scopes,
     stamp = new Intl.DateTimeFormat('fr-FR', {
       year: 'numeric',
@@ -119,6 +125,7 @@ function render(DATA) {
     val: 'Console Validations',
     press: 'Parc machines',
     audit: 'À rattacher',
+    archives: 'Archives',
   };
   const paths = {
     day: 'M6 3v4M18 3v4M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M3 10h18M8 15l3 3 5-5',
@@ -134,6 +141,7 @@ function render(DATA) {
     val: 'M20 12v7q0 2-2 2H6q-2 0-2-2V6q0-2 2-2h8M9 11l3 3L22 4',
     press: 'M6 9V3h12v6M6 17H2V9h20v8h-4M6 14h12v7H6zM17 11.5h1',
     audit: 'M9 4a5 5 0 1 0 0 10A5 5 0 1 0 9 4ZM2 21q0-5 7-5t7 5M19 7v5m0 3v.2',
+    archives: 'M3 4h18v5H3zM5 9v11h14V9M10 13h4',
     db: 'M3 6a9 3 0 1 0 18 0 9 3 0 1 0-18 0v12a9 3 0 0 0 18 0V6M3 12a9 3 0 0 0 18 0',
     search: 'M18 10a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 15l5 6',
     down: 'm6 9 6 6 6-6',
@@ -1826,6 +1834,7 @@ function render(DATA) {
       if (go('contacts', orgId, filters)) Bs(scope);
     }
     function go(k, orgId = null, filters = null) {
+      if (k === 'archives' && !archivesAllowed) return false;
       if (
         draftDirty.current &&
         k !== 'campaigns' &&
@@ -1963,6 +1972,7 @@ function render(DATA) {
               'campaigns',
               ...(dual ? ['shared'] : []),
               'products',
+              ...(archivesAllowed ? ['archives'] : []),
             ].map(nav)}
             {scopes.includes('R') && (
               <>
@@ -2063,6 +2073,8 @@ function render(DATA) {
               />
             ) : page === 'products' ? (
               <Products />
+            ) : page === 'archives' && archivesAllowed ? (
+              <Archives signal={archiveAccess.signal} tools={{ I, Select, Pager, ViewSwitch }} />
             ) : ['org', 'shared'].includes(page) ? (
               <OrgView common={page === 'shared'} />
             ) : ['pipeline', 'audit'].includes(page) ? (
@@ -2070,12 +2082,14 @@ function render(DATA) {
             ) : (
               <Machines val={page === 'val'} />
             )}
-            <footer>
-              Rutherford CRM <span>·</span> Affaires du {stamp}{' '}
-              <button onClick={() => open({ infoPage: true })}>
-                Sources et calculs <I n="info" z={14} />
-              </button>
-            </footer>
+            {page !== 'archives' && (
+              <footer>
+                Rutherford CRM <span>·</span> Affaires du {stamp}{' '}
+                <button onClick={() => open({ infoPage: true })}>
+                  Sources et calculs <I n="info" z={14} />
+                </button>
+              </footer>
+            )}
           </div>
         </div>
         {stack.length > 0 && <Sheet stack={stack} close={close} back={back} />}
