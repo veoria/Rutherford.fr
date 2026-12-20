@@ -1,5 +1,13 @@
 import assert from 'node:assert/strict';
-import {pressSeries} from '../crm-ui/press-series.mjs';
+import {pressSeries,pressSearchIndex,pressSearchText} from '../crm-ui/press-series.mjs';
+for (const term of ['M600','m-600','M‑600','m–600','M 600']) {
+  const index = pressSearchIndex(['Goss M-600', 'Rotative']);
+  assert.equal(pressSearchText(term),'m600');
+  assert.ok(pressSearchText(term).split(/\s+/).every(t => index.includes(t)));
+}
+assert.ok(pressSearchIndex(['Atelier démo','XL 106']).includes('xl106'));
+assert.ok(!pressSearchIndex(['M','600']).includes('m600'));
+assert.equal(pressSearchText('  #123  '),'123');
 const a = (t,id=1) => ({t,b:'R',id,o:id});
 const source = [a('XX - CX102-5 2013 SN 002002 - CD102-6 2022 SN YY001234 - P123456'),
   a('KBA Rapida 105 s/n 345679',2), a('CX102 S.No. XX123456',3),

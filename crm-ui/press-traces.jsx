@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { ViewSwitch } from '../components/reseller-print';
+import { pressSearchText as fold, pressSearchIndex as searchable } from './press-series.mjs';
 import './press-traces.css';
 
 const kinds = {
@@ -26,8 +27,6 @@ const serialFilters = [
 ];
 
 const date = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-const fold = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/#/g, '').toLowerCase().trim();
-const searchable = (values) => fold(values.join(' '));
 const fmt = (n) => n.toLocaleString('fr-FR');
 
 function DealLink({ id, links }) {
