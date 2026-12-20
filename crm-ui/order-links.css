@@ -1,0 +1,92 @@
+.po-history {
+  margin: 26px 0 0;
+}
+.po-history h2 {
+  margin: 0 0 10px;
+}
+.po-history p {
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 8px 0 12px;
+}
+.po-card {
+  padding: 16px;
+  margin-bottom: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: linear-gradient(110deg, #f7f9ff, #fff 60%);
+}
+.po-card h3 {
+  margin: 12px 0 3px;
+  font-size: 16px;
+}
+.po-card > strong {
+  display: inline-block;
+  font-size: 12px;
+  padding: 5px 9px;
+  border-radius: 8px;
+}
+.po-billed {
+  color: #116447;
+  background: #dff7ed;
+}
+.po-replaced {
+  color: #864309;
+  background: #fff1d5;
+}
+.po-list {
+  border-block: 1px solid var(--line);
+  margin-bottom: 12px;
+}
+.po-row {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(46px, auto) minmax(0, 1fr) max-content;
+  gap: 8px;
+  text-align: left;
+  padding: 9px 5px;
+  min-height: 44px;
+  width: 100%;
+  font-size: 13px;
+}
+.po-row + .po-row {
+  border-top: 1px solid var(--line);
+}
+.po-row b {
+  font-variant-numeric: tabular-nums;
+}
+button.po-row b,
+button.po-row:hover {
+  color: var(--blue);
+}
+.po-row[aria-current] {
+  background: #edf2ff;
+  font-weight: 650;
+}
+.po-row small,
+.po-card > small {
+  color: #555f75;
+  font-size: 12px;
+}
+.po-history details {
+  border-bottom: 1px solid var(--line);
+}
+.po-history summary {
+  color: #2448c6;
+  padding: 13px 0;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+@media (max-width: 410px) {
+  .po-card {
+    padding: 12px;
+  }
+  .po-row {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 3px 8px;
+  }
+  .po-row small {
+    grid-column: 2;
+  }
+}

@@ -6,6 +6,7 @@ import { inkOrder } from '../lib/reseller-activity';
 import './styles.css';
 import { Day } from './day';
 import { DealParties } from './deal-parties';
+import { OrderLinks } from './order-links';
 import { Networks, OrgRoles } from './networks';
 import { Campaigns } from './campaigns';
 import { Contacts, OrgContacts } from './contacts';
@@ -1406,6 +1407,12 @@ function render(DATA) {
           Une vente directe inclut un client final sans distributeur ni revendeur. Un apporteur d’affaires
           peut intervenir. Le filtre par année utilise la date de création de l’affaire.
         </p>
+        {DATA.billingGuide && (
+          <>
+            <h3>Historique de facturation Rutherford</h3>
+            <p>{DATA.billingGuide}</p>
+          </>
+        )}
         <h3>Périmètre</h3>
         <p>
           {fmt(ds.length)} affaires et {fmt(organisations.length)} organisations rattachées.{' '}
@@ -1603,6 +1610,16 @@ function render(DATA) {
             showNetwork={(brand, filters) => showContacts(brand, null, filters)}
           />
         )}
+        <OrderLinks
+          deal={d}
+          deals={ds}
+          notes={DATA.orderNotes}
+          guide={d.b === 'R' ? DATA.billingGuide : null}
+          open={openDeal}
+          date={date}
+          name={proper}
+          status={status}
+        />
         {d.val && (
           <>
             <div className="line sec">
