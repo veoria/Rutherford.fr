@@ -50,4 +50,16 @@ for (const axis of ['country','partner']) {
   assert.equal(groups[0].systems, 1);
   assert.equal(groups.reduce((sum,g) => sum + g.ht, 0), 11000);
 }
+const alias = {name:'Partenaire de la presse SARL',partner:'Partenaire'};
+const named = salesReport.parse({...report, aliases:[alias]});
+for (const aliases of [[alias,alias], [{...alias,partner:'Absent'}], [{...alias,extra:'note'}]]) {
+  assert.equal(salesReport.safeParse({...report,aliases}).success, false);
+}
+const saved = new Map([['R-42', {revision:1, parties:[{role:'reseller',entity:'org',name:alias.name}]}]]);
+const accepted = assignSales(named, [review(42), review(44,alias.partner)], saved);
+assert.equal(accepted[0].status, 'Validé');
+assert.equal(accepted[0].partner, alias.partner);
+assert.equal(accepted[1].partner, alias.partner);
+assert.equal(salesTotal(accepted).ht, 11000);
+assert.equal(assignSales(named, [review(42),review(44,alias.name+' Autre')], saved)[0].partner, NO_PARTNER);
 console.log('CRM sales projections, attribution and totals OK');
