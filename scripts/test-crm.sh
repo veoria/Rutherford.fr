@@ -22,6 +22,7 @@ create table auth.mfa_factors(id uuid primary key,user_id uuid,status text);
 create table auth.sessions(id uuid primary key,user_id uuid,factor_id uuid,aal text,not_after timestamptz,oauth_client_id uuid);
 create table public.profiles(id uuid primary key,account_type text,is_admin boolean);
 create table public.organizations(id uuid primary key,name text,type text,country text);
+create table public.console_validations(id uuid primary key,pipedrive_deal_id bigint,deleted_at timestamptz);
 \i supabase/migrations/20260719_admin_audit_log.sql
 \i supabase/migrations/20261219_reseller_activity.sql
 \i supabase/migrations/20261219223000_admin_crm.sql
@@ -39,6 +40,8 @@ create table public.organizations(id uuid primary key,name text,type text,countr
 \i supabase/migrations/20261220185500_crm_sales_history.sql
 \i supabase/migrations/20261220204500_crm_contact_org_exclusions.sql
 \i supabase/migrations/20261220220000_crm_press_traces.sql
+\i supabase/migrations/20261220231500_crm_marketing.sql
+\i scripts/check-marketing.sql
 \i scripts/check-press-traces.sql
 \i scripts/check-contact-org-exclusions.sql
 \i scripts/check-sales-history.sql
@@ -50,6 +53,7 @@ create table public.organizations(id uuid primary key,name text,type text,countr
 \i scripts/check-campaigns.sql
 \i scripts/check-parties.sql
 \i scripts/check-day.sql
+create table public.marketing_test_fixture(only_in_socket_test boolean);
 SQL
 node --import tsx scripts/check-crm.mjs
 node --import tsx scripts/check-order-notes.mjs
@@ -64,3 +68,7 @@ node --import tsx scripts/check-sales.mjs
 node --import tsx scripts/check-press-traces.mjs
 node scripts/check-press-series.mjs
 node --import tsx scripts/check-reseller-profile.mjs
+node --import tsx scripts/check-marketing.mjs
+node --import tsx scripts/check-buffer.mjs
+node scripts/check-marketing-results.mjs
+node scripts/check-marketing-route.mjs

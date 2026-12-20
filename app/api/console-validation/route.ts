@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { createSupabaseAdminClient, createSupabaseServerClient } from '@/lib/supabase/server';
 import { addDealNote, createConsoleValidationDeal, linkDealParties, pipedriveDealUrl, renameDeal } from '@/lib/pipedrive';
 import { attributionLines, formatAttribution, introducerOf, parseAttribution } from '@/lib/attribution';
+import { socialAttribution } from '@/lib/crm/marketing';
 import { cleanPhone, dealFromLeadToken } from '@/lib/console-lead';
 import { addConsoleValidationPreviews, asanaTaskUrl, consoleValidationWatchers, createConsoleValidationTask } from '@/lib/asana';
 import {
@@ -326,6 +327,16 @@ export async function POST(request: NextRequest) {
     asanaTaskGid,
     photos: photoLinks,
   });
+
+  const social = socialAttribution(parsedAttribution);
+  if (validationId && social) {
+    try {
+      const { error } = await createSupabaseAdminClient()
+        .rpc('crm_tag_validation', { cv: validationId, ...social })
+        .abortSignal(AbortSignal.timeout(2500));
+      if (error) console.warn('Social attribution unavailable');
+    } catch { console.warn('Social attribution unavailable'); }
+  }
 
   // Best-effort team ping (no-op without DISCORD_WEBHOOK_URL).
   await notifyDiscordConsoleValidation({
