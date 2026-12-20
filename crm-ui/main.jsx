@@ -2048,6 +2048,7 @@ function render(DATA) {
               />
             ) : page === 'networks' ? (
               <Networks
+                archiveSignal={archivesAllowed ? archiveAccess.signal : null}
                 brand={b}
                 deals={dataFor(b)}
                 version={networkVersion}

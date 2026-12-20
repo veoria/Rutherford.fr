@@ -362,3 +362,227 @@
     transition: none;
   }
 }
+
+/* Un circuit à la fois, avec les propositions séparées des rôles enregistrés. */
+.dp-review .dp-status,
+.dp-review .dp-references span {
+  display: inline-flex;
+  align-items: center;
+  background: #edf0f6;
+  color: #4b566c;
+  border-radius: 7px;
+  padding: 4px 8px;
+  font-size: 11.5px;
+  font-weight: 610;
+  gap: 5px;
+  max-width: 100%;
+}
+.dp-review .dp-status[data-status='pending'] {
+  color: #904300;
+  background: #fff0dc;
+}
+.dp-review .dp-status[data-status='approved'] {
+  color: #076546;
+  background: #dff8ef;
+}
+.dp-proposal {
+  margin-top: 12px;
+  border: 1px solid #d5dff9;
+  border-radius: 13px;
+  background: #f6f8ff;
+}
+.dp-proposal summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 10px 13px;
+  color: #2346bb;
+  font-weight: 640;
+  cursor: pointer;
+  list-style: none;
+  border-radius: inherit;
+  gap: 8px;
+}
+.dp-proposal summary::-webkit-details-marker {
+  display: none;
+}
+.dp-proposal[open] summary svg {
+  transform: rotate(180deg);
+}
+.dp-proposal summary:focus-visible,
+.dp-rolebox:focus-within,
+.dp-review .dp-name:focus-visible {
+  outline: 3px solid #90abff;
+  outline-offset: 2px;
+}
+.dp-evidence {
+  padding: 0 12px 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.dp-references {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.dp-review .dp-references span {
+  background: white;
+  border: 1px solid #dce5fc;
+  font-weight: 540;
+  font-variant-numeric: tabular-nums;
+}
+.dp-evidence .dp-note {
+  margin: 0;
+  line-height: 1.5;
+}
+.dp-suggestion {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px 8px;
+  padding-top: 9px;
+  border-top: 1px solid #dde4f5;
+}
+.dp-suggestion .dp-label {
+  flex: 0 0 130px;
+  gap: 6px;
+  line-height: 1.6;
+}
+.dp-suggestion .dp-link {
+  min-height: 30px;
+}
+.dp-review .dp-who,
+.dp-review .dp-link {
+  min-width: 0;
+}
+.dp-evidence small,
+.dp-editline small {
+  color: #505d76;
+}
+.dp-origins {
+  font-size: 11.5px;
+  padding-top: 2px;
+}
+.dp-subhead {
+  margin: 18px 0 4px;
+}
+.dp-subhead h3 {
+  font-size: 14px;
+}
+.dp-edit {
+  border-radius: 12px;
+  padding: 9px 10px 6px;
+  border: 1px solid var(--line);
+  margin: 9px 0;
+}
+.dp-editline,
+.dp-rolebox {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 6px;
+}
+.dp-editline {
+  flex-wrap: wrap;
+  margin-bottom: 5px;
+}
+.dp-editline > small {
+  font-size: 11.5px;
+}
+.dp-editline .dp-remove {
+  margin-left: auto;
+}
+.dp-rolebox {
+  padding-left: 9px;
+  border-radius: 8px;
+  background: var(--dp-tint);
+}
+.dp-rolebox select {
+  max-width: 100%;
+  color: var(--dp-ink);
+  font-size: 12px;
+  font-weight: 600;
+  min-height: 35px;
+  padding-right: 5px;
+  outline: 0;
+}
+.dp-edit > .dp-assigned {
+  padding: 4px 0;
+  border: 0;
+}
+.dp-review .dp-name {
+  background: white;
+  border: 1px solid #dfe3ed;
+  border-radius: 8px;
+  padding: 8px 10px;
+  width: 100%;
+  min-height: 40px;
+  margin: 2px 0;
+}
+.dp-review .dp-name[aria-invalid='true'] {
+  border-color: #ba3454;
+}
+.dp-labeltools {
+  margin-top: 2px;
+}
+.dp-labeltools small {
+  font-size: 11.5px;
+}
+.dp-edit .dp-picker,
+.dp-manual {
+  margin: 8px 0 4px;
+}
+.dp-manual {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.dp-manual small {
+  display: block;
+  line-height: 1.5;
+}
+.dp-manual [role='alert'] {
+  color: #aa3141;
+}
+.dp-toggle {
+  min-height: 40px;
+}
+.dp-review .dp-actions.dp-decisions {
+  position: static;
+  margin-top: 0;
+  border-top: 0;
+}
+.dp-review .dp-actions .dp-save {
+  color: white;
+  background: var(--blue);
+}
+.dp-review .dp-actions .dp-save:enabled:hover {
+  background: #183cbf;
+}
+@container dp (max-width: 420px) {
+  .dp-suggestion {
+    flex-direction: column;
+  }
+  .dp-suggestion .dp-label {
+    flex-basis: auto;
+  }
+  .dp-suggestion .dp-link,
+  .dp-review .dp-actions button,
+  .dp-rolebox select {
+    min-height: 42px;
+  }
+  .dp-review .dp-actions button {
+    flex: 1 1 auto;
+    text-align: center;
+  }
+  .dp-review .dp-name {
+    font-size: 16px;
+  }
+  .dp-editline > small {
+    order: 2;
+    flex: 1 1 100%;
+  }
+  .dp-edit .dp-picker {
+    margin-inline: -5px;
+  }
+}
