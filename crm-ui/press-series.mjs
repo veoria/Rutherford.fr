@@ -4,6 +4,22 @@ const press = /\b(?:heidelberg|speedmaster|printmaster|komori|kba|rapida|man\s?r
 const explicit = /\b(?:serial(?: number)?|s[./]?n(?:o)?\.?|no\.|nr\.?|n[°º])[\s.:#-]*([a-z]{0,2}\d{5,7})\b(?![-/]\w)/gi;
 const accessory = /\b(?:e[xX]act|pc|intelli\s?trax\w*|itx\d*|dongle|licen[cs]e|scanner|spectro\w*|devis|invoice|commande|order|p\.?o\.?)\b/i;
 
+// Keep serial grouping exact. Tolerate typography only in the search index.
+export function pressSearchText(s) {
+  return String(s ?? '').normalize('NFD').replace(/\p{M}/gu, '').replace(/#/g, '')
+    .replace(/[\p{Pd}\u2212\u00ad]/gu, '').toLowerCase().trim()
+    .replace(/\b(xl|cd|cx|sm|sx|pm|m|c|r)\s+(?=\d)/g, '$1');
+}
+
+export function pressSearchIndex(values) {
+  return values.map(value => {
+    const text = pressSearchText(value);
+    // Include a joined variant for model codes such as "XL 106" and "C 16".
+    const joined = text.replace(/\b([a-z]{1,6})\s+(?=\d)/g, '$1');
+    return joined === text ? text : text + ' ' + joined;
+  }).join(' ');
+}
+
 function titleNumbers(title) {
   const values = [];
   let start = 0;
