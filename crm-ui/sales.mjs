@@ -5,18 +5,24 @@ export const foldSales = (s) => String(s).normalize('NFD').replace(/\p{M}/gu,'')
 const nameKey = (s) => foldSales(s).replace(/[^\p{L}\p{N}]/gu, '');
 
 // Revisions operate on whole sales. Never duplicate a shared line or allocate it by ID count.
-function decision(item, network) {
+function decision(item, network, aliases) {
   if (item?.status !== 'approved') return item?.status === 'dismissed' ? 'dismissed' : null;
   if (item.revision !== (network?.revision ?? 0)) return null;
   const parties = [...(network?.parties || []), ...(item.labels || [])];
   const resellers = parties.filter((p) => p.role === 'reseller');
   if (resellers.some((p) => p.missing)) return '';
-  const names = new Set(resellers.map((p) => p.entity === 'person' ? p.orgName : p.name));
+  const names = new Set(resellers.map((p) => {
+    const name = p.entity === 'person' ? p.orgName : p.name;
+    return aliases.get(name) || name;
+  }));
   return names.size === 1 ? [...names][0] || '' : '';
 }
 
 export function assignSales(report, reviews, links) {
-  const decisions = new Map(reviews.map((item) => [item.deal, decision(item, links.get('R-' + item.deal))]));
+  // Resolve only exact, curated pairs before comparing the decisions on a shared invoice.
+  const legalNames = new Map((report.aliases || []).map((a) => [a.name, a.partner]));
+  const decisions = new Map(reviews.map((item) =>
+    [item.deal, decision(item, links.get('R-' + item.deal), legalNames)]));
   const aliases = new Map();
   for (const { partner } of report.rows) if (partner) aliases.set(nameKey(partner), partner);
   const gap = report.annual.slice();

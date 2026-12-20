@@ -7,6 +7,7 @@ const amount = z.number().int().min(-1e11).max(1e11);
 // Keep the ledger, source files, notes and all contact fields off the wire.
 export const salesReport = z.strictObject({
   asOf: z.iso.date(),
+  aliases: z.array(z.strictObject({ name: label.min(1), partner: label.min(1) })).max(250).optional(),
   annual: z.array(amount).min(1).max(93),
   rows: z.array(z.strictObject({
     year: z.number().int().min(2008).max(2100),
@@ -20,4 +21,7 @@ export const salesReport = z.strictObject({
     hint: label, missing: z.boolean(),
   })).max(20000),
 }).refine((s) => Number(s.asOf.slice(0, 4)) === s.annual.length + 2007 &&
+  new Set(s.aliases?.map((a) => a.name)).size === (s.aliases?.length ?? 0) &&
+  (!s.aliases || s.aliases.every((a) => s.rows.some((r) => r.partner === a.partner) &&
+    !s.rows.some((r) => r.partner === a.name))) &&
   s.rows.every((r) => r.year <= s.annual.length + 2007 && (!r.missing || !r.ht)));
