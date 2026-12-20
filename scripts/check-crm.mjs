@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
 import { project } from '../lib/crm/model.ts';
 import { refresh } from '../lib/crm/refresh.ts';
 const org = { id: 1, name: 'Shared' };
@@ -56,4 +57,51 @@ assert.equal(page.deals[0].pr, 'Test');
 assert.ok(!JSON.stringify(page).includes('person_id'));
 await assert.rejects(refresh([v], 'example', fake));
 await assert.rejects(refresh([r], 'example', async () => new Response(null, { status: 429 })));
-console.log('CRM permissions, partitioning and read-only refresh passed');
+
+// Exercise the real route handlers with only the session and database stubbed.
+// This script runs in its own tsx process. No network or Next.js server is needed.
+const require = createRequire(import.meta.url);
+const admin = { ok: true, canManage: true, userId: 'test', sessionId: 'test' };
+require.cache[require.resolve('../lib/admin-access.ts')] = {
+  loaded: true,
+  exports: { getAdminAccess: async () => admin },
+};
+require.cache[require.resolve('../lib/supabase/server.ts')] = {
+  loaded: true,
+  exports: {
+    createSupabaseAdminClient: () => ({
+      rpc: async (name) => ({ data: name === 'admin_crm_scope' ? ['R'] : {} }),
+    }),
+  },
+};
+process.env.VERCEL_ENV = 'production';
+const { GET } = require('../app/admin/crm/route.ts');
+const url = 'https://rutherford.fr/admin/crm';
+const headers = { host: 'rutherford.fr', 'x-forwarded-proto': 'https' };
+const html = await GET(new Request(url, { headers }));
+assert.equal(html.status, 200);
+assert.match(html.headers.get('content-type'), /^text\/html/);
+// With no-referrer, WebKit can send Origin: null on these same-origin POSTs.
+assert.equal(html.headers.get('referrer-policy'), 'same-origin');
+for (const [path, payload] of [
+  ['contacts', { brand: 'R', orgId: 1 }],
+  ['parties', { brand: 'R', action: 'get', deal: 1 }],
+]) {
+  const { POST } = require('../app/admin/crm/' + path + '/route.ts');
+  for (const origin of ['https://rutherford.fr', 'null', 'https://example.org']) {
+    const response = await POST(
+      new Request(url + '/' + path, {
+        method: 'POST',
+        headers: { ...headers, origin, 'content-type': 'application/json', 'x-crm-request': '1' },
+        body: JSON.stringify(payload),
+      }),
+    );
+    assert.equal(response.status, origin === 'https://rutherford.fr' ? 200 : 403, path + ' ' + origin);
+    assert.equal(response.headers.get('referrer-policy'), 'no-referrer');
+  }
+}
+admin.canManage = false;
+const denied = await GET(new Request(url, { headers }));
+assert.equal(denied.status, 403);
+assert.equal(denied.headers.get('referrer-policy'), 'no-referrer');
+console.log('CRM permissions, partitioning, read-only refresh and browser access passed');
