@@ -63,3 +63,31 @@ assert.equal(accepted[1].partner, alias.partner);
 assert.equal(salesTotal(accepted).ht, 11000);
 assert.equal(assignSales(named, [review(42),review(44,alias.name+' Autre')], saved)[0].partner, NO_PARTNER);
 console.log('CRM sales projections, attribution and totals OK');
+
+const xr = salesReport.parse({...report,rows:[
+  {...line,xrite:'Facturé'},
+  {...report.rows[1],xrite:'Facturé'},
+  {...line,xrite:'Proposition',systems:3,doc:'FA000013'},
+  {...line,kind:'Accessoire X-Rite',systems:0,ids:[],doc:'FA000014'},
+  {...line,xrite:'Facturé',systems:null,ids:[],doc:'FA000015'}
+]});
+for(const patch of [{xrite:'X-Rite'},{xrite:'Circuit'},{xrite:'Proposition',ids:[]}]){
+  assert.equal(salesReport.safeParse({...report,rows:[{...line,...patch}]}).success,false);
+}
+const validation = (deal) => ({...review(deal),labels:[{role:'distributor',name:'X-Rite'}]});
+const counts = (...decisions) => {
+  const all=assignSales(xr,decisions,links);
+  const known=filterSales(all,{channel:'known'}), pending=filterSales(all,{channel:'pending'});
+  assert.equal(salesTotal(all).systems,4);
+  assert.equal(salesTotal(known).unknown,1);
+  assert.equal(filterSales(known,{year:'2008'}).length,0);
+  assert.equal(filterSales(known,{country:'Italie'}).length,0);
+  return [salesTotal(known).systems,salesTotal(pending).systems];
+};
+assert.deepEqual(counts(),[1,3]);
+assert.deepEqual(counts(validation(42)),[1,3]);
+assert.deepEqual(counts({...validation(42),revision:0},validation(44)),[1,3]);
+assert.deepEqual(counts(validation(42),validation(44)),[4,0]);
+assert.deepEqual(counts(validation(42),{...validation(44),status:'dismissed'}),[1,0]);
+assert.deepEqual(counts(review(42),review(44)),[1,0]);
+console.log('X-Rite billing, credits, unknown quantities, shared orders and proposal filters OK');

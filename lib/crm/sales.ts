@@ -29,6 +29,7 @@ export const salesReport = z.strictObject({
     country: label, partner: label,
     basis: z.enum(['Site','Livraison','Indice','Facturation','Inconnu']),
     status: z.enum(['Document','Proposition','Règle','Indéterminé','X-Rite sans revendeur','Conflit','À qualifier','Direct possible']),
+    xrite: z.enum(['Facturé','Proposition']).optional(),
     kind: label, ids: z.array(z.number().int().positive()).max(50),
     hint: label, missing: z.boolean(),
     orderHint: orderRef.optional(), orders: z.array(orderRef).max(50).optional(),
@@ -46,4 +47,4 @@ export const salesReport = z.strictObject({
     new Set(s.profileSources.map((p) => p.partner)).size === s.profileSources.length &&
     s.profileSources.every((p) => p.from <= p.asOf && p.asOf <= s.asOf)
   )) &&
-  s.rows.every((r) => r.year <= s.annual.length + 2007 && (!r.missing || !r.ht)));
+  s.rows.every((r) => (r.xrite !== 'Proposition' || r.ids.length > 0) && r.year <= s.annual.length + 2007 && (!r.missing || !r.ht)));
