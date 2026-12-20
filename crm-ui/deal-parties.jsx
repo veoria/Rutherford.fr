@@ -13,6 +13,16 @@ const limit = 30;
 const keyOf = ({ role, entity, id }) => [role, entity, id].join('/');
 const identity = ({ role, entity, id }) => ({ role, entity, id });
 const saveErrors = ['conflict', 'invalid', 'incompatible'];
+const reviewStatus = { pending: 'À vérifier', approved: 'Validée', dismissed: 'Écartée' };
+const normalizeName = (name) => (name || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('fr');
+function validName(name) {
+  return (
+    typeof name === 'string' &&
+    name.trim().length > 0 &&
+    name.length <= 125 &&
+    !/[@<>\u0000-\u001f\u007f\ud800-\udfff]|https?:\/\/|www\.|(?:\d[ .()+-]*){8}/iu.test(name)
+  );
+}
 const routed = (role) => role === 'distributor' || role === 'reseller';
 const incompatible = (draft, role) =>
   draft.some((p) => (role === 'direct' ? routed(p.role) : routed(role) && p.role === 'direct'));
@@ -20,17 +30,41 @@ function existingRole(draft, actor) {
   const final = (role) => role === 'direct' || role === 'end';
   return draft.find(
     (p) =>
-      p.entity === actor.entity &&
-      String(p.id) === String(actor.id) &&
+      ((p.entity === actor.entity && String(p.id) === String(actor.id)) ||
+        ((p.entity === 'label' || actor.entity === 'label') &&
+          p.entity !== 'person' &&
+          actor.entity !== 'person' &&
+          normalizeName(p.name) &&
+          normalizeName(p.name) === normalizeName(actor.name))) &&
       (p.role === actor.role || (final(p.role) && final(actor.role))),
   )?.role;
 }
 const accessDenied = (error) => error === 401 || error === 403;
 
-async function request(brand, deal, action, params, controller) {
+function validReview(result, deal) {
+  const proposal = result?.proposal;
+  const validId = (id) => Number.isSafeInteger(id) && id > 0;
+  const names = (items) =>
+    Array.isArray(items) &&
+    items.every((p) => p && Object.hasOwn(roles, p.role) && typeof p.name === 'string' && !!p.name.trim());
+  return (
+    result?.deal === deal &&
+    validId(result.version) &&
+    Object.hasOwn(reviewStatus, result.status) &&
+    result.parties.every((p) => ['org', 'person'].includes(p.entity) && validId(p.id)) &&
+    names(result.labels) &&
+    names(proposal?.suggestions) &&
+    proposal.suggestions.every((p) => (p.id == null || validId(p.id)) && typeof p.source === 'string') &&
+    [proposal.warnings, proposal.sources, proposal.references].every(
+      (values) => Array.isArray(values) && values.every((text) => typeof text === 'string'),
+    )
+  );
+}
+
+async function request(brand, deal, action, params, controller, review = false) {
   const timeout = setTimeout(() => controller.abort(), 20000);
   try {
-    const response = await fetch('/admin/crm/parties', {
+    const response = await fetch(review ? '/admin/crm/reviews' : '/admin/crm/parties', {
       method: 'POST',
       headers: { 'X-CRM-Request': '1', 'Content-Type': 'application/json' },
       credentials: 'same-origin',
@@ -45,6 +79,7 @@ async function request(brand, deal, action, params, controller) {
     if (saveErrors.includes(result?.error)) throw result.error;
     if (response.status === 409) throw 'conflict';
     if (!response.ok || result?.error) throw response.status;
+    if (review && action === 'get' && result?.item === null) return null;
     if (action === 'search') {
       if (!Array.isArray(result?.results)) throw 'invalid';
     } else if (
@@ -52,7 +87,9 @@ async function request(brand, deal, action, params, controller) {
       !Array.isArray(result.parties) ||
       result.parties.some((p) => !Object.hasOwn(roles, p.role))
     )
-      throw 'invalid';
+      throw action === 'decide' ? 'unconfirmed' : 'invalid';
+    if (review && (!validReview(result, deal) || (action === 'decide' && result.status !== params.status)))
+      throw 'unconfirmed';
     return result;
   } finally {
     clearTimeout(timeout);
@@ -86,7 +123,9 @@ function Actor({ actor, current = false, hint }) {
       </span>
       <span className="dp-who">
         <strong>{actor.name || fallback + ' #' + actor.id}</strong>
-        {actor.missing ? (
+        {actor.entity === 'label' ? (
+          <small>Nom seul · hors annuaire</small>
+        ) : actor.missing ? (
           <small className="dp-missing">Fiche indisponible</small>
         ) : current ? (
           <small>Organisation de l’affaire</small>
@@ -99,12 +138,17 @@ function Actor({ actor, current = false, hint }) {
   );
 }
 
-function Picker({ deal, organization, draft, add, saving, onDenied }) {
-  const [role, setRole] = useState(draft[0]?.role || 'distributor');
-  const [text, setText] = useState('');
+function Picker({ deal, organization, draft, add, saving, onDenied, review = false, replacing }) {
+  const [role, setRole] = useState(replacing?.role || draft[0]?.role || 'distributor');
+  const [text, setText] = useState(replacing?.name || '');
   const [match, setMatch] = useState(null);
   const [attempt, retry] = useState(0);
-  const q = text.trim();
+  const q = text.trim().slice(0, 120);
+  const label = { role, entity: 'label', name: text.trim() };
+  const input = useRef(null);
+  useEffect(() => {
+    if (replacing) input.current?.focus();
+  }, [replacing]);
   const current = organization?.id
     ? { entity: 'org', id: organization.id, name: organization.name, linked: true }
     : null;
@@ -154,7 +198,10 @@ function Picker({ deal, organization, draft, add, saving, onDenied }) {
           ' · ' +
           roles[role]
         }
-        onClick={() => add(party)}
+        onClick={() => {
+          add(party);
+          if (review) setText('');
+        }}
       >
         <Actor actor={actor} current={isCurrent} hint={hint} />
         <span className="dp-add">
@@ -201,11 +248,12 @@ function Picker({ deal, organization, draft, add, saving, onDenied }) {
           <div className="dp-search">
             <Icon name="search" size={17} />
             <input
+              ref={input}
               type="search"
               aria-label="Rechercher une personne ou une organisation"
               placeholder="Personne ou organisation…"
               autoComplete="off"
-              maxLength={100}
+              maxLength={review ? 125 : 100}
               spellCheck={false}
               disabled={saving}
               value={text}
@@ -242,6 +290,29 @@ function Picker({ deal, organization, draft, add, saving, onDenied }) {
               )}
             </div>
           )}
+          {review && !replacing && (
+            <div className="dp-manual">
+              <small>
+                Société absente de l’annuaire ? Saisis son nom ci-dessus. Aucune fiche ne sera créée.
+              </small>
+              {!!text.trim() &&
+                (validName(label.name) ? (
+                  <button
+                    type="button"
+                    className="dp-link"
+                    disabled={saving || !!existingRole(draft, label)}
+                    onClick={() => {
+                      add(label);
+                      setText('');
+                    }}
+                  >
+                    <Icon name="plus" /> Ajouter le nom sans fiche
+                  </button>
+                ) : (
+                  <small role="alert">Indique uniquement le nom de la société, sans coordonnées.</small>
+                ))}
+            </div>
+          )}
         </>
       )}
     </div>
@@ -260,7 +331,7 @@ function Groups({ parties, deal, showContacts, openOrg, editing, remove, saving 
             {label}
             {group.length > 1 && <small>· {group.length}</small>}
           </strong>
-          {!editing && showContacts && (
+          {!editing && showContacts && group.some((p) => p.entity !== 'label') && (
             <button
               className="dp-link"
               type="button"
@@ -302,6 +373,367 @@ function Groups({ parties, deal, showContacts, openOrg, editing, remove, saving 
   });
 }
 
+function Proposal({ review, suggestions, draft, add, disabled }) {
+  const { warnings, sources, references, year, shared } = review.proposal;
+  const pending = review.status === 'pending';
+  return (
+    <details className="dp-proposal" open={pending || undefined}>
+      <summary>
+        <span>
+          {pending ? 'Proposition à vérifier' : 'Proposition initiale'}
+          {year ? ' · ' + year : ''}
+        </span>
+        <Icon name="down" />
+      </summary>
+      <div className="dp-evidence">
+        {!!references.length && (
+          <div className="dp-references" aria-label="Références">
+            {references.map((ref, i) => (
+              <span key={i}>{ref}</span>
+            ))}
+          </div>
+        )}
+        {shared && (
+          <div className="dp-note">
+            Commande partagée entre plusieurs affaires. Vérifie les rôles pour cette affaire uniquement.
+          </div>
+        )}
+        {warnings.map((warning, i) => (
+          <div key={i} className="dp-note">
+            {warning}
+          </div>
+        ))}
+        {!suggestions.length && (
+          <small>Aucun rôle suggéré. Vérifie les sources avant de compléter les rôles.</small>
+        )}
+        {suggestions.map((p, index) => {
+          const included = draft && existingRole(draft, p);
+          return (
+            <div className="dp-suggestion" key={index} data-role={p.role}>
+              <span className="dp-label">
+                <span className="dp-dot" />
+                {roles[p.role]}
+              </span>
+              <span className="dp-who">
+                <strong>{p.name}</strong>
+                <small>
+                  {p.entity === 'label' ? 'Hors annuaire' : 'Organisation #' + p.id}
+                  {p.source && ' · ' + p.source}
+                </small>
+              </span>
+              {draft && !included && (
+                <button
+                  type="button"
+                  className="dp-link"
+                  disabled={disabled || draft.length >= limit}
+                  aria-label={'Reprendre la suggestion · ' + p.name + ' · ' + roles[p.role]}
+                  onClick={() => add(p)}
+                >
+                  <Icon name="plus" /> Reprendre
+                </button>
+              )}
+            </div>
+          );
+        })}
+        {!!sources.length && <small className="dp-origins">Sources · {sources.join(' · ')}</small>}
+      </div>
+    </details>
+  );
+}
+
+function ReviewPanel({
+  review,
+  deal,
+  organization,
+  showContacts,
+  openOrg,
+  busy,
+  error,
+  onDenied,
+  decide,
+  reload,
+  clear,
+}) {
+  const [draft, setDraft] = useState(null);
+  const [linking, setLinking] = useState(null);
+  const [adding, setAdding] = useState(false);
+  const next = useRef(0);
+  const current = [
+    ...review.parties,
+    ...review.labels.map(({ role, name }, i) => ({ role, name, entity: 'label', id: 'existing-' + i })),
+  ];
+  const pending = review.status === 'pending';
+  const suggestions = review.proposal.suggestions.map(({ role, name, id, source }, i) => ({
+    role,
+    name,
+    source,
+    entity: id ? 'org' : 'label',
+    id: id || 'suggested-' + i,
+  }));
+  const stale = error === 'conflict' || error === 'unknown';
+  const disabled = busy || stale;
+  const replacing = draft?.find((p) => p.row === linking);
+  const conflict = draft?.some(
+    (actor, i) => incompatible(draft, actor.role) || existingRole(draft.slice(0, i), actor),
+  );
+  const badName = draft?.some((p) => p.entity === 'label' && !validName(p.name));
+  const blocked = !draft?.length || draft.length > limit || conflict || badName || !!replacing;
+  function edit() {
+    clear();
+    const rows = current.map((p) => ({ ...p, row: ++next.current, recorded: true }));
+    // Après décision, toujours repartir de la sélection enregistrée, y compris après réouverture.
+    if (pending && review.version === 1) {
+      for (const p of suggestions) {
+        if (!existingRole(rows, p)) rows.push({ ...p, row: ++next.current });
+      }
+    }
+    setDraft(rows);
+    setAdding(!rows.length);
+  }
+  function change(rows) {
+    clear();
+    setDraft(rows);
+  }
+  function add(party) {
+    if (disabled || !draft) return;
+    const row = ++next.current;
+    const actor = { ...party, row, id: party.id ?? 'manual-' + row };
+    if (draft.length >= limit || existingRole(draft, actor)) return;
+    change([...draft, actor]);
+  }
+  function replace(actor, updated) {
+    setLinking(null);
+    change(draft.map((p) => (p === actor ? { ...updated, row: actor.row } : p)));
+  }
+  function approve() {
+    if (blocked || disabled) return;
+    decide(
+      'approved',
+      draft.filter((p) => p.entity !== 'label').map(identity),
+      draft.filter((p) => p.entity === 'label').map((p) => ({ role: p.role, name: p.name.trim() })),
+    );
+  }
+  const problem = stale
+    ? error === 'conflict'
+      ? 'Cette affaire ou sa proposition a changé. Recharge les données avant de refaire ta sélection.'
+      : 'Décision non confirmée. Recharge les données pour vérifier son enregistrement.'
+    : conflict || error === 'incompatible'
+      ? 'Vérifie les doublons. Un client direct est déjà client final et exclut tout distributeur ou revendeur.'
+      : badName
+        ? 'Chaque nom doit désigner une société, sans coordonnées, URL ni identifiant long.'
+        : draft?.length > limit
+          ? 'Retire des rôles pour respecter la limite de 30 par affaire.'
+          : error
+            ? 'Décision refusée. Vérifie les rôles et les noms sélectionnés.'
+            : '';
+  return (
+    <section className="dp-root dp-review" aria-label="Rôles de l’affaire" aria-busy={busy}>
+      <div className="dp-row">
+        <h2>Rôles de l’affaire</h2>
+        <span role="status" className="dp-status" data-status={review.status}>
+          {review.status === 'approved' && <Icon name="check" size={14} />}
+          {reviewStatus[review.status]}
+        </span>
+      </div>
+      {!draft && (
+        <>
+          <small className="dp-source">
+            {current.length ? 'Rôles enregistrés pour cette affaire.' : 'Aucun rôle enregistré.'} Pipedrive
+            reste inchangé.
+          </small>
+          <Groups parties={current} deal={deal} showContacts={showContacts} openOrg={openOrg} />
+        </>
+      )}
+      <Proposal review={review} suggestions={suggestions} draft={draft} add={add} disabled={disabled} />
+      {draft && (
+        <>
+          <div className="dp-row dp-subhead">
+            <h3>Sélection à valider</h3>
+            <small>
+              {draft.length} / {limit}
+            </small>
+          </div>
+          <small className="dp-source">
+            Les rôles existants sont conservés sauf si tu les modifies ou les retires.
+          </small>
+          {draft.map((actor) => {
+            const nameOnly = actor.entity === 'label';
+            const title = actor.name || (nameOnly ? 'Société' : '#' + actor.id);
+            return (
+              <div className="dp-edit" key={actor.row} data-role={actor.role}>
+                <div className="dp-editline">
+                  <div className="dp-rolebox">
+                    <span className="dp-dot" />
+                    <select
+                      aria-label={'Rôle de ' + title}
+                      value={actor.role}
+                      disabled={disabled}
+                      onChange={(e) => replace(actor, { ...actor, role: e.target.value })}
+                    >
+                      {Object.entries(roles).map(([v, text]) => (
+                        <option value={v} key={v}>
+                          {text}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <small>{actor.recorded ? 'Enregistré' : actor.source ? 'Suggestion' : 'Ajout'}</small>
+                  <button
+                    type="button"
+                    className="dp-remove"
+                    disabled={disabled}
+                    aria-label={'Retirer ' + title + ' · ' + roles[actor.role]}
+                    onClick={() => {
+                      if (actor === replacing) setLinking(null);
+                      change(draft.filter((p) => p !== actor));
+                    }}
+                  >
+                    <Icon name="close" />
+                  </button>
+                </div>
+                {nameOnly ? (
+                  <>
+                    <input
+                      type="text"
+                      className="dp-name"
+                      maxLength={125}
+                      autoComplete="off"
+                      spellCheck={false}
+                      aria-label={'Nom hors annuaire · ' + roles[actor.role]}
+                      placeholder="Nom de la société"
+                      value={actor.name}
+                      aria-invalid={!validName(actor.name)}
+                      disabled={disabled}
+                      onChange={(e) => replace(actor, { ...actor, name: e.target.value })}
+                    />
+                    <div className="dp-row dp-labeltools">
+                      <small>Nom seul · aucune fiche créée</small>
+                      <button
+                        type="button"
+                        className="dp-link"
+                        disabled={disabled}
+                        aria-expanded={replacing === actor}
+                        onClick={() => {
+                          setAdding(false);
+                          setLinking(replacing === actor ? null : actor.row);
+                        }}
+                      >
+                        <Icon name="search" size={14} />
+                        {replacing === actor ? 'Garder le nom' : 'Lier une fiche'}
+                      </button>
+                    </div>
+                    {replacing === actor && !stale && (
+                      <Picker
+                        deal={deal}
+                        organization={organization}
+                        review
+                        replacing={actor}
+                        draft={draft.filter((p) => p !== actor)}
+                        add={(p) => replace(actor, p)}
+                        saving={busy}
+                        onDenied={onDenied}
+                      />
+                    )}
+                  </>
+                ) : (
+                  <div className="dp-assigned">
+                    <Actor actor={actor} />
+                  </div>
+                )}
+              </div>
+            );
+          })}
+          {!stale && (
+            <>
+              <button
+                type="button"
+                className="dp-link dp-toggle"
+                disabled={busy || draft.length >= limit}
+                aria-expanded={adding}
+                onClick={() => {
+                  setLinking(null);
+                  setAdding(!adding);
+                }}
+              >
+                <Icon name={adding ? 'close' : 'plus'} />
+                {adding ? 'Fermer la recherche' : 'Ajouter un rôle'}
+              </button>
+              {adding && (
+                <Picker
+                  deal={deal}
+                  organization={organization}
+                  draft={draft}
+                  review
+                  add={add}
+                  saving={busy}
+                  onDenied={onDenied}
+                />
+              )}
+            </>
+          )}
+        </>
+      )}
+      <div className={'dp-actions' + (draft ? '' : ' dp-decisions')}>
+        {problem && (
+          <div className="dp-notice" role="alert">
+            {problem}
+          </div>
+        )}
+        {stale ? (
+          <button type="button" className="dp-cancel" disabled={busy} onClick={reload}>
+            Recharger l’affaire
+          </button>
+        ) : draft ? (
+          <>
+            <small>
+              {!draft.length
+                ? 'Ajoute au moins un rôle.'
+                : replacing
+                  ? 'Choisis une fiche ou garde le nom.'
+                  : 'La validation enregistre uniquement cette sélection.'}
+            </small>
+            <button
+              type="button"
+              className="dp-cancel"
+              disabled={busy}
+              onClick={() => {
+                clear();
+                setDraft(null);
+                setLinking(null);
+              }}
+            >
+              Annuler
+            </button>
+            <button type="button" className="dp-save" disabled={busy || blocked} onClick={approve}>
+              {busy ? 'Enregistrement…' : 'Valider les rôles'}
+            </button>
+          </>
+        ) : pending ? (
+          <>
+            <button type="button" className="dp-cancel" disabled={busy} onClick={() => decide('dismissed')}>
+              Écarter
+            </button>
+            <button type="button" className="dp-save" disabled={busy} onClick={edit}>
+              Vérifier et corriger
+            </button>
+          </>
+        ) : (
+          <>
+            <button type="button" className="dp-cancel" disabled={busy} onClick={() => decide('pending')}>
+              Rouvrir
+            </button>
+            {review.status === 'approved' && (
+              <button type="button" className="dp-save" disabled={busy} onClick={edit}>
+                Corriger les rôles
+              </button>
+            )}
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
+
 function RolesPanel({ deal, organization, showContacts, openOrg, onSaved }) {
   const [snapshot, setSnapshot] = useState(null);
   const [draft, setDraft] = useState(null);
@@ -310,6 +742,9 @@ function RolesPanel({ deal, organization, showContacts, openOrg, onSaved }) {
   const [saved, setSaved] = useState(false);
   const active = useRef(null);
   const onDenied = useCallback((status) => {
+    active.current?.abort();
+    active.current = null;
+    setBusy(false);
     setSnapshot(null);
     setDraft(null);
     setSaved(false);
@@ -324,14 +759,19 @@ function RolesPanel({ deal, organization, showContacts, openOrg, onSaved }) {
       setSaved(false);
       setError(null);
       try {
-        const data = await request(deal.b, deal.id, action, params, controller);
+        const [parties, review] = await Promise.all([
+          action !== 'decide' && request(deal.b, deal.id, action, params, controller),
+          deal.b === 'R' && action !== 'save' && request('R', deal.id, action, params, controller, true),
+        ]);
         if (active.current !== controller) return;
-        setSnapshot(data);
+        if (review && parties && review.revision !== parties.revision) throw 'conflict';
+        setSnapshot(review || parties);
         setDraft(null);
         setSaved(action === 'save');
         return true;
       } catch (cause) {
         if (active.current !== controller) return;
+        controller.abort();
         if (accessDenied(cause)) onDenied(cause);
         else setError(action === 'get' ? 'load' : saveErrors.includes(cause) ? cause : 'unknown');
       } finally {
@@ -350,6 +790,30 @@ function RolesPanel({ deal, organization, showContacts, openOrg, onSaved }) {
       active.current = null;
     };
   }, [sync]);
+  if (snapshot?.proposal) {
+    return (
+      <ReviewPanel
+        key={snapshot.version + '-' + snapshot.status + '-' + snapshot.revision}
+        review={snapshot}
+        deal={deal}
+        organization={organization}
+        showContacts={showContacts}
+        openOrg={openOrg}
+        busy={busy}
+        error={error}
+        onDenied={onDenied}
+        clear={() => setError(null)}
+        reload={() => {
+          setSnapshot(null);
+          sync('get');
+        }}
+        decide={async (status, parties = [], labels = []) => {
+          const { version, revision } = snapshot;
+          if (await sync('decide', { status, version, revision, parties, labels })) onSaved?.();
+        }}
+      />
+    );
+  }
   const editing = draft !== null;
   const parties = draft ?? snapshot?.parties ?? [];
   const dirty =
