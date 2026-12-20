@@ -4,6 +4,7 @@ import { ViewSwitch } from '../components/reseller-print';
 import { PressSketch } from '../components/reseller-press';
 import { inkOrder } from '../lib/reseller-activity';
 import './styles.css';
+import './organisation-social.css';
 import { Day } from './day';
 import { DealParties } from './deal-parties';
 import { OrderLinks } from './order-links';
@@ -15,6 +16,42 @@ import { Campaigns } from './campaigns';
 import { Contacts, OrgContacts } from './contacts';
 const node = document.getElementById('root');
 const root = createRoot(node);
+const socialPlatforms = [
+  ['linkedin', 'LinkedIn', 'https://www.linkedin.com'],
+  ['instagram', 'Instagram', 'https://www.instagram.com'],
+  ['tiktok', 'TikTok', 'https://www.tiktok.com'],
+  ['x', 'X', 'https://x.com'],
+  ['youtube', 'YouTube', 'https://www.youtube.com'],
+  ['facebook', 'Facebook', 'https://www.facebook.com'],
+];
+
+function OrganisationSocial({ social }) {
+  const links = socialPlatforms.flatMap(([key, label, origin]) => {
+    const value = social?.[key];
+    if (typeof value !== 'string' || !value.startsWith(origin + '/')) return [];
+    try {
+      const url = new URL(value);
+      if (url.origin !== origin || url.username || url.password || url.search || url.hash ||
+          url.href !== value || !/^\/[^/]/.test(url.pathname)) return [];
+      return [{ key, label, href: url.href }];
+    } catch {
+      return [];
+    }
+  });
+  if (!links.length) return null;
+  return (
+    <nav className="org-social" aria-label="Réseaux sociaux de l’organisation">
+      {links.map(({ key, label, href }) => (
+        <a key={key} href={href} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"
+          aria-label={label + ' (nouvel onglet)'}>
+          {label} <span aria-hidden="true">↗</span>
+        </a>
+      ))}
+      <small>Certains comptes représentent l’ensemble du groupe.</small>
+    </nav>
+  );
+}
+
 function sessionRequest(method) {
   return fetch('/admin/crm/data', {
     method,
@@ -1491,6 +1528,7 @@ function render(DATA) {
             <p>{[o.city, o.country, 'Organisation #' + o.id].filter(Boolean).join(' · ')}</p>
           </div>
         </div>
+        <OrganisationSocial social={o.social} />
         {o.common && (
           <div className="notice">
             <I n="shared" /> Compte commun à Rutherford et VEORIA
