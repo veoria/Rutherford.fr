@@ -78,3 +78,15 @@
 }
 @media(max-width:370px){.sa-filter .select{flex-basis:100%}.sa-kpis button{padding:9px}.sa-value b{font-size:12px}.sa-coverage{gap:6px}}
 @media(prefers-reduced-motion:reduce){.sa-root *{transition:none!important}}
+.sa-xrite{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;container:xr / inline-size}
+.sa-xrite button{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;border:1px solid #d5e0fa;border-radius:13px;font-size:13px;text-align:left;min-width:0;padding:13px 15px;background:#f5f8ff;color:#203568;transition:background .16s,border-color .16s}
+.sa-xrite .sa-xrite-known{flex:4 1 540px}
+.sa-xrite .sa-xrite-pending{flex:1 1 155px;background:#fffbf3;border-color:#f6e5c4;color:#884608;gap:3px 12px}
+.sa-xrite-known>span:first-child{display:grid;gap:2px}.sa-xrite-known>span>b{font-size:17px;letter-spacing:-.03em}
+.sa-xrite button>small{flex:1 1 130px}
+.sa-xrite strong{font-size:23px;margin-right:3px;letter-spacing:-.04em}
+.sa-xrite-action{display:flex;align-items:center;gap:4px;color:#2948bf;margin-left:auto}
+.sa-xrite .sa-xrite-pending small{color:#895019}
+.sa-xrite button[aria-pressed=true]{border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor}
+@media (hover:hover){.sa-xrite-known:hover{background:#e8efff}.sa-xrite-pending:hover{background:#fff3dc}}
+@container xr (max-width:570px){.sa-xrite button{padding:10px;font-size:12px;gap:6px 12px;justify-content:space-between}.sa-xrite strong{font-size:20px}.sa-xrite-known>small{min-width:100%}.sa-xrite-pending>small{text-align:right}.sa-xrite small{font-size:11px}}

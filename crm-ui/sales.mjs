@@ -1,6 +1,6 @@
 export const NO_COUNTRY = 'Pays non attribué';
 export const NO_PARTNER = 'Sans revendeur attribué';
-export const overall = { year: '', country: '', partner: '', focus: '', q: '' };
+export const overall = { year: '', country: '', partner: '', focus: '', q: '', channel: '' };
 export const foldSales = (s) => String(s).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim();
 const nameKey = (s) => foldSales(s).replace(/[^\p{L}\p{N}]/gu, '');
 
@@ -25,7 +25,24 @@ export function roleDecisions(report, reviews, links) {
     [item.deal, decision(item, links.get('R-' + item.deal), legalNames)]));
 }
 
+// The buyer on an invoice remains a fact, independently of reseller changes.
+// For a shared line, every deal must agree before the whole line can move.
+function xriteDecision(item, network) {
+  if (item.status === 'dismissed') return false;
+  if (item.status !== 'approved' || item.revision !== (network?.revision ?? 0)) return null;
+  const distributors = [...(network?.parties || []), ...(item.labels || [])].filter(p => p.role === 'distributor');
+  return distributors.length > 0 && distributors.every((p) => !p.missing &&
+    /^x[ -]?rite(?:\s|$)/i.test((p.entity === 'person' ? p.orgName : p.name)?.trim() || ''));
+}
+function xriteChannel(line, outcomes) {
+  if (line.xrite === 'Facturé') return line.xrite;
+  if (!line.ids.length) return undefined;
+  const statuses = line.ids.map(id => outcomes.get(id));
+  if (statuses.every(v => v === true)) return 'Circuit';
+  if (!statuses.includes(false)) return line.xrite;
+}
 export function assignSales(report, reviews, links) {
+  const outcomes = new Map(reviews.map(item => [item.deal,xriteDecision(item,links.get('R-'+item.deal))]));
   const decisions = roleDecisions(report, reviews, links);
   const aliases = new Map();
   for (const { partner } of report.rows) if (partner) aliases.set(nameKey(partner), partner);
@@ -44,7 +61,7 @@ export function assignSales(report, reviews, links) {
           choices[0] === 'dismissed' ? 'Écarté' : 'Sans revendeur validé';
       }
     }
-    return { ...r, status, partner: partner || NO_PARTNER, country: r.country || NO_COUNTRY };
+    return { ...r, xrite:xriteChannel(r,outcomes), status, partner: partner || NO_PARTNER, country: r.country || NO_COUNTRY };
   });
   gap.forEach((ht, index) => {
     if (ht) lines.push({ year: index + 2008, ht, systems: 0, ids: [], gap: true,
@@ -54,11 +71,13 @@ export function assignSales(report, reviews, links) {
   return lines;
 }
 export function filterSales(lines, filters) {
-  const { country, partner, focus, year, q } = filters;
+  const { country, partner, focus, year, q, channel } = filters;
   const words = foldSales(q || '').replace(/#/g, '').split(/\s+/).filter(Boolean);
   return lines.filter((r) => {
     if ((year && r.year !== Number(year)) || (country && country !== r.country)
       || (partner && partner !== r.partner)) return false;
+    if (channel === 'known' && !['Facturé','Circuit'].includes(r.xrite)) return false;
+    if (channel === 'pending' && r.xrite !== 'Proposition') return false;
     if (focus === 'uncertain' && r.systems !== null) return false;
     if (focus === 'site' && r.basis !== 'Site') return false;
     if (focus === 'identified' && r.partner === NO_PARTNER) return false;

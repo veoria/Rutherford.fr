@@ -117,3 +117,7 @@ Le nombre de bons facturés utilise les références attestées de `orders`, apr
 ### Rattachement de contact contesté
 
 La table privée `rutherford_crm.contact_org_exclusions` permet d’écarter un lien précis entre société, personne et organisation source. La synchronisation garde les coordonnées et le statut marketing, retire les informations héritées de l’organisation et exclut le contact des campagnes en attendant vérification. Un nouvel employeur renseigné dans Pipedrive est accepté. Le retrait de la règle permet de rétablir l’ancien lien à la synchronisation suivante. Le test `scripts/check-contact-org-exclusions.sql` couvre les deux scénarios.
+
+### Distribution X-Rite
+
+Dans **Analyse des ventes**, le bouton **X-Rite** isole les systèmes nets facturés aux entités du groupe et les circuits supplémentaires validés pour toutes les affaires de la ligne. Le champ facultatif `xrite` de la projection vaut `Facturé` pour une pièce adressée à X-Rite ou `Proposition` pour un rapprochement commercial à confirmer. Un rapprochement rejeté est retiré. La marque du produit et l’auteur de la Console Validation ne suffisent pas. Une ligne facturée à X-Rite reste unique, y compris si plusieurs affaires et un revendeur lui sont associés. Les références du portail et les coordonnées ne figurent pas dans ce champ.
