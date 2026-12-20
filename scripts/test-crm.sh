@@ -36,6 +36,8 @@ create table public.organizations(id uuid primary key,name text,type text,countr
 \i supabase/migrations/20261220020000_crm_day.sql
 \i supabase/migrations/20261220110500_crm_order_notes.sql
 \i supabase/migrations/20261220173500_crm_circuit_review.sql
+\i supabase/migrations/20261220185500_crm_sales_history.sql
+\i scripts/check-sales-history.sql
 \i scripts/check-circuit-review.sql
 \i scripts/check-order-notes.sql
 \i scripts/check-crm.sql
@@ -54,3 +56,4 @@ node --import tsx scripts/check-campaigns.mjs
 node --import tsx scripts/check-parties.mjs
 node --import tsx scripts/check-day-rules.mjs
 node --import tsx scripts/check-reviews.mjs
+node --import tsx scripts/check-sales.mjs

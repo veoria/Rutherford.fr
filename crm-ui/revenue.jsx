@@ -62,7 +62,7 @@ export function LocalRevenue({ signal }) {
   return (
     <section className="panel nr-revenue" aria-busy={busy}>
       <div className="nr-open">
-        <h2>Chiffre d’affaires HT</h2>
+        <h2>Comparer un bilan local</h2>
         {data || busy ? (
           <button type="button" className="secondary" onClick={() => {
             stop(); setData(null); setBusy(false);
@@ -76,7 +76,7 @@ export function LocalRevenue({ signal }) {
       </div>
       {error && <p role="alert">Choisis le bilan annuel au format JSON préparé pour Rutherford.</p>}
       {data ? <Trend {...data} /> : (
-        <p>Choisis le fichier JSON des totaux annuels sur ton Mac. Les montants restent sur ton appareil.</p>
+        <p>Pour comparer les totaux annuels, ouvre un fichier JSON sur ton Mac. Ce fichier reste sur ton appareil.</p>
       )}
     </section>
   );

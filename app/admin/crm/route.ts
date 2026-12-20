@@ -20,7 +20,7 @@ export async function GET(request: Request) {
   }
   if (!(await crmScopes(access)).length) return deny();
   return new Response(
-    '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Rutherford CRM · Administration</title><link rel="stylesheet" href="/internal-crm/main.css?v=11"></head><body><main id="root"><div class="empty" role="status">Ouverture du CRM…</div></main><script defer src="/internal-crm/main.js?v=11"></script></body></html>',
+    '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Rutherford CRM · Administration</title><link rel="stylesheet" href="/internal-crm/main.css?v=12"></head><body><main id="root"><div class="empty" role="status">Ouverture du CRM…</div></main><script defer src="/internal-crm/main.js?v=12"></script></body></html>',
     // WebKit sends Origin: null on same-origin POSTs under no-referrer.
     // Keep the API's strict origin check and suppress cross-origin referrers.
     { headers: { ...privateHeaders, 'Referrer-Policy': 'same-origin', 'Content-Type': 'text/html; charset=utf-8' } },
