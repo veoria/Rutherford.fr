@@ -95,3 +95,11 @@ Une commande peut couvrir plusieurs affaires, dont certaines peuvent être rempl
 Appliquer `20261220110500_crm_order_notes.sql` avant la mise en ligne. Les notes de vérification sont privées et conservées séparément des imports. Pour chaque pièce, relever l’émetteur, le numéro et la date de facture, le bon et les ID réellement présents. Identifier séparément les ID remplacés à partir d’un justificatif. La date de vérification indique quand la pièce a été contrôlée. La synchronisation ne crée aucune note, ne modifie aucun statut et ne présume aucun paiement.
 
 La consultation par l’administrateur habilité exige une session avec second facteur et au moins un ID de la note dans le relevé de la société. Les notes restent absentes des outils MCP, des bilans exportés et des ressources publiques.
+
+### Analyse des ventes
+
+Appliquer la migration `20261220185500_crm_sales_history.sql` et charger séparément la projection commerciale Rutherford par transaction privilégiée, après validation avec `salesReport`. Ne pas versionner le chargement, les montants, les archives ou les exports. La synchronisation Pipedrive ne remplace jamais ce relevé.
+
+Sur `/admin/crm#sales`, les montants HT en centimes et les quantités nettes sont lus automatiquement. La route POST exige une session administrateur avec second facteur, les deux habilitations et un seul titulaire dans la table des accès. La fonction journalise la lecture sans données commerciales. Le relevé ne figure ni dans les ressources statiques, ni dans les outils MCP, ni dans les vues partenaires.
+
+Le cumul par exercice comprend un solde non attribué pour les écarts entre le total annuel et les pièces ventilées. Une quantité inconnue est exclue du décompte, son montant reste disponible. Les regroupements par pays et par revendeur sont deux lectures des mêmes pièces. Les corrections des circuits sont prises en compte à la lecture. Une pièce commune à plusieurs affaires reste indivisible et sa réattribution nécessite des décisions concordantes. Contrôler la date du relevé avant toute comparaison avec le fichier local facultatif.

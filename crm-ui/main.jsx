@@ -119,6 +119,7 @@ function render(DATA) {
     org: 'Organisations',
     contacts: 'Contacts',
     networks: 'Circuits de vente',
+    sales: 'Analyse des ventes',
     campaigns: 'Campagnes',
     products: 'Produits',
     shared: 'Comptes communs',
@@ -129,6 +130,7 @@ function render(DATA) {
   };
   const paths = {
     day: 'M6 3v4M18 3v4M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M3 10h18M8 15l3 3 5-5',
+    sales: 'M3 3v18h18M7 17v-6m5 6V7m5 10V4',
     networks: 'M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4',
     campaigns: 'M3 9h5l11-5v16l-11-5H3zM8 9v6M5 15l2 6h4l-2-6M22 10v4',
     home: 'M3 4a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v6H3ZM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
@@ -1807,6 +1809,7 @@ function render(DATA) {
     const draftDirty = useRef(false);
     const [networkVersion, bumpNetwork] = useState(0);
     const [page, P] = useState('home'),
+      [networkVisit, enterNetwork] = useState(0),
       [b, Bs] = useState(scopes[0]),
       [contactOrg, setContactOrg] = useState(null),
       [contactStart, setContactStart] = useState(null),
@@ -1834,7 +1837,7 @@ function render(DATA) {
       if (go('contacts', orgId, filters)) Bs(scope);
     }
     function go(k, orgId = null, filters = null) {
-      if (k === 'archives' && !archivesAllowed) return false;
+      if (['archives','sales'].includes(k) && !archivesAllowed) return false;
       if (
         draftDirty.current &&
         k !== 'campaigns' &&
@@ -1843,6 +1846,7 @@ function render(DATA) {
         return false;
       setContactStart(filters);
       setContactOrg(orgId);
+      if (k === 'sales' || k === 'networks') enterNetwork((n) => n + 1);
       P(k);
       H(false);
       T(false);
@@ -1859,7 +1863,7 @@ function render(DATA) {
         return;
       Bs(k);
       C('EUR');
-      go(page === 'shared' ? 'home' : page);
+      go(page === 'shared' || (page==='sales' && k==='V') ? 'home' : page);
     }
     useEffect(() => {
       const route = () => {
@@ -1969,6 +1973,7 @@ function render(DATA) {
               'org',
               'contacts',
               'networks',
+              ...(archivesAllowed && b !== 'V' ? ['sales'] : []),
               'campaigns',
               ...(dual ? ['shared'] : []),
               'products',
@@ -2046,8 +2051,8 @@ function render(DATA) {
                   if (go('campaigns', null, { dayDraft: draft, filters })) Bs(scope);
                 }}
               />
-            ) : page === 'networks' ? (
-              <Networks
+            ) : page === 'networks' || (page === 'sales' && archivesAllowed && b !== 'V') ? (
+              <Networks key={page + networkVisit} historyFirst={page === 'sales'}
                 archiveSignal={archivesAllowed ? archiveAccess.signal : null}
                 brand={b}
                 deals={dataFor(b)}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ViewSwitch } from '../components/reseller-print';
 import { dealRoleChoices, partyOptions } from './contacts';
+import { SalesHistory } from './sales';
 import { LocalRevenue } from './revenue';
 import './networks.css';
 import './network-reviews.css';
@@ -154,21 +155,22 @@ export function Networks(props) {
   const parties = useNetworks(brand, version);
   const reviews = useNetworks(brand, version, undefined, true);
   const enabled = brand === 'R' || brand === 'A';
-  const [tab, select] = useState(0);
+  const [tab, select] = useState(props.historyFirst ? 2 : 0);
+  const [refresh, reload] = useState(0);
   const current = enabled ? tab : 0;
   const pending = reviews.pending == null ? '' : ' · ' + count(reviews.pending);
   return (
     <div className="nw-main">
       <div className="heading">
         <div>
-          <h1>Circuits de vente</h1>
+          <h1>{current === 2 ? 'Analyse des ventes' : 'Circuits de vente'}</h1>
           <p>{[
             'Une ligne par affaire · Rôles confirmés dans le CRM',
             'Rutherford · Ouvre une affaire pour vérifier les rôles proposés.',
-            'Rutherford · Activité commerciale et bilan local',
+            'Rutherford · Historique des ventes et des circuits',
           ][current]}</p>
         </div>
-        <button className="secondary" onClick={() => { parties.retry(); if (enabled) reviews.retry(); }}>
+        <button className="secondary" onClick={() => { reload((n) => n+1); parties.retry(); if (enabled) reviews.retry(); }}>
           Actualiser
         </button>
       </div>
@@ -185,6 +187,7 @@ export function Networks(props) {
         </div>
       )}
       <CircuitList {...props} visible={current === 0} links={parties} reviews={reviews} />
+      {current === 2 && props.archiveSignal && <SalesHistory key={brand} {...props} refresh={refresh} links={parties} reviews={reviews} />}
       {enabled && <ReviewPanel {...props} tab={current} select={select} links={parties} reviews={reviews} />}
     </div>
   );
@@ -378,11 +381,12 @@ function ReviewPanel({ brand, archiveSignal, tab, select, reviews, links, deals,
   }
   if (tab === 2) {
     return <>
-      {archiveSignal && <LocalRevenue key={brand} signal={archiveSignal} />}
+
       <AnnualHistory items={items} years={years} inspect={(y) => {
       update({ ...initialFilters, status: '', year: String(y) });
       select(1);
     }} />
+    {archiveSignal && <LocalRevenue key={brand} signal={archiveSignal} />}
     </>;
   }
   const yearsInScope = [...new Set(items.map((x) => x.proposal.year).filter(Boolean))].sort((a, b) => b - a);
