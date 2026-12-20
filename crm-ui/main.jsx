@@ -4,6 +4,7 @@ import { ViewSwitch } from '../components/reseller-print';
 import { PressSketch } from '../components/reseller-press';
 import { inkOrder } from '../lib/reseller-activity';
 import './styles.css';
+import { Day } from './day';
 import { DealParties } from './deal-parties';
 import { Networks, OrgRoles } from './networks';
 import { Campaigns } from './campaigns';
@@ -105,6 +106,7 @@ function render(DATA) {
   const status = { won: 'Gagnée', lost: 'Perdue', open: 'Ouverte' },
     qual = { eligible: 'Éligible', review: 'En revue', rejected: 'Non éligible' };
   const titles = {
+    day: 'Ma journée',
     home: 'Vue d’ensemble',
     pipeline: 'Pipeline',
     org: 'Organisations',
@@ -118,6 +120,7 @@ function render(DATA) {
     audit: 'À rattacher',
   };
   const paths = {
+    day: 'M6 3v4M18 3v4M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M3 10h18M8 15l3 3 5-5',
     networks: 'M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4',
     campaigns: 'M3 9h5l11-5v16l-11-5H3zM8 9v6M5 15l2 6h4l-2-6M22 10v4',
     home: 'M3 4a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v6H3ZM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
@@ -1934,6 +1937,7 @@ function render(DATA) {
           <nav>
             <h4>Commercial</h4>
             {[
+              'day',
               'home',
               'pipeline',
               'org',
@@ -2004,6 +2008,17 @@ function render(DATA) {
           <div key={page + b} className="canvas">
             {page === 'home' ? (
               <Dash />
+            ) : page === 'day' ? (
+              <Day
+                brand={b}
+                openDeal={openDeal}
+                version={networkVersion}
+                openContacts={(scope, filters) => showContacts(scope, null, filters)}
+                openCampaign={(scope, filters, draft) => {
+                  if (!filters?.linkedDeal || filters.dealRole !== 'end' || !scopes.includes(scope)) return;
+                  if (go('campaigns', null, { dayDraft: draft, filters })) Bs(scope);
+                }}
+              />
             ) : page === 'networks' ? (
               <Networks
                 brand={b}

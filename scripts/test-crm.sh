@@ -23,6 +23,7 @@ create table auth.sessions(id uuid primary key,user_id uuid,factor_id uuid,aal t
 create table public.profiles(id uuid primary key,account_type text,is_admin boolean);
 create table public.organizations(id uuid primary key,name text,type text,country text);
 \i supabase/migrations/20260719_admin_audit_log.sql
+\i supabase/migrations/20261219_reseller_activity.sql
 \i supabase/migrations/20261219223000_admin_crm.sql
 \i supabase/migrations/20261219230000_crm_sync.sql
 \i supabase/migrations/20261219234500_invoiced_products.sql
@@ -32,14 +33,17 @@ create table public.organizations(id uuid primary key,name text,type text,countr
 \i supabase/migrations/20261220004500_crm_distribution_channels.sql
 \i supabase/migrations/20261220011500_crm_campaigns.sql
 \i supabase/migrations/20261220013500_crm_deal_roles.sql
+\i supabase/migrations/20261220020000_crm_day.sql
 \i scripts/check-crm.sql
 \i scripts/check-sync.sql
 \i scripts/check-contacts.sql
 \i scripts/check-campaigns.sql
 \i scripts/check-parties.sql
+\i scripts/check-day.sql
 SQL
 node --import tsx scripts/check-crm.mjs
 node --import tsx scripts/check-sync.mjs
 node --import tsx scripts/check-contacts.mjs
 node --import tsx scripts/check-campaigns.mjs
 node --import tsx scripts/check-parties.mjs
+node --import tsx scripts/check-day-rules.mjs
