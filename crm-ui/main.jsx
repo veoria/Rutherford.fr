@@ -16,6 +16,7 @@ import { pressSeries } from './press-series.mjs';
 import './press-history-detail.css';
 import { Networks, OrgRoles } from './networks';
 import { Campaigns } from './campaigns';
+import { Marketing } from './marketing';
 import { Contacts, OrgContacts } from './contacts';
 const node = document.getElementById('root');
 const root = createRoot(node);
@@ -163,6 +164,7 @@ function render(DATA) {
     sales: 'Analyse des ventes',
     resellers: 'Revendeurs',
     campaigns: 'Campagnes',
+    marketing: 'Marketing',
     products: 'Produits',
     shared: 'Comptes communs',
     val: 'Console Validations',
@@ -178,6 +180,7 @@ function render(DATA) {
     sales: 'M3 3v18h18M7 17v-6m5 6V7m5 10V4',
     networks: 'M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4',
     campaigns: 'M3 9h5l11-5v16l-11-5H3zM8 9v6M5 15l2 6h4l-2-6M22 10v4',
+    marketing: 'M9 10l7-4M9 14l7 4M9 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM21 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM21 19a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
     home: 'M3 4a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v6H3ZM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
     pipeline: 'M3 4h4v11H3zM10 4h4v16h-4zM17 4h4v7h-4z',
     products: 'M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5',
@@ -1889,6 +1892,8 @@ function render(DATA) {
       [menu, H] = useState(false),
       [switcher, T] = useState(false),
       [stack, S] = useState([]);
+    const currentPage = useRef(page);
+    currentPage.current = page;
     const close = () => S([]),
       back = () => S((s) => s.slice(0, -1)),
       open = (x) => {
@@ -1915,11 +1920,11 @@ function render(DATA) {
       }
     }
     function go(k, orgId = null, filters = null) {
-      if (['archives','sales','resellers','traces'].includes(k) && !archivesAllowed) return false;
+      if (['archives','sales','resellers','traces','marketing'].includes(k) && !archivesAllowed) return false;
       if (
         draftDirty.current &&
-        k !== 'campaigns' &&
-        !window.confirm('Quitter la campagne sans enregistrer le brouillon ?')
+        currentPage.current !== k &&
+        !window.confirm('Quitter sans enregistrer le brouillon ?')
       )
         return false;
       setContactStart(filters);
@@ -1930,7 +1935,7 @@ function render(DATA) {
       } else if (k === 'traces') {
         history.replaceState(null, '', '#traces');
         Bs('R');
-      } else if (/^#(revendeur-|resellers$|traces$)/.test(location.hash)) {
+      } else if (k === 'marketing' || /^#(revendeur-|resellers$|traces$|marketing$)/.test(location.hash)) {
         history.replaceState(null, '', '#' + k);
       }
       if (['sales','networks'].includes(k)) enterNetwork((n) => n + 1);
@@ -2065,6 +2070,7 @@ function render(DATA) {
               'contacts',
               'networks',
               ...(archivesAllowed && b !== 'V' ? ['sales','resellers'] : []),
+              ...(archivesAllowed ? ['marketing'] : []),
               'campaigns',
               ...(dual ? ['shared'] : []),
               'products',
@@ -2157,6 +2163,8 @@ function render(DATA) {
                 showContacts={(brand, filters) => showContacts(brand, null, filters)}
                 tools={{ Field, Select, Pager, Badge, B, I, hasOrg:(id) => orgs[id]?.bs.includes("R") }}
               />
+            ) : page === 'marketing' && archivesAllowed ? (
+              <Marketing brand={b} chooseBrand={brand} dirtyRef={draftDirty} />
             ) : page === 'campaigns' ? (
               <Campaigns b={b} seed={contactStart} chooseBrand={brand} dirtyRef={draftDirty} />
             ) : page === 'contacts' ? (
