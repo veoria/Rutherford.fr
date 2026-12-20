@@ -121,3 +121,7 @@ La table privée `rutherford_crm.contact_org_exclusions` permet d’écarter un 
 ### Distribution X-Rite
 
 Dans **Analyse des ventes**, le bouton **X-Rite** isole les systèmes nets facturés aux entités du groupe et les circuits supplémentaires validés pour toutes les affaires de la ligne. Le champ facultatif `xrite` de la projection vaut `Facturé` pour une pièce adressée à X-Rite ou `Proposition` pour un rapprochement commercial à confirmer. Un rapprochement rejeté est retiré. La marque du produit et l’auteur de la Console Validation ne suffisent pas. Une ligne facturée à X-Rite reste unique, y compris si plusieurs affaires et un revendeur lui sont associés. Les références du portail et les coordonnées ne figurent pas dans ce champ.
+
+### Réseaux sociaux des organisations
+
+La synchronisation des affaires récupère les liens professionnels des organisations présentes dans chaque périmètre. La fiche affiche les profils renseignés dans Pipedrive pour LinkedIn, Instagram et TikTok. Les liens X, YouTube et Facebook sont repris uniquement dans le premier paragraphe daté d’une revue commerciale du champ « Qualification et sources ». Les anciennes recherches et le texte de la revue restent dans Pipedrive. En cas de liens contradictoires pour une plateforme, aucun lien n’est proposé. Un compte peut être celui du groupe. Les liens s’ouvrent à la demande dans un nouvel onglet. Aucun message, invitation ou abonnement ne résulte de cette synchronisation.

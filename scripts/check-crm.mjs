@@ -105,3 +105,35 @@ const denied = await GET(new Request(url, { headers }));
 assert.equal(denied.status, 403);
 assert.equal(denied.headers.get('referrer-policy'), 'no-referrer');
 console.log('CRM permissions, partitioning, read-only refresh and browser access passed');
+
+const { publicProfiles, socialReader } = await import('../lib/crm/organisation-social.ts');
+const socialFields = ['LinkedIn URL (Surfe)','Instagram société','TikTok société','Qualification et sources']
+  .map((field_name,i)=>({field_name,field_code:'k'+i,is_custom_field:true}));
+const reader = socialReader(socialFields);
+assert.equal(reader.query,'k0,k1,k2,k3');
+const publicOrg = {
+  linkedin:'https://fr.linkedin.com/company/demo/?trk=private',
+  custom_fields:{k0:'https://www.linkedin.com/company/demo/',k1:'https://instagram.com/demo.press/',k2:'https://www.tiktok.com/@press',
+    k3:'Revue commerciale du 20/12/2026\nX https://twitter.com/demo_fr\nhttps://www.youtube.com/@democompany et https://www.facebook.com/factory/\n\nHistorique des vérifications\nhttps://x.com/obsolete',other:'private text'},
+};
+const publicLinks = {linkedin:'https://www.linkedin.com/company/demo',instagram:'https://www.instagram.com/demo.press',
+  tiktok:'https://www.tiktok.com/@press',x:'https://x.com/demo_fr',youtube:'https://www.youtube.com/@democompany',facebook:'https://www.facebook.com/factory'};
+assert.deepEqual(reader.read(publicOrg),publicLinks);
+assert.deepEqual(publicProfiles(publicLinks),publicLinks);
+assert.equal(reader.read({...publicOrg,linkedin:'https://www.linkedin.com/company/other'}).linkedin,undefined);
+assert.equal(publicProfiles({x:'javascript:alert(1)',instagram:'https://www.instagram.com.example.org/user',
+  linkedin:'https://www.linkedin.com/in/person',tiktok:'https://www.tiktok.com/@bad/redirect',
+  youtube:'https://www.youtube.com/redirect?url=private',facebook:'https://facebook.com/l.php?u=other'}),undefined);
+assert.equal(reader.read({custom_fields:{k3:'Other notes https://x.com/unrelated'}}),undefined);
+const [enriched]=await refresh([r],'example',async (url,options)=>{
+  if(url.pathname.endsWith('/organizationFields')) return Response.json({success:true,data:socialFields});
+  if(url.pathname.endsWith('/organizations')){
+    assert.equal(url.searchParams.get('custom_fields'),reader.query);
+    return Response.json({success:true,data:[{...org,...publicOrg}]});
+  }
+  return fake(url,options);
+});
+assert.deepEqual(enriched.orgs[0].social,publicLinks);
+assert.ok(!/private|obsolete|custom_fields/.test(JSON.stringify(enriched)));
+assert.deepEqual(project(['R'],[enriched],h).orgs[1].social,publicLinks);
+console.log('Public company profiles, link restrictions and scoped refresh passed');

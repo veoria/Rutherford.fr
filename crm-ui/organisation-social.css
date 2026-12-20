@@ -1,0 +1,39 @@
+.org-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 16px;
+}
+.org-social a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  min-height: 36px;
+  border: 1px solid #dce4ff;
+  border-radius: 9px;
+  color: #2343bb;
+  background: #f5f8ff;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.org-social a:hover {
+  background: #e8efff;
+  border-color: #b6c4fd;
+}
+.org-social a:focus-visible {
+  outline: 3px solid #90abff;
+  outline-offset: 2px;
+}
+.org-social small {
+  flex-basis: 100%;
+  color: #586580;
+  font-size: 12px;
+}
+@media (pointer: coarse) {
+  .org-social a {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}

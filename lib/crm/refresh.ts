@@ -1,3 +1,4 @@
+import { socialReader } from './organisation-social';
 import { type Snapshot, type Deal, type Company, type Org, clean } from './model';
 
 // Incoming parameters never select a remote host, endpoint or pipeline.
@@ -78,6 +79,7 @@ export async function refresh(parts: (Snapshot | Baseline)[], token: string, cal
   );
   const wanted = ['Press', 'Press Year', 'Number of units', 'Number of Keys', 'Order number'];
   if (wanted.some((n) => !keys[n])) throw Error('Pipedrive field map changed');
+  const social = socialReader(await list('organizationFields').catch(() => []));
   const payload = [];
   const seen = new Set();
   for (const part of parts) {
@@ -143,7 +145,13 @@ export async function refresh(parts: (Snapshot | Baseline)[], token: string, cal
     const ids = [...new Set(deals.flatMap((d) => (d.o ? [d.o] : [])))];
     for (let i = 0; i < ids.length; i += 100) {
       const batch = ids.slice(i, i + 100),
-        result = await list('organizations', { ids: batch.join(','), limit: '100' });
+        params = { ids: batch.join(','), limit: '100' };
+      const result = social.query
+        ? await list('organizations', { ...params, custom_fields:social.query }).catch((error) => {
+          if (error instanceof Error && /^Pipedrive organizations (400|422)$/.test(error.message))
+            return list('organizations', params);
+          throw error;
+        }) : await list('organizations', params);
       const pending = new Set(batch);
       for (const x of result) {
         const oid = positive(x.id),
@@ -154,6 +162,7 @@ export async function refresh(parts: (Snapshot | Baseline)[], token: string, cal
           name: clean(x.name, 125),
           country: clean(addr.country),
           city: clean(addr.locality),
+          social: social.read(x),
         });
       }
       if (pending.size) throw Error('Missing organizations');

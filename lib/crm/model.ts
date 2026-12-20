@@ -1,3 +1,4 @@
+import { publicProfiles, type Social } from './organisation-social';
 export const companies = ['R', 'V'] as const;
 export type Company = (typeof companies)[number];
 export type Deal = {
@@ -24,7 +25,7 @@ export type Deal = {
   items: number;
   mail: number;
 };
-export type Org = { id: number; name: string; country: string; city: string };
+export type Org = { id: number; name: string; country: string; city: string; social?: Social };
 export type Snapshot = { company: Company; as_of: string; deals: Deal[]; orgs: Org[] };
 export type Activity = {
   ref: number;
@@ -119,7 +120,7 @@ export function project(scopes: Company[], parts: Snapshot[], history: Map<numbe
     }
     for (const o of part.orgs) {
       if (!linked.has(o.id) || !Number.isSafeInteger(o.id)) throw Error('CRM organization mismatch');
-      orgs[o.id] = { id: o.id, name: o.name, city: o.city, country: o.country };
+      orgs[o.id] = { id: o.id, name: o.name, city: o.city, country: o.country, social: publicProfiles(o.social) };
     }
   }
   return { ds, orgs, scopes, asOf: parts.map((p) => p.as_of).sort()[0] };
