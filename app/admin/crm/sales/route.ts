@@ -2,6 +2,7 @@ import { getAdminAccess } from '@/lib/admin-access';
 import { sameSiteWrite } from '@/lib/admin-policy';
 import { createSupabaseAdminClient } from '@/lib/supabase/server';
 import { crmScopes, crmArgs, deny, hosted, privateHeaders } from '@/lib/crm/access';
+import { projectSales } from '@/lib/crm/reseller-profile';
 import { salesRequest, salesReport } from '@/lib/crm/sales';
 
 export const dynamic = 'force-dynamic';
@@ -17,17 +18,23 @@ export async function POST(request: Request) {
     if ((await crmScopes(admin)).join('') !== 'RV') return deny();
     const body = await request.text();
     if (body.length > 256) return deny(413);
+    let view;
     try {
-      if (!salesRequest.safeParse(JSON.parse(body)).success) return deny(400);
+      const parsed = salesRequest.safeParse(JSON.parse(body));
+      if (!parsed.success) return deny(400);
+      view = parsed.data.view;
     } catch {
       return deny(400);
     }
-    const { data, error } = await createSupabaseAdminClient().rpc('admin_crm_sales', crmArgs(admin));
+    const db = createSupabaseAdminClient();
+    const { data, error } = await db.rpc('admin_crm_sales', crmArgs(admin));
     if (error) return deny(503);
     if (!data || (await crmScopes(admin)).join('') !== 'RV') return deny();
     const result = salesReport.safeParse(data);
     if (!result.success) return deny(503);
-    return Response.json(result.data, { headers: privateHeaders });
+    const payload = await projectSales(db, result.data, view);
+    if (view === 'resellers' && (await crmScopes(admin)).join('') !== 'RV') return deny();
+    return Response.json(payload, { headers: privateHeaders });
   } catch {
     return deny(503);
   }

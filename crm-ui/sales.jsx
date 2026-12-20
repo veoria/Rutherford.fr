@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { assignSales, filterSales, salesGroups, salesTotal, NO_COUNTRY, NO_PARTNER, overall } from './sales.mjs';
+import { ResellerPage } from './reseller-profile';
 import './sales.css';
 
 const money = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
@@ -11,7 +12,8 @@ const dates = (a) => a.split('-').reverse().join('/');
 const pageSize = 12;
 const quantity = (n, one, many) => n ? fmt(n) + ' ' + (n === 1 ? one : many) : '';
 
-export function SalesHistory({ archiveSignal, reviews, links, deals, open, tools, refresh }) {
+export function SalesHistory({ archiveSignal, reviews, links, deals, open, tools, refresh, reseller, openOrg, showReseller, reload }) {
+  const profiles = reseller !== undefined;
   const [report, setReport] = useState(null);
   const [error, fail] = useState(false);
   const [retry, again] = useState(0);
@@ -34,7 +36,7 @@ export function SalesHistory({ archiveSignal, reviews, links, deals, open, tools
       const res = await fetch('/admin/crm/sales', {
         headers: { 'X-CRM-Request': '1', 'Content-Type': 'application/json' },
         method: 'POST', credentials: 'same-origin', mode: 'same-origin', redirect: 'error',
-        signal: controller.signal, cache: 'no-store', body: JSON.stringify({ brand: 'R' }),
+        signal: controller.signal, cache: 'no-store', body: JSON.stringify(profiles ? { brand:'R', view:'resellers' } : { brand:'R' }),
       });
       if (!res.ok) throw Error();
       const data = await res.json();
@@ -48,16 +50,17 @@ export function SalesHistory({ archiveSignal, reviews, links, deals, open, tools
       archiveSignal.removeEventListener('abort', stop);
       controller.abort();
     };
-  }, [archiveSignal, retry, refresh]);
+  }, [archiveSignal, retry, refresh, profiles]);
   if (revoked || archiveSignal.aborted) return null;
   if (error || links.error || reviews.error) return <div className="nw-alert" role="alert">
     Analyse indisponible. <button className="all" type="button" onClick={() => {
       again((v) => v+1); links.retry(); reviews.retry();
     }}>Réessayer</button></div>;
-  return <Analysis {...{report, reviews, links, deals, open, tools}} />;
+  if (profiles) return <ResellerPage {...{report, reviews, links, deals, open, tools, reseller, openOrg, showReseller}} refresh={reload} />;
+  return <Analysis {...{report, reviews, links, deals, open, tools, showReseller}} />;
 }
 
-function Analysis({ report, reviews, links, deals, open, tools }) {
+function Analysis({ report, reviews, links, deals, open, tools, showReseller }) {
   const { Select, Pager, Field, I } = tools;
   const [filters, set] = useState(overall);
   const [mode, view] = useState('country');
@@ -107,6 +110,10 @@ function Analysis({ report, reviews, links, deals, open, tools }) {
           ['proposal','Revendeur proposé'],['leads','Partenaire à qualifier'],['uncertain','Quantité à vérifier'],['missing','HT à rapprocher']]} />
       <button type="button" className="all" onClick={reset}>Réinitialiser</button>
     </div>
+    {report.profiles?.filter((p) => p.partner === partner).map((p) =>
+      <button key={p.org} type="button" className="rp-link" onClick={() => showReseller(p.org)}>
+        <b>Fiche revendeur · {p.partner}</b><I n="right" />
+      </button>)}
     <div className="panel sa-report">
       <div className="sa-top">
         <h2>Ventes cumulées <span>{yearsLabel}</span></h2>

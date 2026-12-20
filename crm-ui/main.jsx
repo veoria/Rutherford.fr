@@ -9,6 +9,7 @@ import { DealParties } from './deal-parties';
 import { OrderLinks } from './order-links';
 import { Archives } from './archives';
 import { canReadArchives } from './archives.mjs';
+import { ProfileLink } from './reseller-profile';
 import { Networks, OrgRoles } from './networks';
 import { Campaigns } from './campaigns';
 import { Contacts, OrgContacts } from './contacts';
@@ -120,6 +121,7 @@ function render(DATA) {
     contacts: 'Contacts',
     networks: 'Circuits de vente',
     sales: 'Analyse des ventes',
+    resellers: 'Revendeurs',
     campaigns: 'Campagnes',
     products: 'Produits',
     shared: 'Comptes communs',
@@ -130,6 +132,7 @@ function render(DATA) {
   };
   const paths = {
     day: 'M6 3v4M18 3v4M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M3 10h18M8 15l3 3 5-5',
+    resellers: 'M3 11v9h18v-9M9 20v-6h6v6M2 8l2-5h16l2 5c0 4-5 4-5 0 0 4-5 4-5 0 0 4-5 4-5 0 0 4-5 4-5 0Z',
     sales: 'M3 3v18h18M7 17v-6m5 6V7m5 10V4',
     networks: 'M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4',
     campaigns: 'M3 9h5l11-5v16l-11-5H3zM8 9v6M5 15l2 6h4l-2-6M22 10v4',
@@ -1475,7 +1478,7 @@ function render(DATA) {
     );
   }
   function OrgDetail({ o, all }) {
-    const { open, b, showContacts, openDeal, networkVersion } = useApp(),
+    const { open, b, showContacts, openDeal, networkVersion, showReseller } = useApp(),
       [scope, S] = useState(!all && b !== 'A' && o.bs.includes(b) ? b : 'A');
     const contactScope = scope === 'A' && o.bs.length === 1 ? o.bs[0] : scope;
     const list = o.deals.filter((d) => scope === 'A' || scope === d.b);
@@ -1493,6 +1496,8 @@ function render(DATA) {
             <I n="shared" /> Compte commun à Rutherford et VEORIA
           </div>
         )}
+        {archivesAllowed && contactScope !== 'V' && b !== 'V' && o.bs.includes('R') &&
+          <ProfileLink org={o} signal={archiveAccess.signal} show={showReseller} />}
         <div className="bsums">
           {o.bs.map((k) => {
             let deals = o.deals.filter((d) => d.b === k),
@@ -1809,6 +1814,7 @@ function render(DATA) {
     const draftDirty = useRef(false);
     const [networkVersion, bumpNetwork] = useState(0);
     const [page, P] = useState('home'),
+      [reseller, pickReseller] = useState(0),
       [networkVisit, enterNetwork] = useState(0),
       [b, Bs] = useState(scopes[0]),
       [contactOrg, setContactOrg] = useState(null),
@@ -1836,8 +1842,11 @@ function render(DATA) {
     function showContacts(scope, orgId, filters = null) {
       if (go('contacts', orgId, filters)) Bs(scope);
     }
+    function showReseller(id) {
+      if (go('resellers')) { pickReseller(id); Bs('R'); }
+    }
     function go(k, orgId = null, filters = null) {
-      if (['archives','sales'].includes(k) && !archivesAllowed) return false;
+      if (['archives','sales','resellers'].includes(k) && !archivesAllowed) return false;
       if (
         draftDirty.current &&
         k !== 'campaigns' &&
@@ -1846,7 +1855,8 @@ function render(DATA) {
         return false;
       setContactStart(filters);
       setContactOrg(orgId);
-      if (k === 'sales' || k === 'networks') enterNetwork((n) => n + 1);
+      if (k === 'resellers') pickReseller(0);
+      if (['resellers','sales','networks'].includes(k)) enterNetwork((n) => n + 1);
       P(k);
       H(false);
       T(false);
@@ -1863,12 +1873,14 @@ function render(DATA) {
         return;
       Bs(k);
       C('EUR');
-      go(page === 'shared' || (page==='sales' && k==='V') ? 'home' : page);
+      go(page === 'shared' || (['sales','resellers'].includes(page) && k==='V') ? 'home' : page);
     }
     useEffect(() => {
       const route = () => {
         const h = location.hash.slice(1);
-        if (
+        if (/^revendeur-[1-9][0-9]{0,14}$/.test(h) && archivesAllowed)
+          showReseller(Number(h.slice(10)));
+        else if (
           Object.hasOwn(titles, h) &&
           !(h === 'shared' && !dual) &&
           !(['val', 'press'].includes(h) && !scopes.includes('R'))
@@ -1929,6 +1941,7 @@ function render(DATA) {
           C,
           networkVersion,
           onPartiesSaved,
+          showReseller,
           openDeal,
         }}
       >
@@ -1973,7 +1986,7 @@ function render(DATA) {
               'org',
               'contacts',
               'networks',
-              ...(archivesAllowed && b !== 'V' ? ['sales'] : []),
+              ...(archivesAllowed && b !== 'V' ? ['sales','resellers'] : []),
               'campaigns',
               ...(dual ? ['shared'] : []),
               'products',
@@ -2051,8 +2064,11 @@ function render(DATA) {
                   if (go('campaigns', null, { dayDraft: draft, filters })) Bs(scope);
                 }}
               />
-            ) : page === 'networks' || (page === 'sales' && archivesAllowed && b !== 'V') ? (
+            ) : page === 'networks' || (['sales','resellers'].includes(page) && archivesAllowed && b !== 'V') ? (
               <Networks key={page + networkVisit} historyFirst={page === 'sales'}
+                reseller={page === 'resellers' ? reseller : undefined}
+                showReseller={showReseller}
+                openOrg={(id) => { if (orgs[id]) open({ o:orgs[id] }); }}
                 archiveSignal={archivesAllowed ? archiveAccess.signal : null}
                 brand={b}
                 deals={dataFor(b)}
