@@ -1843,7 +1843,11 @@ function render(DATA) {
       if (go('contacts', orgId, filters)) Bs(scope);
     }
     function showReseller(id) {
-      if (go('resellers')) { pickReseller(id); Bs('R'); }
+      if (go('resellers')) {
+        pickReseller(id);
+        Bs('R');
+        history.replaceState(null, '', id ? '#revendeur-' + id : '#resellers');
+      }
     }
     function go(k, orgId = null, filters = null) {
       if (['archives','sales','resellers'].includes(k) && !archivesAllowed) return false;
@@ -1855,8 +1859,13 @@ function render(DATA) {
         return false;
       setContactStart(filters);
       setContactOrg(orgId);
-      if (k === 'resellers') pickReseller(0);
-      if (['resellers','sales','networks'].includes(k)) enterNetwork((n) => n + 1);
+      if (k === 'resellers') {
+        pickReseller(0);
+        history.replaceState(null, '', '#resellers');
+      } else if (/^#(revendeur-|resellers$)/.test(location.hash)) {
+        history.replaceState(null, '', '#' + k);
+      }
+      if (['sales','networks'].includes(k)) enterNetwork((n) => n + 1);
       P(k);
       H(false);
       T(false);
@@ -1878,8 +1887,9 @@ function render(DATA) {
     useEffect(() => {
       const route = () => {
         const h = location.hash.slice(1);
-        if (/^revendeur-[1-9][0-9]{0,14}$/.test(h) && archivesAllowed)
-          showReseller(Number(h.slice(10)));
+        if (/^revendeur-([1-9][0-9]{0,14}|h-[a-z0-9-]{1,60})$/.test(h) && archivesAllowed)
+          showReseller(h.startsWith('revendeur-h-') ? h.slice(10) : Number(h.slice(10)));
+        else if (h === 'resellers' && archivesAllowed) showReseller(0);
         else if (
           Object.hasOwn(titles, h) &&
           !(h === 'shared' && !dual) &&
@@ -2076,7 +2086,7 @@ function render(DATA) {
                 open={(d) => open({ d })}
                 proper={proper}
                 showContacts={(brand, filters) => showContacts(brand, null, filters)}
-                tools={{ Field, Select, Pager, Badge, B, I }}
+                tools={{ Field, Select, Pager, Badge, B, I, hasOrg:(id) => orgs[id]?.bs.includes("R") }}
               />
             ) : page === 'campaigns' ? (
               <Campaigns b={b} seed={contactStart} chooseBrand={brand} dirtyRef={draftDirty} />
