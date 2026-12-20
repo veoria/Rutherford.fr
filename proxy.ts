@@ -7,6 +7,10 @@ import { fallbackLocale, isSiteLocale } from '@/lib/site-locales';
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  // Machine endpoints never consume or refresh browser sessions.
+  if (/^\/(?:mcp(?:\/(?:token|revoke))?|\.well-known\/oauth-[^?]+)$/.test(pathname)) {
+    return NextResponse.next();
+  }
   const seg = pathname.split('/')[1];
   const localized = seg !== 'en' && isSiteLocale(seg);
   const locale = localized ? seg : 'en';

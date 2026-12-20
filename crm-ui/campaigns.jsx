@@ -761,7 +761,21 @@ export function Campaigns({ b, seed, chooseBrand, dirtyRef }) {
     window.scrollTo(0, 0);
   }
   useEffect(() => {
-    if (seed && b !== 'A') newDraft(models(b)[0], seed);
+    if (seed && b !== 'A') {
+      if (seed.dayDraft) {
+        const { subject, body, linkedin } = seed.dayDraft;
+        newDraft(
+          {
+            title: 'Suivi · Affaire #' + seed.filters.linkedDeal,
+            steps: [
+              { channel: 'email', delay: 0, subject, body },
+              ...(linkedin?.trim() ? [{ channel: 'invite', delay: 5, body: linkedin, subject: '' }] : []),
+            ],
+          },
+          seed.filters,
+        );
+      } else newDraft(models(b)[0], seed);
+    }
     return () => {
       dirtyRef.current = false;
     };
