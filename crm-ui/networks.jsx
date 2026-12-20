@@ -158,6 +158,10 @@ export function Networks(props) {
   const [tab, select] = useState(props.historyFirst ? 2 : 0);
   const [refresh, reload] = useState(0);
   const current = enabled ? tab : 0;
+  if (props.reseller !== undefined && enabled && props.archiveSignal) {
+    return <SalesHistory key={brand} {...props} refresh={refresh} links={parties} reviews={reviews}
+      reload={() => { reload((n) => n + 1); parties.retry(); reviews.retry(); }} />;
+  }
   const pending = reviews.pending == null ? '' : ' · ' + count(reviews.pending);
   return (
     <div className="nw-main">

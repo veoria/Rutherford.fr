@@ -57,3 +57,4 @@ node --import tsx scripts/check-parties.mjs
 node --import tsx scripts/check-day-rules.mjs
 node --import tsx scripts/check-reviews.mjs
 node --import tsx scripts/check-sales.mjs
+node --import tsx scripts/check-reseller-profile.mjs
