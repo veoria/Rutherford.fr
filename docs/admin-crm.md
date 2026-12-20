@@ -67,3 +67,11 @@ Après avoir enregistré un brouillon, relire la sélection puis créer les tâc
 ## Vérification
 
 Utiliser Node 24, npm et PostgreSQL 17. Lancer `npm ci`, `npm run test:crm`, `npm run test:reseller-activity`, `npm run test:console-email` et `npm run build`. Le script de précompilation produit la feuille de style, la police et le JavaScript sans données commerciales. Vérifier que les trois ressources répondent sous `/internal-crm/`, que le navigateur anonyme est redirigé vers la connexion, que la route de données refuse les requêtes sans session et que les autres domaines refusent le CRM.
+
+### Commandes et facturation
+
+Une commande peut couvrir plusieurs affaires, dont certaines peuvent être remplacées avant facturation. La fiche rapproche les numéros Pipedrive non vides de la même société, sans tenir compte de la casse ni des espaces extérieurs. Le statut de chaque affaire reste indépendant.
+
+Appliquer `20261220110500_crm_order_notes.sql` avant la mise en ligne. Les notes de vérification sont privées et conservées séparément des imports. Pour chaque pièce, relever l’émetteur, le numéro et la date de facture, le bon et les ID réellement présents. Identifier séparément les ID remplacés à partir d’un justificatif. La date de vérification indique quand la pièce a été contrôlée. La synchronisation ne crée aucune note, ne modifie aucun statut et ne présume aucun paiement.
+
+La consultation par l’administrateur habilité exige une session avec second facteur et au moins un ID de la note dans le relevé de la société. Les notes restent absentes des outils MCP, des bilans exportés et des ressources publiques.

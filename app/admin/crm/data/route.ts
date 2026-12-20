@@ -6,6 +6,7 @@ import { type Snapshot, project } from '@/lib/crm/model';
 import { refresh } from '@/lib/crm/refresh';
 import { catalogSources, visibleCatalogs } from '@/lib/crm/catalog';
 import { history } from '@/lib/crm/history';
+import { billingInfo } from '@/lib/crm/order-notes';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -39,9 +40,11 @@ async function serve(request: Request) {
     const sources = catalogSources().filter((s) => scopes.includes(s.company));
     const { data: catalogs } = sources.length ? await db.rpc('admin_crm_catalogs', crmArgs(a)) : { data: [] };
     const products = visibleCatalogs(scopes, sources, catalogs || []);
+    const notes = await db.rpc('admin_crm_order_notes', crmArgs(a));
+    const billing = billingInfo(scopes, projection.ds, notes.error ? null : notes.data);
     if ((await crmScopes(a)).join('') !== scopes.join('')) return deny();
     return Response.json(
-      { ...projection, catalogs: products, configured: sources.map((s) => s.company) },
+      { ...projection, ...billing, catalogs: products, configured: sources.map((s) => s.company) },
       { headers: privateHeaders },
     );
   } catch {

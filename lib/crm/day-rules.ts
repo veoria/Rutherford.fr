@@ -303,7 +303,7 @@ export function planDay(
         reason: d.po?.trim()
           ? 'Une référence de commande figure sur une affaire encore ouverte.'
           : 'L’étape commerciale indique un accord ou une attente de commande.',
-        next: 'Vérifier le bon et son statut dans Pipedrive. Suspendre la relance commerciale.',
+        next: 'Vérifier si cet ID figure sur la facture. Un même bon peut couvrir plusieurs affaires. Suspendre la relance commerciale.',
       });
       continue;
     }
