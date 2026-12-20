@@ -45,6 +45,7 @@ create table public.organizations(id uuid primary key,name text,type text,countr
 SQL
 node --import tsx scripts/check-crm.mjs
 node --import tsx scripts/check-order-notes.mjs
+node scripts/check-archives.mjs
 node --import tsx scripts/check-sync.mjs
 node --import tsx scripts/check-contacts.mjs
 node --import tsx scripts/check-campaigns.mjs
