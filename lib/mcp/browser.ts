@@ -33,7 +33,9 @@ function screen(title: string, body: string, status = 200) {
       '</h1>' +
       body +
       '<a href="/admin">Retour à l’administration</a></article></main></html>',
-    { status, headers: { ...privateHeaders, 'Content-Type': 'text/html; charset=utf-8' } },
+    // WebKit needs the page origin for consent and revocation POSTs.
+    // Redirects, including those with OAuth parameters, keep no-referrer.
+    { status, headers: { ...privateHeaders, 'Referrer-Policy': 'same-origin', 'Content-Type': 'text/html; charset=utf-8' } },
   );
 }
 
