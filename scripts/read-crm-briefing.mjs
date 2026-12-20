@@ -2,7 +2,10 @@
 // No auth/session impersonation, free-text fields, raw CRM reads, or credential output.
 import { execFileSync } from 'node:child_process';
 import { z } from 'zod';
-const query = `select r.company, r.generated_at, r.source_at, r.summary
+const query = `select r.company,
+  to_char(r.generated_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as generated_at,
+  to_char(r.source_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as source_at,
+  r.summary
 from rutherford_crm.day_runs r
 where rutherford_crm.day_owner(r.company) is not null
   and r.generated_at > now()-interval '75 minutes'
@@ -53,7 +56,10 @@ try {
     agents: Object.fromEntries(
       ['sales', 'network', 'campaigns'].map((key) => {
         const tasks = summary.filter((i) => i.agent === key);
-        return [key, { listed: tasks.length, first: tasks.slice(0, 5) }];
+        // Keep the leading check and show other topics even if one queue fills the first five.
+        const first = tasks.filter((task, i) => tasks.findIndex((t) => t.topic === task.topic) === i);
+        const sample = first.concat(tasks.filter((task) => !first.includes(task))).slice(0, 5);
+        return [key, { listed: tasks.length, sample }];
       }),
     ),
   }));
