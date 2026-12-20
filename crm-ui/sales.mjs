@@ -18,11 +18,15 @@ function decision(item, network, aliases) {
   return names.size === 1 ? [...names][0] || '' : '';
 }
 
-export function assignSales(report, reviews, links) {
+export function roleDecisions(report, reviews, links) {
   // Resolve only exact, curated pairs before comparing the decisions on a shared invoice.
   const legalNames = new Map((report.aliases || []).map((a) => [a.name, a.partner]));
-  const decisions = new Map(reviews.map((item) =>
+  return new Map(reviews.map((item) =>
     [item.deal, decision(item, links.get('R-' + item.deal), legalNames)]));
+}
+
+export function assignSales(report, reviews, links) {
+  const decisions = roleDecisions(report, reviews, links);
   const aliases = new Map();
   for (const { partner } of report.rows) if (partner) aliases.set(nameKey(partner), partner);
   const gap = report.annual.slice();

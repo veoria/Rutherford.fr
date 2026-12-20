@@ -80,3 +80,25 @@
 .rp-actions{gap:7px}
 }
 @media (max-width:360px){.rp-row small{font-size:10px}.rp-grid{gap:4px}.rp-tabs{gap:10px;font-size:12px}.rp-hero strong{font-size:26px}}
+.rp-actions{min-width:0;max-width:100%}
+.rp-select{max-width:min(235px,100%);min-width:0}
+.rp-select span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rp-conversion{padding:20px;display:grid;grid-template-columns:minmax(210px,1fr) minmax(0,1.65fr);align-items:center;gap:14px 22px}
+.rp-cumulative h2{font-size:16px}
+.rp-cumulative div{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.rp-cumulative strong{font-size:30px;color:#2345bd;letter-spacing:-.05em}
+.rp-cumulative p,.rp-method,.rp-cohort span,.rp-cumulative span{font-size:12px;color:#55637e}
+.rp-method{grid-column:1/-1;line-height:1.55}
+.rp-cohorts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rp-cohort{display:grid;gap:6px;padding:12px;border:1px solid #e3e7f2;border-radius:12px}
+.rp-cohort[aria-pressed=true],.rp-cohort:hover{background:#f1f5ff;border-color:#abbaf5}
+.rp-cohort b{font-size:12px;color:#4b5973}
+.rp-cohort strong{font-size:20px;line-height:1.15;letter-spacing:-.04em;white-space:nowrap}
+.rp-cohort i{display:block;height:6px;border-radius:6px;background:#e6ecf6;overflow:hidden}
+.rp-cohort i i{background:#1b9676;transition:width .3s var(--ease)}
+.rp-rate{color:#17665a;font-weight:650;white-space:nowrap}
+@media(min-width:761px){.rp-grid{grid-template-columns:62px minmax(108px,2fr) repeat(5,minmax(67px,1fr)) 14px;gap:7px}.rp-head{font-size:11px}}
+@media(max-width:900px){.rp-conversion{grid-template-columns:1fr;padding:15px}.rp-heading>div{min-width:0}.rp-cohort strong{font-size:17px}}
+@media(max-width:760px){.rp-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px 3px;padding:13px 10px}.rp-row small{font-size:clamp(9px,2.55vw,11px);letter-spacing:-.04em}.rp-rate{font-size:12px}.rp-cohort{padding:10px}.rp-cumulative div{gap:7px}.rp-select{max-width:100%}}
+@media(max-width:370px){.rp-cohort{padding:7px}.rp-cohorts{gap:4px}.rp-grid{grid-template-columns:0.72fr 1fr 1.12fr 1.16fr .88fr}}
+@media(prefers-reduced-motion:reduce){.rp-cohort i i{transition:none}}

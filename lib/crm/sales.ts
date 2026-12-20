@@ -12,9 +12,13 @@ export const salesReport = z.strictObject({
   asOf: z.iso.date(),
   aliases: z.array(z.strictObject({ name: label.min(1), partner: label.min(1) })).max(250).optional(),
   profileSources: z.array(z.strictObject({
-    org: z.number().int().positive(), partner: label.min(1), country: label.min(1),
+    org: z.union([z.number().int().positive(),z.string().regex(/^h-[a-z0-9-]{1,60}$/)]),
+    partner: label.min(1), country: label.min(1), review: z.boolean().optional(),
+    matches: z.array(z.strictObject({
+      key: z.string().regex(/^(deal|ticket|cv):[0-9]{1,24}$/), reason: label.min(1),
+    })).max(2500).optional(),
     candidates: z.array(z.number().int().positive()).max(200).optional(),
-    portal: z.uuid(), from: z.iso.date(), asOf: z.iso.date(),
+    portal: z.uuid().optional(), from: z.iso.date(), asOf: z.iso.date(),
   })).max(100).optional(),
   annual: z.array(amount).min(1).max(93),
   rows: z.array(z.strictObject({
@@ -35,8 +39,11 @@ export const salesReport = z.strictObject({
     !s.rows.some((r) => r.partner === a.name))) &&
   (!s.profileSources || (
     new Set(s.profileSources.map((p) => p.org)).size === s.profileSources.length &&
-    new Set(s.profileSources.map((p) => p.portal)).size === s.profileSources.length &&
+    new Set(s.profileSources.flatMap((p) => p.portal ? [p.portal] : [])).size ===
+      s.profileSources.filter((p) => p.portal).length &&
+    new Set(s.profileSources.flatMap((p) => p.matches?.map((m) => m.key) ?? [])).size ===
+      s.profileSources.reduce((n,p) => n + (p.matches?.length || 0),0) &&
     new Set(s.profileSources.map((p) => p.partner)).size === s.profileSources.length &&
-    s.profileSources.every((p) => p.from <= p.asOf && p.asOf <= s.asOf && s.rows.some((r) => r.partner === p.partner))
+    s.profileSources.every((p) => p.from <= p.asOf && p.asOf <= s.asOf)
   )) &&
   s.rows.every((r) => r.year <= s.annual.length + 2007 && (!r.missing || !r.ht)));

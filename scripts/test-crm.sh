@@ -37,6 +37,8 @@ create table public.organizations(id uuid primary key,name text,type text,countr
 \i supabase/migrations/20261220110500_crm_order_notes.sql
 \i supabase/migrations/20261220173500_crm_circuit_review.sql
 \i supabase/migrations/20261220185500_crm_sales_history.sql
+\i supabase/migrations/20261220204500_crm_contact_org_exclusions.sql
+\i scripts/check-contact-org-exclusions.sql
 \i scripts/check-sales-history.sql
 \i scripts/check-circuit-review.sql
 \i scripts/check-order-notes.sql
