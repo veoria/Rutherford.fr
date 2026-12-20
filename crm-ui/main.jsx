@@ -11,6 +11,9 @@ import { OrderLinks } from './order-links';
 import { Archives } from './archives';
 import { canReadArchives } from './archives.mjs';
 import { ProfileLink } from './reseller-profile';
+import { PressTraces } from './press-traces';
+import { pressSeries } from './press-series.mjs';
+import './press-history-detail.css';
 import { Networks, OrgRoles } from './networks';
 import { Campaigns } from './campaigns';
 import { Contacts, OrgContacts } from './contacts';
@@ -164,10 +167,12 @@ function render(DATA) {
     shared: 'Comptes communs',
     val: 'Console Validations',
     press: 'Parc machines',
+    traces: 'Suivi des presses',
     audit: 'À rattacher',
     archives: 'Archives',
   };
   const paths = {
+    traces: 'M8 5h12l-3-3m3 3-3 3M16 19H4l3 3m-3-3 3-3M5 8a3 3 0 1 1 0-6 3 3 0 0 1 0 6ZM19 22a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z',
     day: 'M6 3v4M18 3v4M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M3 10h18M8 15l3 3 5-5',
     resellers: 'M3 11v9h18v-9M9 20v-6h6v6M2 8l2-5h16l2 5c0 4-5 4-5 0 0 4-5 4-5 0 0 4-5 4-5 0 0 4-5 4-5 0Z',
     sales: 'M3 3v18h18M7 17v-6m5 6V7m5 10V4',
@@ -324,6 +329,26 @@ function render(DATA) {
       ].join(' '),
     );
   const dataFor = (b) => ds.filter((d) => d.b === b || b === 'A');
+  const series = archivesAllowed ? pressSeries(ds, orgs) : [];
+  function TraceDetail({ org, deal }) {
+    const { b } = useApp();
+    if (!archivesAllowed || b === 'V') return null;
+    const rows = DATA.traces?.filter(t => org ? t.orgs.includes(org) : t.deals.includes(deal)) || [];
+    const candidates = deal ? series.filter(s => s.records.some(r => r.id === deal && r.source.startsWith('Titre'))) : [];
+    if (!rows.length && !candidates.length) return null;
+    return <section className="press-history-detail">
+      <h2>Suivi des presses</h2>
+      {rows.map(t => <details key={t.id}>
+        <summary>{t.machine} · {date(t.date)}</summary>
+        <p>{t.evidence}</p>
+        <p><b>À vérifier</b> · {t.next}</p>
+        <small>{t.source}</small>
+      </details>)}
+      {candidates.map(s => <p key={s.serial}><b>{s.serial}</b> · {s.records.find(r => r.id === deal).machine}
+        <small>N° relevé dans le titre Pipedrive, à vérifier sur la plaque.</small>
+      </p>)}
+    </section>;
+  }
   const orgFor = (b) => organisations.filter((o) => b === 'A' || o.bs.includes(b));
   const totals = (arr) =>
     [...new Set(arr.map((d) => d.c))]
@@ -1529,6 +1554,7 @@ function render(DATA) {
           </div>
         </div>
         <OrganisationSocial social={o.social} />
+        {contactScope !== 'V' && o.bs.includes('R') && <TraceDetail org={o.id} />}
         {o.common && (
           <div className="notice">
             <I n="shared" /> Compte commun à Rutherford et VEORIA
@@ -1645,6 +1671,7 @@ function render(DATA) {
         ) : (
           <div className="notice">Organisation à rattacher</div>
         )}
+        {d.b === 'R' && <TraceDetail deal={d.id} />}
         <DealParties
           deal={d}
           organization={o}
@@ -1888,7 +1915,7 @@ function render(DATA) {
       }
     }
     function go(k, orgId = null, filters = null) {
-      if (['archives','sales','resellers'].includes(k) && !archivesAllowed) return false;
+      if (['archives','sales','resellers','traces'].includes(k) && !archivesAllowed) return false;
       if (
         draftDirty.current &&
         k !== 'campaigns' &&
@@ -1900,7 +1927,10 @@ function render(DATA) {
       if (k === 'resellers') {
         pickReseller(0);
         history.replaceState(null, '', '#resellers');
-      } else if (/^#(revendeur-|resellers$)/.test(location.hash)) {
+      } else if (k === 'traces') {
+        history.replaceState(null, '', '#traces');
+        Bs('R');
+      } else if (/^#(revendeur-|resellers$|traces$)/.test(location.hash)) {
         history.replaceState(null, '', '#' + k);
       }
       if (['sales','networks'].includes(k)) enterNetwork((n) => n + 1);
@@ -1920,7 +1950,7 @@ function render(DATA) {
         return;
       Bs(k);
       C('EUR');
-      go(page === 'shared' || (['sales','resellers'].includes(page) && k==='V') ? 'home' : page);
+      go(page === 'shared' || (['sales','resellers','traces'].includes(page) && k==='V') ? 'home' : page);
     }
     useEffect(() => {
       const route = () => {
@@ -2047,6 +2077,7 @@ function render(DATA) {
               </>
             )}
             <h4>Qualité des données</h4>
+            {archivesAllowed && b !== 'V' && nav('traces')}
             {nav('audit')}
           </nav>
           <div className="asidefoot">
@@ -2141,6 +2172,10 @@ function render(DATA) {
                   if (orgs[id]) open({ o: orgs[id] });
                 }}
               />
+            ) : page === 'traces' && archivesAllowed && b !== 'V' ? (
+              <PressTraces traces={DATA.traces} serials={series} deals={dataFor('R')} orgs={orgs}
+                openDeal={openDeal} openOrg={id => { if (orgs[id]?.bs.includes('R')) open({ o:orgs[id] }); }}
+                tools={{ Field, Select, Pager, I }} />
             ) : page === 'products' ? (
               <Products />
             ) : page === 'archives' && archivesAllowed ? (

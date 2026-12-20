@@ -1,0 +1,14 @@
+.detail .press-history-detail {
+  margin: 18px 0;
+  padding: 16px;
+  background: #f5f8ff;
+  border: 1px solid #dce5fc;
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+.detail .press-history-detail h2 { font-size: 16px; margin: 0 0 8px; }
+.press-history-detail summary { color: #2343bb; cursor: pointer; font-size: 14px; font-weight: 600; padding: 9px 0; }
+.detail .press-history-detail p { color: #384663; margin: 6px 0; line-height: 1.5; font-size: 14px; }
+.detail .press-history-detail small { display: block; color: #556380; margin-top: 6px; font-size: 12px; }
+.press-history-detail details + details { border-top: 1px solid #dae3fa; }
+.press-history-detail details[open] { padding-bottom: 10px; }
