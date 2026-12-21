@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteNav } from '@/components/site-nav';
 import { type Locale, useLanguage } from '@/components/language-provider';
+import { sessionExpired } from '@/lib/password-session';
 import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 
 type Copy = {
@@ -18,6 +19,8 @@ type Copy = {
   noFactor: string;
   enable: string;
   errGeneric: string;
+  invalidCode: string;
+  retry: string;
 };
 
 const COPY: Record<Locale, Copy> = {
@@ -31,6 +34,8 @@ const COPY: Record<Locale, Copy> = {
     verifying: 'Verifying…',
     noFactor: 'You need two-factor authentication to access this area.',
     enable: 'Enable two-factor',
+    invalidCode: 'Incorrect or expired code. Enter the latest code from your app.',
+    retry: 'Try again',
     errGeneric: 'Something went wrong. Please try again.',
   },
   fr: {
@@ -43,6 +48,8 @@ const COPY: Record<Locale, Copy> = {
     verifying: 'Vérification…',
     noFactor: 'La double authentification est requise pour accéder à cet espace.',
     enable: 'Activer la double authentification',
+    invalidCode: 'Code incorrect ou expiré. Saisissez le nouveau code affiché par votre application.',
+    retry: 'Réessayer',
     errGeneric: 'Une erreur est survenue. Veuillez réessayer.',
   },
   de: {
@@ -55,6 +62,8 @@ const COPY: Record<Locale, Copy> = {
     verifying: 'Wird geprüft…',
     noFactor: 'Für diesen Bereich ist eine Zwei-Faktor-Authentifizierung erforderlich.',
     enable: 'Zwei-Faktor aktivieren',
+    invalidCode: 'Der Code ist falsch oder abgelaufen. Geben Sie den aktuellen Code aus Ihrer App ein.',
+    retry: 'Erneut versuchen',
     errGeneric: 'Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.',
   },
   it: {
@@ -67,6 +76,8 @@ const COPY: Record<Locale, Copy> = {
     verifying: 'Verifica…',
     noFactor: 'Per accedere a quest’area è necessaria l’autenticazione a due fattori.',
     enable: 'Attiva la doppia autenticazione',
+    invalidCode: 'Codice errato o scaduto. Inserisca il nuovo codice mostrato dall’app.',
+    retry: 'Riprova',
     errGeneric: 'Si è verificato un errore. Riprovi.',
   },
   es: {
@@ -79,6 +90,8 @@ const COPY: Record<Locale, Copy> = {
     verifying: 'Verificando…',
     noFactor: 'Necesita autenticación de dos factores para acceder a esta área.',
     enable: 'Activar doble factor',
+    invalidCode: 'El código es incorrecto o ha caducado. Introduzca el nuevo código de la aplicación.',
+    retry: 'Reintentar',
     errGeneric: 'Algo salió mal. Inténtelo de nuevo.',
   },
   pt: {
@@ -91,6 +104,8 @@ const COPY: Record<Locale, Copy> = {
     verifying: 'A verificar…',
     noFactor: 'É necessária a autenticação de dois fatores para aceder a esta área.',
     enable: 'Ativar dois fatores',
+    invalidCode: 'Código incorreto ou expirado. Introduza o novo código apresentado na aplicação.',
+    retry: 'Tentar novamente',
     errGeneric: 'Ocorreu um erro. Tente novamente.',
   },
 };
@@ -101,65 +116,87 @@ function safeNext(value: string | null): string {
   return '/account';
 }
 
+export function AuthenticatorForm({ factorId, onVerified, onExpired }: {
+  factorId: string;
+  onVerified: () => void;
+  onExpired: () => void;
+}) {
+  const { locale } = useLanguage();
+  const t = COPY[locale];
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (busy || code.length !== 6) return;
+    setBusy(true);
+    setErrorMsg(null);
+    try {
+      // Start a fresh challenge on each attempt, including after a mistyped code.
+      const { error } = await createSupabaseBrowserClient().auth.mfa.challengeAndVerify({ factorId, code });
+      if (!error) return onVerified();
+      const invalid = error.code === 'mfa_verification_failed' || error.code === 'mfa_challenge_expired';
+      if (!invalid && sessionExpired(error)) return onExpired();
+      setErrorMsg(invalid ? t.invalidCode : t.errGeneric);
+    } catch {
+      setErrorMsg(t.errGeneric);
+    }
+    setCode('');
+    setBusy(false);
+  };
+
+  return (
+    <form className="signin-form" onSubmit={submit}>
+      <label htmlFor="v2fa-code" className="signin-label">
+        {t.codeLabel}
+      </label>
+      <input
+        id="v2fa-code"
+        className="signin-input ph-no-capture"
+        inputMode="numeric"
+        autoComplete="one-time-code"
+        pattern="[0-9]*"
+        maxLength={6}
+        placeholder={t.codePlaceholder}
+        value={code}
+        onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+        required
+        autoFocus
+        disabled={busy}
+      />
+      <button
+        type="submit"
+        className="button button-accent signin-submit"
+        disabled={busy || code.length < 6}
+      >
+        {busy ? t.verifying : t.verify}
+      </button>
+      {errorMsg ? (
+        <p role="alert" className="signin-message signin-message-error">{errorMsg}</p>
+      ) : null}
+    </form>
+  );
+}
+
 export function Verify2faPage() {
   const { locale } = useLanguage();
   const t = COPY[locale];
   const search = useSearchParams();
   const next = safeNext(search.get('next'));
   const [factorId, setFactorId] = useState<string | null>(null);
-  const [challengeId, setChallengeId] = useState<string | null>(null);
-  const [code, setCode] = useState('');
-  const [status, setStatus] = useState<'loading' | 'ready' | 'working' | 'nofactor' | 'error'>('loading');
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [status, setStatus] = useState<'loading' | 'nofactor' | 'error'>('loading');
 
-  // Find the verified factor and open a challenge up-front.
   useEffect(() => {
     let active = true;
-    (async () => {
-      const supabase = createSupabaseBrowserClient();
-      const { data: factors } = await supabase.auth.mfa.listFactors();
-      const totp = factors?.totp?.[0];
-      if (!totp) {
-        if (active) setStatus('nofactor');
-        return;
-      }
-      const { data: ch, error } = await supabase.auth.mfa.challenge({ factorId: totp.id });
-      if (error || !ch) {
-        if (active) {
-          setStatus('error');
-          setErrorMsg(error?.message ?? t.errGeneric);
-        }
-        return;
-      }
-      if (active) {
-        setFactorId(totp.id);
-        setChallengeId(ch.id);
-        setStatus('ready');
-      }
-    })();
-    return () => {
-      active = false;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    createSupabaseBrowserClient().auth.mfa.listFactors().then(({ data, error }) => {
+      if (!active) return;
+      if (error) setStatus('error');
+      else if (data.totp[0]) setFactorId(data.totp[0].id);
+      else setStatus('nofactor');
+    }).catch(() => { if (active) setStatus('error'); });
+    return () => { active = false; };
   }, []);
-
-  const submit = async (event: React.FormEvent) => {
-    event.preventDefault();
-    if (!factorId || !challengeId) return;
-    setStatus('working');
-    setErrorMsg(null);
-    const supabase = createSupabaseBrowserClient();
-    const { error } = await supabase.auth.mfa.verify({ factorId, challengeId, code });
-    if (error) {
-      setStatus('error');
-      setErrorMsg(error.message);
-      // Re-open a fresh challenge so the user can retry.
-      const { data: ch } = await supabase.auth.mfa.challenge({ factorId });
-      if (ch) setChallengeId(ch.id);
-      return;
-    }
-    window.location.href = next;
-  };
 
   return (
     <main className="page-shell" id="top">
@@ -174,41 +211,24 @@ export function Verify2faPage() {
           </header>
 
           <div className="signin-card">
-            {status === 'nofactor' ? (
+            {factorId ? (
+              <AuthenticatorForm
+                factorId={factorId}
+                onVerified={() => window.location.replace(next)}
+                onExpired={() => window.location.replace('/account/sign-in')}
+              />
+            ) : status === 'nofactor' ? (
               <a className="button button-accent signin-submit" href={`/account/security?next=${encodeURIComponent(next)}`}>
                 {t.enable}
               </a>
-            ) : (
-              <form className="signin-form" onSubmit={submit}>
-                <label htmlFor="v2fa-code" className="signin-label">
-                  {t.codeLabel}
-                </label>
-                <input
-                  id="v2fa-code"
-                  className="signin-input"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  pattern="[0-9]*"
-                  maxLength={6}
-                  placeholder={t.codePlaceholder}
-                  value={code}
-                  onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
-                  required
-                  autoFocus
-                  disabled={status === 'loading' || status === 'working'}
-                />
-                <button
-                  type="submit"
-                  className="button button-accent signin-submit"
-                  disabled={status === 'loading' || status === 'working' || code.length < 6}
-                >
-                  {status === 'working' ? t.verifying : t.verify}
+            ) : status === 'error' ? (
+              <>
+                <p role="alert" className="signin-message signin-message-error">{t.errGeneric}</p>
+                <button className="button button-accent signin-submit" onClick={() => window.location.reload()}>
+                  {t.retry}
                 </button>
-                {status === 'error' && errorMsg ? (
-                  <p className="signin-message signin-message-error">{errorMsg}</p>
-                ) : null}
-              </form>
-            )}
+              </>
+            ) : null}
           </div>
         </div>
       </section>

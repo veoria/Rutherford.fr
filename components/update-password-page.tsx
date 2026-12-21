@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { AuthenticatorForm } from '@/components/verify-2fa-page';
+import { passwordSession, requiresMfa, sessionExpired, type PasswordSession } from '@/lib/password-session';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteNav } from '@/components/site-nav';
 import { type Locale, useLanguage } from '@/components/language-provider';
@@ -11,6 +13,9 @@ const MIN_PASSWORD = 8;
 type Copy = {
   title: string;
   subtitle: string;
+  verifyFirst: string;
+  retry: string;
+  samePassword: string;
   passwordLabel: string;
   passwordPlaceholder: string;
   confirmLabel: string;
@@ -30,6 +35,9 @@ const COPY: Record<Locale, Copy> = {
   en: {
     title: 'Set a new password',
     subtitle: 'Choose a password to sign in with next time — no email link needed.',
+    verifyFirst: 'Enter the 6-digit code from your authenticator app before choosing a new password.',
+    retry: 'Try again',
+    samePassword: 'Choose a password different from your current one.',
     passwordLabel: 'New password',
     passwordPlaceholder: 'At least 8 characters',
     confirmLabel: 'Confirm password',
@@ -47,6 +55,9 @@ const COPY: Record<Locale, Copy> = {
   fr: {
     title: 'Définir un nouveau mot de passe',
     subtitle: 'Choisissez un mot de passe pour vos prochaines connexions — sans lien e-mail.',
+    verifyFirst: 'Avant de choisir un nouveau mot de passe, saisissez le code à 6 chiffres de votre application d’authentification.',
+    retry: 'Réessayer',
+    samePassword: 'Choisissez un mot de passe différent de votre mot de passe actuel.',
     passwordLabel: 'Nouveau mot de passe',
     passwordPlaceholder: 'Au moins 8 caractères',
     confirmLabel: 'Confirmez le mot de passe',
@@ -64,6 +75,9 @@ const COPY: Record<Locale, Copy> = {
   de: {
     title: 'Neues Passwort festlegen',
     subtitle: 'Wählen Sie ein Passwort für die nächste Anmeldung — ohne E-Mail-Link.',
+    verifyFirst: 'Geben Sie den 6-stelligen Code aus Ihrer Authenticator-App ein, bevor Sie ein neues Passwort festlegen.',
+    retry: 'Erneut versuchen',
+    samePassword: 'Wählen Sie ein anderes Passwort als Ihr aktuelles.',
     passwordLabel: 'Neues Passwort',
     passwordPlaceholder: 'Mindestens 8 Zeichen',
     confirmLabel: 'Passwort bestätigen',
@@ -81,6 +95,9 @@ const COPY: Record<Locale, Copy> = {
   it: {
     title: 'Imposta una nuova password',
     subtitle: 'Scelga una password per i prossimi accessi — senza link via e-mail.',
+    verifyFirst: 'Prima di scegliere una nuova password, inserisca il codice a 6 cifre della sua app di autenticazione.',
+    retry: 'Riprova',
+    samePassword: 'Scelga una password diversa da quella attuale.',
     passwordLabel: 'Nuova password',
     passwordPlaceholder: 'Almeno 8 caratteri',
     confirmLabel: 'Conferma password',
@@ -98,6 +115,9 @@ const COPY: Record<Locale, Copy> = {
   es: {
     title: 'Establecer una nueva contraseña',
     subtitle: 'Elija una contraseña para sus próximos inicios de sesión — sin enlace por correo.',
+    verifyFirst: 'Antes de elegir una nueva contraseña, introduzca el código de 6 dígitos de su aplicación de autenticación.',
+    retry: 'Reintentar',
+    samePassword: 'Elija una contraseña distinta de la actual.',
     passwordLabel: 'Nueva contraseña',
     passwordPlaceholder: 'Al menos 8 caracteres',
     confirmLabel: 'Confirme la contraseña',
@@ -115,6 +135,9 @@ const COPY: Record<Locale, Copy> = {
   pt: {
     title: 'Defina uma nova palavra-passe',
     subtitle: 'Escolha uma palavra-passe para iniciar sessão da próxima vez, sem ligação por email.',
+    verifyFirst: 'Antes de escolher uma nova palavra-passe, introduza o código de 6 dígitos da sua aplicação de autenticação.',
+    retry: 'Tentar novamente',
+    samePassword: 'Escolha uma palavra-passe diferente da atual.',
     passwordLabel: 'Nova palavra-passe',
     passwordPlaceholder: 'Pelo menos 8 caracteres',
     confirmLabel: 'Confirmar palavra-passe',
@@ -134,26 +157,30 @@ const COPY: Record<Locale, Copy> = {
 export function UpdatePasswordPage() {
   const { locale } = useLanguage();
   const t = COPY[locale];
-  const [ready, setReady] = useState(false);
-  const [signedIn, setSignedIn] = useState(false);
+  const [session, setSession] = useState<PasswordSession | null>(null);
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  // The recovery link runs through /api/auth/callback, which establishes a
-  // session before redirecting here. A logged-in user can also reach this page
-  // directly to change their password. No session → the link expired.
+  // The email callback and signed-in password changes share this page.
   useEffect(() => {
-    const supabase = createSupabaseBrowserClient();
-    supabase.auth.getUser().then(({ data }) => {
-      setSignedIn(Boolean(data.user));
-      setReady(true);
+    let active = true;
+    passwordSession(createSupabaseBrowserClient().auth).then(result => {
+      if (active) setSession(result);
     });
+    return () => { active = false; };
   }, []);
+
+  const verifySession = async (userId: string) => {
+    setSession(null);
+    const checked = await passwordSession(createSupabaseBrowserClient().auth, userId);
+    setSession(checked.step === 'verify' ? { step: 'unavailable' } : checked);
+  };
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
+    if (session?.step !== 'password' || status === 'saving' || status === 'saved') return;
     if (password.length < MIN_PASSWORD) {
       setStatus('error');
       setErrorMsg(t.tooShort);
@@ -166,19 +193,40 @@ export function UpdatePasswordPage() {
     }
     setStatus('saving');
     setErrorMsg(null);
-    const supabase = createSupabaseBrowserClient();
-    const { error } = await supabase.auth.updateUser({ password });
-    if (error) {
+    const { auth } = createSupabaseBrowserClient();
+    const leaveForm = (next: PasswordSession) => {
+      setPassword('');
+      setConfirm('');
+      setStatus('idle');
+      setSession(next);
+    };
+    // A login in another tab may have replaced the recovery session.
+    const checked = await passwordSession(auth, session.userId);
+    if (checked.step !== 'password') return leaveForm(checked);
+    try {
+      const { error } = await auth.updateUser({ password });
+      if (error) {
+        if (requiresMfa(error)) return leaveForm(await passwordSession(auth, session.userId, true));
+        if (sessionExpired(error)) return leaveForm({ step: 'expired' });
+        setStatus('error');
+        setErrorMsg(error.code === 'same_password' ? t.samePassword : t.errorGeneric);
+        return;
+      }
+    } catch {
       setStatus('error');
-      setErrorMsg(error.message);
+      setErrorMsg(t.errorGeneric);
       return;
     }
+    setPassword('');
+    setConfirm('');
     setStatus('saved');
     setTimeout(() => {
       window.location.href = '/account';
     }, 1200);
   };
 
+  const expired = session?.step === 'expired';
+  const busy = status === 'saving' || status === 'saved';
   return (
     <main className="page-shell" id="top">
       <SiteNav current="account" />
@@ -187,12 +235,28 @@ export function UpdatePasswordPage() {
         <div className="container signin-shell">
           <header className="signin-head">
             <p className="section-kicker">Rutherford</p>
-            <h1>{ready && !signedIn ? t.expiredTitle : t.title}</h1>
-            <p>{ready && !signedIn ? t.expiredText : t.subtitle}</p>
+            <h1>{expired ? t.expiredTitle : t.title}</h1>
+            <p aria-live="polite">
+              {expired ? t.expiredText : session?.step === 'verify' ? t.verifyFirst :
+                session?.step === 'password' ? t.subtitle : null}
+            </p>
           </header>
 
           <div className="signin-card">
-            {!ready ? null : !signedIn ? (
+            {!session ? null : session.step === 'verify' ? (
+              <AuthenticatorForm
+                factorId={session.factorId}
+                onVerified={() => verifySession(session.userId)}
+                onExpired={() => setSession({ step: 'expired' })}
+              />
+            ) : session.step === 'unavailable' ? (
+              <>
+                <p role="alert" className="signin-message signin-message-error">{t.errorGeneric}</p>
+                <button className="button button-accent signin-submit" onClick={() => window.location.reload()}>
+                  {t.retry}
+                </button>
+              </>
+            ) : expired ? (
               <a className="button button-accent signin-submit" href="/account/sign-in">
                 {t.backToSignin}
               </a>
@@ -212,7 +276,7 @@ export function UpdatePasswordPage() {
                     required
                     minLength={MIN_PASSWORD}
                     autoComplete="new-password"
-                    disabled={status === 'saving'}
+                    disabled={busy}
                   />
 
                   <label htmlFor="pw-confirm" className="signin-label">
@@ -228,13 +292,13 @@ export function UpdatePasswordPage() {
                     required
                     minLength={MIN_PASSWORD}
                     autoComplete="new-password"
-                    disabled={status === 'saving'}
+                    disabled={busy}
                   />
 
                   <button
                     type="submit"
                     className="button button-accent signin-submit"
-                    disabled={status === 'saving'}
+                    disabled={busy}
                   >
                     {status === 'saving' ? t.saving : t.submit}
                   </button>
@@ -244,7 +308,7 @@ export function UpdatePasswordPage() {
                   <p className="signin-message signin-message-success">{t.saved}</p>
                 ) : null}
                 {status === 'error' && errorMsg ? (
-                  <p className="signin-message signin-message-error">{errorMsg}</p>
+                  <p role="alert" className="signin-message signin-message-error">{errorMsg}</p>
                 ) : null}
               </>
             )}
