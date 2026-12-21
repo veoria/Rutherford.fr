@@ -29,7 +29,7 @@ export function useMailbox(brand) {
     try {
       const result = await mailboxRequest(brand, action, controller.signal);
       if (pending.current !== controller) return;
-      if (action === 'start') {
+      if (action === 'start' || action === 'startSend') {
         window.location.assign(result);
         return;
       }
@@ -87,7 +87,8 @@ export function MailboxPanel({ mailbox }) {
     : !data.configured ? 'La connexion attend la configuration Microsoft de ton administrateur.'
     : data.profileOnly ? (active ? data.email + ' · Identité associée. Aucun accès aux e-mails.' : 'Associe ton identité Microsoft. Tes droits actuels excluent le suivi des e-mails.')
     : data.needsReconnect ? 'Suivi interrompu. Reconnecte ton compte et vérifie tes derniers échanges.'
-    : active ? data.email + (data.checkedAt ? ' · Dernière vérification le ' + stamp.format(new Date(data.checkedAt)) : ' · Aucun contrôle effectué pour l’instant')
+    : active ? data.email + (data.canSend ? ' · Envoi autorisé' : data.sendAvailable ? ' · Suivi seul' : '')
+      + (data.checkedAt ? ' · Dernière vérification le ' + stamp.format(new Date(data.checkedAt)) : ' · Aucun contrôle effectué pour l’instant')
     : 'Arrête les relances d’un parcours quand une réponse du contact est détectée.';
   function disconnect() {
     if (window.confirm(data.profileOnly ? 'Dissocier ton profil Microsoft pour ' + company + ' ?' : 'Déconnecter ta boîte pour ' + company + ' ? Tu devras signaler toi-même chaque réponse pour arrêter les relances.')) {
@@ -131,13 +132,21 @@ export function MailboxPanel({ mailbox }) {
             <p>Pour les e-mails de parcours confirmés après la connexion, le CRM recherche les réponses
               toutes les dix minutes. Une réponse reconnue arrête les relances de ce contact dans le parcours concerné.</p>
             <p>Le CRM consulte les expéditeurs, destinataires, objets, dates et références des messages.
-              Il ne copie ni le contenu ni les pièces jointes. Chaque envoi reste manuel.</p>
+              Il ne copie ni le contenu ni les pièces jointes.{!data.canSend && ' Chaque envoi reste manuel.'}</p>
+            {data.sendAvailable && <p>{data.canSend
+              ? 'Tu as autorisé le CRM à envoyer des e-mails de parcours depuis cette boîte. Pour retirer cet accès dans le CRM, reconnecte ton compte en suivi seul ou déconnecte ta boîte.'
+              : 'L’envoi est facultatif. Pour permettre au CRM d’envoyer des e-mails de parcours en ton nom, choisis « Autoriser l’envoi avec Microsoft » et accepte la demande pour ton compte uniquement. Cette connexion ne lance aucun envoi.'}</p>}
             <p>Vérifie les échanges avant chaque relance. Pour une réponse LinkedIn ou un e-mail non détecté,
               utilise « Réponse reçue » sur la fiche de l’action.</p></>}
             <div className="day-copy">
-              {!active && data.configured && (
+              {(!active || data.canSend) && data.configured && (
                 <button type="button" className="day-btn day-dark" disabled={!!busy} onClick={() => run('start')}>
-                  {busy === 'start' ? 'Redirection…' : 'Continuer avec Microsoft'} <Icon name="next" size={14} />
+                  {busy === 'start' ? 'Redirection…' : data.canSend ? 'Revenir au suivi seul' : 'Continuer avec Microsoft'} <Icon name="next" size={14} />
+                </button>
+              )}
+              {data.sendAvailable && !data.profileOnly && !data.canSend && (
+                <button type="button" className="day-btn" disabled={!!busy} onClick={() => run('startSend')}>
+                  {busy === 'startSend' ? 'Redirection…' : 'Autoriser l’envoi avec Microsoft'} <Icon name="next" size={14} />
                 </button>
               )}
               {canRemove && (

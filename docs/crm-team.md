@@ -25,10 +25,20 @@ Dans [Academy](https://rutherford.fr/account/crm#academy), choisis **Parcours** 
 | Conversation LinkedIn | Invitation | Trois jours après confirmation, vérifier l’acceptation avant d’écrire. |
 | Prise de contact | E-mail | Deux jours après confirmation, inviter sur LinkedIn. Quatre jours après confirmation de l’invitation, relancer par e-mail. |
 | Suivi client | E-mail | Cinq jours après confirmation, appeler le client. |
+| Relance par e-mail · Rutherford | E-mail | Relancer après quatre jours au minimum. Automatisation facultative après validation. |
 
 Ce sont les délais proposés par défaut. La campagne choisie peut prévoir d’autres délais. Dans **Pas à pas**, retrouve des exemples de formulation. Valider le texte LinkedIn l’enregistre dans le CRM. Envoie-le dans LinkedIn, puis confirme l’envoi dans le CRM pour démarrer le délai suivant.
 
-Chez Rutherford, connecte Microsoft 365 avant l’envoi. Garde la même boîte et l’objet exact, un seul destinataire, aucune copie. Confirme dans les deux heures. Le CRM vérifie toutes les dix minutes les réponses aux e-mails de parcours éligibles. Une réponse reconnue dans le fil arrête les prochaines étapes pour ce contact dans cette campagne. Pour une réponse par un autre canal, une réponse non reconnue ou un parcours VEORIA, choisis **Réponse reçue** sur la tâche active. Si elle n’est plus visible, préviens le responsable. Vérifie toujours les derniers échanges avant une relance.
+Pour un envoi manuel chez Rutherford, connecte Microsoft 365 avant l’envoi. Garde la même boîte et l’objet exact, un seul destinataire, aucune copie. Confirme dans les deux heures. Le CRM vérifie toutes les dix minutes les réponses aux e-mails de parcours éligibles. Une réponse reconnue dans le fil arrête les prochaines étapes pour ce contact dans cette campagne. Pour une réponse par un autre canal, une réponse non reconnue ou un parcours VEORIA, choisis **Réponse reçue** sur la tâche active. Si elle n’est plus visible, préviens le responsable. Vérifie toujours les derniers échanges avant une relance.
+
+**Pour valider tes envois automatiques chez Rutherford**
+
+1. Dans **Ma journée → Microsoft 365**, choisis **Autoriser l’envoi avec Microsoft** si tu y as accès. Connecte uniquement ta propre boîte. Aucune séquence ne démarre à la connexion.
+2. L’administrateur doit avoir préparé une campagne active, exclusivement par e-mail, avec tous les messages à ton nom et au maximum 30 destinataires. Ouvre **Mes séquences** avant de commencer la première tâche.
+3. Vérifie les objets, les textes et les délais, puis ouvre chaque adresse pour vérifier le message personnalisé. Vérifie aussi les échanges récents et les préférences des destinataires. Coche les deux validations et active les envois. Tu peux arrêter les envois suivants depuis la même fiche.
+4. Signale les réponses reçues sur un autre canal. En cas d’incertitude, vérifie les éléments envoyés dans Outlook et préviens l’administrateur. Une acceptation par Microsoft ne garantit pas la livraison.
+
+Les variantes proposées par l’IA sont réservées aux tâches à relire et à effectuer soi-même. Une séquence automatique utilise uniquement le texte validé. LinkedIn et les appels restent manuels.
 
 **ChatGPT et agents** présente la connexion individuelle et des exemples adaptés aux modules autorisés. Le connecteur Équipe fournit trois outils. `my_access` précise les accès et `search_crm` recherche un module par société. Seul `create_marketing_draft` écrit dans le CRM, sur demande explicite et avec les deux droits marketing requis. Il crée un brouillon de publication sociale. Une invitation proposée dans la conversation reste à relire et à saisir dans la tâche. Ce connecteur ne lit ni les tâches ni les boîtes de messagerie.
 

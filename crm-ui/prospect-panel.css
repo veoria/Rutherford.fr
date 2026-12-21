@@ -1,0 +1,36 @@
+.agent-panel {
+  background: linear-gradient(113deg, #f8f6ff, white 75%);
+  border-color: #dfdbf2;
+  overflow-wrap: anywhere;
+  gap: 12px;
+}
+.agent-panel .agent-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px 12px;
+  margin-bottom: 6px;
+}
+.agent-title h2 {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.agent-title h2::before {
+  content: '';
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: radial-gradient(var(--ecg-V) 1.4px, transparent 1.7px) center / 5px 5px;
+  transform: rotate(15deg);
+}
+.agent-panel .agent-title + p {
+  color: #485574;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.agent-panel .cp-note p {
+  margin-top: 8px;
+  max-width: 82ch;
+}

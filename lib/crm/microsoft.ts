@@ -8,6 +8,7 @@ export const callback = 'https://rutherford.fr/account/crm/microsoft/callback';
 export const stateCookie = '__Host-crm-outlook';
 const profileScope = 'https://graph.microsoft.com/User.Read';
 const scopes = 'offline_access https://graph.microsoft.com/User.Read https://graph.microsoft.com/Mail.ReadBasic';
+const sendScope = 'https://graph.microsoft.com/Mail.Send';
 const uuid = z.uuid();
 export type Settings = { tenant: string; client: string; key: Buffer };
 
@@ -21,10 +22,22 @@ export function microsoftSettings(env: NodeJS.ProcessEnv = process.env): Setting
   return { tenant, client, key: Buffer.from(key, 'hex') };
 }
 
-export type Binding = { user: string; brand: 'R'; account: string; email: string };
+export function microsoftSendEnabled(env: NodeJS.ProcessEnv = process.env) {
+  return env.VERCEL_ENV === 'production' && env.CRM_M365_SEND_ENABLED === 'true';
+}
+
+function requestedScopes(profileOnly: boolean, canSend: boolean) {
+  if (canSend && (profileOnly || !microsoftSendEnabled())) throw Error('Envoi indisponible.');
+  return profileOnly ? profileScope : canSend ? scopes + ' ' + sendScope : scopes;
+}
+
+export type Binding = { user: string; brand: 'R'; account: string; email: string; canSend?: boolean };
 function associated(s: Settings, owner?: Binding) {
+  // Keep the original read-only envelopes usable. Changing the DB flag alone
+  // cannot upgrade a read-only token or downgrade a sending credential.
   return Buffer.from(JSON.stringify(owner
-    ? ['refresh', s.tenant, s.client, owner.user, owner.brand, owner.account, owner.email.toLowerCase()]
+    ? [owner.canSend === true ? 'refresh:send' : 'refresh', s.tenant, s.client,
+      owner.user, owner.brand, owner.account, owner.email.toLowerCase()]
     : ['state', s.tenant, s.client, callback]));
 }
 export function seal(s: Settings, value: string, owner?: Binding) {
@@ -44,19 +57,20 @@ export function unseal(s: Settings, blob: string, owner?: Binding) {
 }
 const state = z.strictObject({
   user: uuid, session: uuid, brand: z.literal('R'), at: z.number().int(),
+  canSend: z.boolean().default(false),
   profileOnly: z.boolean(), nonce: z.string().regex(/^[\w-]{43}$/), verifier: z.string().regex(/^[\w-]{64}$/),
 });
 function oauth(s: Settings) {
   return 'https://login.microsoftonline.com/' + s.tenant + '/oauth2/v2.0/';
 }
-export function beginMicrosoft(s: Settings, user: string, session: string, brand: 'R', profileOnly = false) {
+export function beginMicrosoft(s: Settings, user: string, session: string, brand: 'R', profileOnly = false, canSend = false) {
   const nonce = randomBytes(32).toString('base64url');
   const verifier = randomBytes(48).toString('base64url');
-  const payload = state.parse({ user, session, brand, profileOnly, nonce, verifier, at: Date.now() });
+  const payload = state.parse({ user, session, brand, profileOnly, canSend, nonce, verifier, at: Date.now() });
   const url = new URL(oauth(s) + 'authorize');
   url.search = new URLSearchParams({
     client_id: s.client, response_type: 'code', response_mode: 'query',
-    redirect_uri: callback, scope: profileOnly ? profileScope : scopes, prompt: 'select_account', state: nonce,
+    redirect_uri: callback, scope: requestedScopes(profileOnly, canSend), prompt: canSend ? 'consent' : 'select_account', state: nonce,
     code_challenge_method: 'S256', code_challenge: createHash('sha256').update(verifier).digest('base64url'),
   }).toString();
   return { url: url.href, cookie: seal(s, JSON.stringify(payload)) };
@@ -67,7 +81,7 @@ export function readMicrosoftState(s: Settings, value: string, params: URLSearch
   if (params.getAll('state').length !== 1 || saved.nonce !== params.get('state') ||
       age < -30000 || age > 600000 || saved.user !== user || saved.session !== session)
     throw Error('Expired or mismatched OAuth request');
-  return { brand: saved.brand, verifier: saved.verifier, profileOnly: saved.profileOnly };
+  return { brand: saved.brand, verifier: saved.verifier, profileOnly: saved.profileOnly, canSend: saved.canSend };
 }
 
 export class Reconnect extends Error {}
@@ -76,7 +90,8 @@ const grant = z.object({
   token_type: z.string().regex(/^bearer$/i), scope: z.string(),
 });
 type Exchange = { code: string; verifier: string } | { refresh: string };
-export async function exchangeMicrosoft(s: Settings, input: Exchange, signal: AbortSignal, profileOnly = false) {
+export async function exchangeMicrosoft(s: Settings, input: Exchange, signal: AbortSignal, profileOnly = false, canSend = false) {
+  const scope = requestedScopes(profileOnly, canSend);
   // Entra trusts only the production workload of rutherford-fr. The federated
   // assertion proves app identity, never user consent or permission to send.
   const assertion = await getVercelOidcToken({ audience: 'api://AzureADTokenExchange', signal });
@@ -85,7 +100,7 @@ export async function exchangeMicrosoft(s: Settings, input: Exchange, signal: Ab
     client_id: s.client,
     client_assertion_type: 'urn:ietf:params:oauth:client-assertion-type:jwt-bearer',
     client_assertion: assertion,
-    scope: profileOnly ? profileScope : scopes,
+    scope,
   });
   if ('code' in input) {
     form.set('grant_type', 'authorization_code');
@@ -110,14 +125,15 @@ export async function exchangeMicrosoft(s: Settings, input: Exchange, signal: Ab
     throw Error('Microsoft authentication unavailable');
   }
   const token = grant.parse(raw);
-  const rights = token.scope.toLowerCase().split(/\s+/).map(v => v.replace(/^https:\/\/graph\.microsoft\.com\//, ''));
+  const rights = token.scope.toLowerCase().trim().split(/\s+/).map(v => v.replace(/^https:\/\/graph\.microsoft\.com\//, ''));
+  // Never rely on a consent screen alone. All requested resource rights must
+  // be present and Shared, application-wide or unexpected rights are rejected.
+  const required = ['user.read', ...(!profileOnly ? ['mail.readbasic'] : []), ...(canSend ? ['mail.send'] : [])];
+  const allowed = [...required, 'openid', 'email', 'profile', ...(!profileOnly ? ['offline_access'] : [])];
+  if (required.some(p => !rights.includes(p)) || rights.some(p => !allowed.includes(p))) throw new Reconnect();
   if (profileOnly) {
-    if (!rights.includes('user.read')) throw new Reconnect();
     return { access: token.access_token, refresh: '' }; // discard any unexpected refresh credential
   }
-  if (!rights.includes('mail.readbasic') || !rights.includes('user.read') ||
-      rights.some(p => !['user.read', 'mail.readbasic', 'offline_access', 'openid', 'email', 'profile'].includes(p)))
-    throw new Reconnect();
   const refresh = token.refresh_token || ('refresh' in input ? input.refresh : null);
   if (!refresh) throw new Reconnect();
   return { access: token.access_token, refresh };

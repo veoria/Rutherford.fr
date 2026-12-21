@@ -4,22 +4,30 @@ import { sameSiteWrite } from '../admin-policy';
 import { createSupabaseAdminClient } from '../supabase/server';
 import { type Manager, crmArgs, deny, hosted, privateHeaders } from './access';
 import {
-  beginMicrosoft, exchangeMicrosoft, microsoftSettings, readMicrosoftState, seal,
+  beginMicrosoft, exchangeMicrosoft, microsoftSendEnabled, microsoftSettings, readMicrosoftState, seal,
   stateCookie, verifyMicrosoftAccount,
 } from './microsoft';
 
 const status = z.strictObject({
   profileOnly: z.boolean().default(false), email: z.string().email(), connected: z.boolean(), needsReconnect: z.boolean(),
+  sendEligible: z.boolean().default(false), canSend: z.boolean().default(false),
   checkedAt: z.iso.datetime({ offset: true }).nullable(),
 });
-const command = z.strictObject({ action: z.enum(['start', 'disconnect', 'status']), brand: z.literal('R') });
+const command = z.strictObject({ action: z.enum(['start', 'startSend', 'disconnect', 'status']), brand: z.literal('R') });
 
 async function mailbox(user: Manager, request: Record<string, unknown>) {
-  const { data, error } = await createSupabaseAdminClient().rpc('team_crm_mailbox', { ...crmArgs(user), request });
+  const { data, error } = await createSupabaseAdminClient().rpc('team_crm_mailbox', {
+    ...crmArgs(user), request: microsoftSendEnabled() ? { ...request, sendStatus: true } : request,
+  });
   if (error) throw Error('Mailbox unavailable');
   if (!data) return null;
-  const current = status.parse(data);
-  return current.email === user.email.toLowerCase() ? current : null;
+  const { sendEligible, canSend, ...current } = status.parse(data);
+  if (current.email !== user.email.toLowerCase()) return null;
+  const sendAvailable = sendEligible && !current.profileOnly && microsoftSendEnabled() && !!microsoftSettings();
+  return {
+    ...current, sendAvailable,
+    canSend: sendAvailable && canSend && current.connected && !current.needsReconnect,
+  };
 }
 
 function cookie(value: string) {
@@ -41,12 +49,15 @@ export async function mailboxPost(req: Request) {
     const { brand, action } = parsed.data;
     const user = await getAdminAccess();
     if (!user.ok) return deny(user.reason === 'unauthenticated' ? 401 : 403);
-    const data = await mailbox(user, { brand, action: action === 'start' ? 'status' : action });
+    const canSend = action === 'startSend';
+    const starting = action === 'start' || canSend;
+    const data = await mailbox(user, { brand, action: starting ? 'status' : action });
     if (!data) return deny();
     const settings = microsoftSettings();
-    if (action === 'start') {
+    if (starting) {
+      if (canSend && !data.sendAvailable) return deny();
       if (!settings) return deny(503);
-      const pending = beginMicrosoft(settings, user.userId, user.sessionId, brand, data.profileOnly);
+      const pending = beginMicrosoft(settings, user.userId, user.sessionId, brand, data.profileOnly, canSend);
       return Response.json({ url: pending.url }, { headers: { ...privateHeaders, 'Set-Cookie': cookie(pending.cookie) } });
     }
     const headers = new Headers(privateHeaders);
@@ -71,26 +82,29 @@ export async function mailboxCallback(req: Request) {
   } catch {
     return deny(400);
   }
-  const { brand, verifier } = pending;
+  const { brand, verifier, canSend } = pending;
   const finish = (outcome: 'connected' | 'denied' | 'failed' | 'mismatch') => {
     const path = user.canManage ? '/admin/crm' : '/account/crm';
     const location = 'https://rutherford.fr' + path + '?outlook=' + outcome + '&company=' + brand + '#day';
     return new Response(null, { status: 303, headers: { ...privateHeaders, Location: location, 'Set-Cookie': cookie('') } });
   };
-  if (params.has('company') || params.has('brand')) return finish('failed');
+  if (params.has('company') || params.has('brand') || params.has('canSend') || params.has('action')) return finish('failed');
   if (params.has('error')) return finish(params.get('error') === 'access_denied' ? 'denied' : 'failed');
   const code = params.get('code');
   if (!code || code.length > 16000 || params.getAll('code').length !== 1) return finish('failed');
   try {
     const before = await mailbox(user, { brand, action: 'status' });
-    if (!before || before.profileOnly !== pending.profileOnly) return finish('denied');
+    if (!before || before.profileOnly !== pending.profileOnly || (canSend && !before.sendAvailable)) return finish('denied');
     const signal = AbortSignal.timeout(16000);
-    const { access, refresh } = await exchangeMicrosoft(settings, { code, verifier }, signal, before.profileOnly);
+    const { access, refresh } = await exchangeMicrosoft(settings, { code, verifier }, signal, before.profileOnly, canSend);
     const account = await verifyMicrosoftAccount(access, before.email, signal);
     if (!account) return finish('mismatch');
-    const credential = before.profileOnly ? {} : { token: seal(settings, refresh, { user: user.userId, brand, account, email: before.email }) };
+    const credential = before.profileOnly ? {} : {
+      token: seal(settings, refresh, { user: user.userId, brand, account, email: before.email, canSend }),
+      ...(canSend ? { canSend: true } : {}),
+    };
     const saved = await mailbox(user, { action: 'connect', brand, account, email: before.email, ...credential });
-    return finish(saved?.connected ? 'connected' : 'failed');
+    return finish(saved?.connected && saved.canSend === canSend ? 'connected' : 'failed');
   } catch {
     return finish('failed');
   }

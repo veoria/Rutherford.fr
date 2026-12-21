@@ -58,8 +58,8 @@ export function lessons(brand, canProspect) {
       actions: [
         'Consulte tes dernières conversations avant de relancer. Suis le délai du parcours. Si tu as déjà reçu une réponse, arrête les relances pour cette personne.',
         ...(outlook ? [
-          'Pour une étape e-mail, vérifie la boîte connectée dans Ma journée. Copie l’objet exact et le texte dans Outlook. Adresse le message à une seule personne, sans copie.',
-          'Après l’envoi, confirme-le dans les deux heures. Avec Microsoft 365 connecté, le CRM vérifie périodiquement les réponses à ces e-mails de parcours. Un fil reconnu arrête le suivi pour ce contact.',
+          'Vérifie la boîte connectée dans Ma journée. Si la séquence est automatisée, laisse le CRM envoyer le message. Pour un envoi manuel, copie l’objet exact et le texte dans Outlook. Adresse le message à une seule personne, sans copie.',
+          'Confirme les envois manuels dans les deux heures. Avec Microsoft 365 connecté, le CRM vérifie périodiquement les réponses à ces e-mails de parcours. Une réponse reconnue arrête le suivi pour ce contact.',
         ] : [
           veoria
             ? 'La connexion à Google Workspace est prévue pour VEORIA. En attendant, envoie chaque e-mail depuis ta messagerie et confirme l’envoi dans le CRM.'

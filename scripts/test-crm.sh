@@ -53,6 +53,12 @@ alter table public.console_validations add column company text, add column count
 \i supabase/migrations/20261221014000_crm_ideas.sql
 \i supabase/migrations/20261221015000_crm_mailboxes.sql
 \i supabase/migrations/20261221020000_crm_mail_rutherford.sql
+\i supabase/migrations/20261221021000_crm_prospect_agents.sql
+\i supabase/migrations/20261221022000_crm_mail_automation.sql
+\i supabase/migrations/20261221023000_crm_mail_consent.sql
+\i scripts/test-crm-prospect-agents.sql
+\i scripts/test-crm-mail-automation.sql
+\i scripts/test-crm-mail-consent.sql
 \i scripts/test-crm-mail-rutherford.sql
 \i scripts/test-crm-mailboxes.sql
 \i scripts/check-acquisition.sql
@@ -99,3 +105,6 @@ node scripts/check-team-model.mjs
 node --import tsx scripts/check-crm-mail-replies.ts
 node scripts/check-crm-mailbox-ui.mjs
 node scripts/check-crm-microsoft.mjs
+node --import tsx scripts/check-prospect-agents.ts
+node scripts/check-prospect-ui.mjs
+node --import tsx scripts/check-mail-dispatch.ts

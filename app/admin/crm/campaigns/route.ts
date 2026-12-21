@@ -3,6 +3,7 @@ import { sameSiteWrite } from '@/lib/admin-policy';
 import { createSupabaseAdminClient } from '@/lib/supabase/server';
 import { crmScopes, crmArgs, deny, hosted, privateHeaders } from '@/lib/crm/access';
 import { campaignRequest } from '@/lib/crm/campaigns';
+import { automatedCampaigns } from '@/lib/crm/automation-status';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,7 +28,8 @@ export async function POST(request: Request) {
     }
     if (!command) return deny(400);
     if (!scopes.includes(command.brand)) return deny();
-    const { data, error } = await createSupabaseAdminClient().rpc('admin_crm_campaigns', {
+    const db = createSupabaseAdminClient();
+    const { data, error } = await db.rpc('admin_crm_campaigns', {
       ...crmArgs(admin),
       request: command,
     });
@@ -35,6 +37,13 @@ export async function POST(request: Request) {
       return Response.json({ error: 'assignee' }, { headers: privateHeaders });
     if (error) return deny(503);
     if (!data) return deny(403);
+    if (data.campaign?.id && data.campaign.steps?.some((s: {channel:string}) => s.channel === 'email')) {
+      const managed = await automatedCampaigns(db, command.brand, [data.campaign.id]);
+      if (managed.has(data.campaign.id)) {
+        data.campaign.automated = true;
+        if (Array.isArray(data.rows)) for (const row of data.rows) row.automated = true;
+      }
+    }
     if ((await crmScopes(admin)).join('') !== scopes.join('')) return deny();
     return Response.json(data, { headers: privateHeaders });
   } catch {

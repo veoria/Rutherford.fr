@@ -52,21 +52,37 @@ function usable(channel: string, value: string) {
 
 // Only the current step is projected. Never send the contact record, other
 // channels, campaign filters or the rest of the sequence to an assignee.
-export function acquisitionPage(cmd: z.infer<typeof read>, data: unknown) {
+const reference = card.pick({campaign:true,version:true,person:true,step:true});
+const draft = reference.extend({
+  body:z.string().trim().min(1).max(3000), advice:z.string().trim().min(1).max(400),
+});
+type Ref = z.infer<typeof reference>;
+const identity = (item: Ref) => [item.campaign,item.version,item.person,item.step].join('/');
+
+export function acquisitionPage(cmd: z.infer<typeof read>, data: unknown,
+  suggestions: unknown = [], automated: ReadonlySet<string> = new Set()) {
   const { total, items } = z.strictObject({
     brand: z.literal(cmd.brand), revision: z.literal(cmd.revision),
     total: z.number().int().nonnegative(), items: z.array(card).max(pageSize),
   }).parse(data);
   if (items.length !== Math.max(0, Math.min(pageSize, total - cmd.offset))) throw Error('Incomplete page');
+  const parsed = z.array(draft).max(pageSize).safeParse(suggestions);
+  const byId = new Map((parsed.data ?? []).map(d => [identity(d),d]));
   return {
     total,
     items: items.map(({ vars, body, subject, approved, valid, destination, ...item }) => {
       if (item.step >= item.length) throw Error('Invalid step');
       const person = { ...vars, name: item.name, orgName: item.orgName };
+      const managed = cmd.brand === 'R' && item.channel === 'email' && automated.has(item.campaign);
       if (!valid || !usable(item.channel, destination))
-        return { ...item, valid: false, destination: '', subject: '', body: '', approved: '' };
+        return { ...item, ...(managed && {automated:true}), valid: false, destination: '', subject: '', body: '', approved: '' };
+      const proposal = !managed && !approved && byId.get(identity(item));
+      const copy = proposal && personalize(proposal.body, person, cmd.brand);
       return {
         ...item, valid, destination,
+        ...(managed && { automated:true }),
+        ...(proposal && copy && copy.length <= (item.channel === 'invite' ? 200 : 3000)
+          && !/[{}]/.test(copy) && { suggestion:{body:copy,advice:proposal.advice} }),
         subject: item.channel === 'email' ? personalize(subject, person, cmd.brand) : '',
         body: personalize(body, person, cmd.brand),
         approved: ['invite', 'linkedin'].includes(item.channel) ? approved : '',
