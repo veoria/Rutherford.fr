@@ -1,6 +1,6 @@
 // node --import tsx scripts/check-buffer.mjs. Offline, no credential or network access.
 import assert from 'node:assert/strict';
-import { BufferIssue, bufferChannels, readBuffer, scheduleBuffer } from '../lib/crm/buffer.ts';
+import { BufferIssue, inspectBuffer, bufferChannels, readBuffer, scheduleBuffer } from '../lib/crm/buffer.ts';
 
 const calls = [];
 const replies = [];
@@ -289,3 +289,12 @@ assert.equal(replies.length, 0);
 console.log(
   'CRM Buffer offline · company isolation, 6 networks, assets, scheduling, ambiguous outcomes and metrics OK'
 );
+
+process.env.BUFFER_API_KEY = sentinel;
+replies.push({data:{account:{organizations:[{id:'one',name:'Demo'}]}}},
+  {data:{channels:[{id:'channel1',organizationId:'one',name:'Company',service:'twitter',type:'company',isDisconnected:false,isLocked:false,isQueuePaused:false,allowedActions:['scheduleUpdates']}]}}
+);
+assert.deepEqual(await inspectBuffer(), [{id:'channel1',organization:'Demo',name:'Company',type:'company',channel:'x',active:true}]);
+assert.ok(calls.slice(-2).every(call => call.body.query.startsWith('query') && call.url === api && call.auth));
+delete process.env.BUFFER_API_KEY;
+await assert.rejects(inspectBuffer, BufferIssue);

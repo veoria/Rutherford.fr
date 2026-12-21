@@ -375,3 +375,30 @@ export async function readBuffer(brand: Company, channel: SocialChannel, postId:
   }
   return { status: 'published', permalink: permalink(channel, p.externalLink), metrics };
 }
+
+// Read-only inventory for the dual-company administrator. No post data or
+// credentials. Channel selection remains server-side and requires a separate mapping.
+export async function inspectBuffer() {
+  const key = process.env.BUFFER_API_KEY?.trim();
+  if (!key || /\s/.test(key)) throw new BufferIssue('Clé Buffer manquante sur ce déploiement.');
+  const label = z.string().max(250);
+  const orgs = z.object({account:z.object({organizations:z.array(z.object({id,name:label})).max(12)})});
+  const org = orgs.parse(await request(key, {query:'query { account { organizations { id name } } }'}));
+  const result = await Promise.all(org.account.organizations.map(async organization => {
+    const list = z.object({channels:z.array(z.object({
+      id, name:label, service:z.string().max(60), organizationId:id, type:label,
+      isDisconnected:z.boolean(), isLocked:z.boolean(), isQueuePaused:z.boolean(), allowedActions:z.array(label),
+    })).max(150)});
+    const data = list.parse(await request(key, {
+      query:'query Inventory($input: ChannelsInput!) { channels(input:$input) { id name service organizationId type isDisconnected isLocked isQueuePaused allowedActions } }',
+      variables:{input:{organizationId:organization.id}},
+    }));
+    return data.channels.map(c => {
+      if (c.organizationId !== organization.id) throw unavailable();
+      return {id:c.id,organization:organization.name,name:c.name,type:c.type,
+        channel:c.service==='twitter'?'x':c.service,
+        active:!c.isDisconnected && !c.isLocked && !c.isQueuePaused && c.allowedActions.includes('scheduleUpdates')};
+    });
+  }));
+  return result.flat();
+}

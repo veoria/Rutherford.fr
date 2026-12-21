@@ -34,6 +34,35 @@ async function request(brand, body) {
   return response.json();
 }
 
+function BufferCheck({ brand }) {
+  const [inventory, set] = useState(null);
+  const [error, fail] = useState('');
+  const [busy, wait] = useState(false);
+  async function check() {
+    wait(true);
+    fail('');
+    set(null);
+    try { set((await request(brand, { action: 'inspectBuffer' })).inventory); }
+    catch (e) { fail(e.message); }
+    finally { wait(false); }
+  }
+  return (
+    <div>
+      <button className="secondary" disabled={busy} onClick={check}>
+        {busy ? 'Vérification…' : 'Vérifier les comptes Buffer'}
+      </button>
+      {error && <p role="alert">{error}</p>}
+      {inventory && <div role="status">
+        <p>{inventory.length ? 'Comptes accessibles avec cette clé, toutes sociétés confondues. Vérifie chaque compte avant de le rattacher.' : 'La clé fonctionne. Aucun compte social accessible.'}</p>
+        {inventory.map(c => <p key={c.id}>
+          <b>{c.organization} · {Object.hasOwn(networkNames, c.channel) ? networkNames[c.channel] : c.channel} · {c.name}</b>
+          {' · '}{c.type} · {c.active ? 'Actif' : 'À vérifier'} · <code>{c.id}</code>
+        </p>)}
+      </div>}
+    </div>
+  );
+}
+
 function Inspiration({ brand, onPick }) {
   return (
     <section className="mk-ideas">
@@ -371,6 +400,7 @@ function Workspace({ brand, dirtyRef }) {
               Seule l’action « Programmer sur Buffer » transmet une version validée. Les agents ne peuvent pas la
               déclencher. Pour éviter les doublons, vérifie le planning Loomly avant de programmer le même contenu.
             </p>
+            <BufferCheck key={brand} brand={brand} />
             <a target="_blank" rel="noopener noreferrer" href="https://publish.buffer.com/">
               Ouvrir Buffer ↗
             </a>

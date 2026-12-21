@@ -2,7 +2,7 @@ import { getAdminAccess } from '@/lib/admin-access';
 import { sameSiteWrite } from '@/lib/admin-policy';
 import { createSupabaseAdminClient } from '@/lib/supabase/server';
 import { crmScopes, crmArgs, deny, hosted, privateHeaders } from '@/lib/crm/access';
-import { BufferIssue, bufferChannels, readBuffer, scheduleBuffer } from '@/lib/crm/buffer';
+import { BufferIssue, inspectBuffer, bufferChannels, readBuffer, scheduleBuffer } from '@/lib/crm/buffer';
 import { copyFor, permalinkAllowed } from '@/lib/crm/marketing-content';
 import { claimed, lookup, marketingRequest, revenueByPost, socialPosts } from '@/lib/crm/marketing';
 import { salesReport } from '@/lib/crm/sales';
@@ -39,6 +39,11 @@ export async function POST(request: Request) {
       if (!data) throw deny();
       if (data.conflict) throw deny(409);
       return data;
+    }
+    if (cmd.action === 'inspectBuffer') {
+      const inventory = await inspectBuffer();
+      if ((await crmScopes(admin)).join('') !== 'RV') return deny();
+      return json({inventory});
     }
     const channels = bufferChannels(brand);
     if (cmd.action === 'list') {
