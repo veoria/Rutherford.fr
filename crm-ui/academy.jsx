@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { I } from './workspace';
 import './academy.css';
 
-function lessons(veoria) {
+export function lessons(brand, canProspect) {
+  const veoria = brand === 'V';
+  const outlook = brand === 'R' && canProspect;
   const interest = veoria ? 'le contrôle en ligne des étiquettes' : 'le calage couleur en offset';
   return [
     {
@@ -35,7 +37,9 @@ function lessons(veoria) {
       step: 'Dialoguer', title: 'Après acceptation, pose une seule question',
       goal: 'Comprendre la difficulté rencontrée sur la presse avant de proposer une solution.',
       actions: [
-        'Dans le parcours pilote, le rappel apparaît trois jours après la confirmation de l’invitation. Le délai dépend du parcours.',
+        brand === 'R'
+          ? 'Dans le parcours pilote, le rappel apparaît trois jours après la confirmation de l’invitation. Le délai dépend du parcours.'
+          : 'Après confirmation de l’invitation, consulte la date du prochain rappel. Le délai dépend du parcours.',
         'Vérifie sur LinkedIn si la mise en relation est acceptée. Si elle reste en attente, reporte ou arrête le suivi.',
         'Si elle est acceptée, confirme la mise en relation dans le CRM, adapte le message puis envoie-le dans LinkedIn. Confirme ensuite l’envoi.',
       ],
@@ -49,21 +53,30 @@ function lessons(veoria) {
       step: 'Relancer', title: 'Une relance utile, au bon moment',
       goal: 'Apporter un élément nouveau. Une seule relance courte suffit souvent.',
       actions: [
-        'Consulte tes dernières conversations avant de relancer. Sans réponse, attends par exemple cinq jours ouvrés si le parcours le permet. Le pilote LinkedIn se limite à deux étapes.',
-        'Pour une étape e-mail, vérifie la boîte connectée dans Ma journée. Copie l’objet exact et le texte dans Outlook. Adresse le message à une seule personne, sans copie.',
-        'Après l’envoi, confirme-le dans les deux heures. Avec Microsoft 365 connecté, le CRM vérifie périodiquement les réponses à ces e-mails de parcours. Un fil reconnu arrête le suivi pour ce contact.',
+        'Consulte tes dernières conversations avant de relancer. Sans réponse, attends par exemple cinq jours ouvrés si le parcours le permet.',
+        ...(outlook ? [
+          'Pour une étape e-mail, vérifie la boîte connectée dans Ma journée. Copie l’objet exact et le texte dans Outlook. Adresse le message à une seule personne, sans copie.',
+          'Après l’envoi, confirme-le dans les deux heures. Avec Microsoft 365 connecté, le CRM vérifie périodiquement les réponses à ces e-mails de parcours. Un fil reconnu arrête le suivi pour ce contact.',
+        ] : [
+          veoria
+            ? 'La connexion à Google Workspace est prévue pour VEORIA. En attendant, envoie chaque e-mail depuis ta messagerie et confirme l’envoi dans le CRM.'
+            : 'Vérifie les options de messagerie disponibles pour la société et les droits de ton compte. Les envois restent manuels.',
+          'Dès que le contact répond, signale sa réponse dans la tâche active pour arrêter les relances.',
+        ]),
       ],
       label: 'Exemple de relance individuelle',
       example: veoria
         ? 'Bonjour Camille, une courte démonstration du contrôle couleur sur une bobine vous serait-elle utile ? Si ce sujet est déjà couvert, je vous laisse tranquille.'
         : 'Bonjour Camille, si vous avez la référence de la console, je peux vérifier la compatibilité de votre presse. Souhaitez-vous que je vous indique les informations utiles ?',
-      guard: 'Une réponse depuis une autre adresse ou une nouvelle conversation peut échapper au contrôle. Vérifie aussi Outlook et LinkedIn avant chaque relance.',
+      guard: outlook
+        ? 'Une réponse depuis une autre adresse ou une nouvelle conversation peut échapper au contrôle. Vérifie aussi Outlook et LinkedIn avant chaque relance.'
+        : 'Vérifie ta messagerie et LinkedIn avant chaque relance, y compris les réponses depuis une autre adresse.',
     },
     {
       step: 'Conclure', title: 'Savoir quand s’arrêter',
       goal: 'Dès qu’une personne répond, reprends la conversation directement avec elle.',
       actions: [
-        'Pour une réponse LinkedIn, un appel ou un e-mail non détecté, clique sur « Réponse reçue » dans la tâche encore active. Cela met fin au parcours pour ce contact.',
+        'Si le contact a répondu par e-mail, téléphone ou LinkedIn, clique sur « Réponse reçue » dans la tâche encore active. Cela met fin au parcours pour ce contact.',
         'Si la personne est intéressée, conviens d’une prochaine action et d’une date. Si elle demande à être recontactée plus tard, respecte ce délai.',
         'En cas de refus, arrête la prospection et signale toute demande de retrait à l’administrateur pour mettre à jour les autres listes.',
       ],
@@ -76,20 +89,24 @@ function lessons(veoria) {
   ];
 }
 
-const situations = [
+const situations = (brand, canProspect) => [
   ['Invitation en attente', 'Reporte la tâche avec « Demain » ou arrête le suivi. Attends l’acceptation pour envoyer un message LinkedIn.'],
   ['Réponse LinkedIn', 'Choisis « Réponse reçue » sur la tâche active. Les réponses LinkedIn ne remontent pas automatiquement.'],
-  ['Réponse dans Outlook', 'Vérifie si le suivi est déjà arrêté. Si la tâche reste active, signale la réponse manuellement avant toute nouvelle relance.'],
+  brand === 'R' && canProspect
+    ? ['Réponse dans Outlook', 'Vérifie si le suivi est déjà arrêté. Si la tâche reste active, signale la réponse manuellement avant toute nouvelle relance.']
+    : ['Réponse par e-mail', brand === 'V'
+      ? 'Google Workspace est prévu pour VEORIA. Les envois restent manuels. Signale la réponse dans le CRM pour arrêter les relances.'
+      : 'Vérifie le suivi dans la société concernée. Si la tâche reste active, signale la réponse manuellement.'],
   ['Absence automatique', 'Note la date de retour et reporte la prise de contact. Un message d’absence ne traduit pas un intérêt commercial.'],
   ['Refus ou retrait', 'Arrête les sollicitations. Signale la demande de retrait à l’administrateur pour exclure le contact des autres listes concernées.'],
 ];
 
 export function Academy({ brand, go, pages }) {
   const [index, select] = useState(0);
-  const items = lessons(brand === 'V');
-  const current = items[index];
   const canDay = !pages || pages.includes('day');
   const canContact = !pages || pages.includes('contacts');
+  const items = lessons(brand, canDay && canContact);
+  const current = items[index];
   return (
     <div className="academy">
       <header className="ac-top">
@@ -131,7 +148,7 @@ export function Academy({ brand, go, pages }) {
       </section>
       <section className="panel ac-faq">
         <h2>Que faire si…</h2>
-        {situations.map(([label, explanation]) => <details key={label}>
+        {situations(brand, canDay && canContact).map(([label, explanation]) => <details key={label}>
           <summary>{label}<I n="down" z={16}/></summary><p>{explanation}</p>
         </details>)}
       </section>

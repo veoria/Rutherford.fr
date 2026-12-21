@@ -69,9 +69,10 @@ function Review({ item, locked, onAction }) {
   );
 }
 
-function ManualStep({ item, locked, onAction, sender }) {
+export function ManualStep({ item, locked, onAction, sender, outlook }) {
   const [notice, setNotice] = useState('');
   const email = item.channel === 'email';
+  const useOutlook = email && item.brand === 'R' && outlook && !locked;
   const call = item.channel === 'call';
   const text = email || call ? item.body : item.approved;
   const invalid = incomplete(text) || (email && incomplete(item.subject));
@@ -105,7 +106,7 @@ function ManualStep({ item, locked, onAction, sender }) {
             <button type="button" className="day-btn" disabled={locked} onClick={() => copy(text)}>
               Copier le texte
             </button>
-            {email && !locked && (
+            {useOutlook && (
               <a className="day-link" href="https://outlook.office.com/mail/" target="_blank"
                 rel="noopener noreferrer" referrerPolicy="no-referrer">
                 Ouvrir Outlook <Icon name="arrow" size={13} />
@@ -118,7 +119,7 @@ function ManualStep({ item, locked, onAction, sender }) {
               {call
                 ? 'Confirme une fois l’appel passé.'
                 : email
-                  ? sender
+                  ? useOutlook && sender
                     ? <>Envoie depuis <strong>{sender}</strong> à ce seul destinataire, garde l’objet exact et confirme ici dans les deux heures pour suivre les réponses.</>
                     : 'Vérifie le compte et le destinataire, envoie dans ta messagerie puis confirme ici. Signale les réponses dans le CRM.'
                   : 'Envoie le texte sur LinkedIn puis confirme ici.'}
@@ -139,7 +140,7 @@ function ManualStep({ item, locked, onAction, sender }) {
   );
 }
 
-export function AcquisitionCard({ item, preview, busy, onAction, sender }) {
+export function AcquisitionCard({ item, preview, busy, onAction, sender, outlook }) {
   // Keep the draft and connection check when the user collapses the card.
   const [expanded, toggle] = useState(null);
   const detail = useId();
@@ -231,7 +232,7 @@ export function AcquisitionCard({ item, preview, busy, onAction, sender }) {
           <div className="day-draft">
             {review
               ? <Review key={item.body} {...{ item, locked, onAction }} />
-              : <ManualStep {...{ item, locked, onAction, sender }} />}
+              : <ManualStep {...{ item, locked, onAction, sender, outlook }} />}
           </div>
         </section>
       )}

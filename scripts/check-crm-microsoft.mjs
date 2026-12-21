@@ -11,6 +11,10 @@ const bundle = await build({
     export * from './lib/crm/microsoft';`},
   platform:'node', format:'cjs', write:false, bundle:true,
   plugins:[{name:'synthetic',setup(b){
+    b.onResolve({filter:/^@vercel\/oidc$/},()=>({path:'oidc',namespace:'federation'}));
+    b.onLoad({filter:/.*/,namespace:'federation'},()=>({
+      contents:'export const getVercelOidcToken=async options=>globalThis.assertion(options);'
+    }));
     b.onResolve({filter:/\/(?:admin-access|supabase\/server)$/},args=>({path:args.path,namespace:'mock'}));
     b.onLoad({filter:/.*/,namespace:'mock'},()=>({
       contents:'export const getAdminAccess=async()=>globalThis.identity;export const createSupabaseAdminClient=()=>globalThis.mockDB;'
@@ -20,20 +24,28 @@ const bundle = await build({
 const api = {};
 new Function('require','module',bundle.outputFiles[0].text)(createRequire(import.meta.url),api);
 const { POST,GET,cron,microsoftSettings,seal,unseal } = api.exports;
-const email = 'person@example.test', account=randomUUID(), brand='V', user=randomUUID(), session=randomUUID();
+const email = 'person@example.test', account=randomUUID(), brand='R', user=randomUUID(), session=randomUUID();
 globalThis.identity={userId:user, sessionId:session, email, ok:true, canManage:false};
 const tenant=randomUUID(), client=randomUUID();
-const userEnv = { VERCEL_ENV:'production',CRON_SECRET:'fixture',CRM_M365_CLIENT_SECRET:'fixture-secret',
+const userEnv = { VERCEL_ENV:'production',CRON_SECRET:'fixture',
   CRM_M365_CLIENT_ID:client, CRM_M365_TENANT_ID:tenant, CRM_M365_KEY:randomBytes(32).toString('hex') };
 Object.assign(process.env,userEnv);
 const settings = microsoftSettings();
 assert.ok(settings);
+assert.equal(microsoftSettings({...userEnv,VERCEL_ENV:'preview'}),null);
+assert.equal(microsoftSettings({...userEnv,CRM_M365_TENANT_ID:'',MSGRAPH_TENANT_ID:tenant}),null);
+assert.throws(()=>api.exports.beginMicrosoft(settings,user,session,'V'));
+globalThis.assertion=({audience,signal})=>{
+  assert.equal(audience,'api://AzureADTokenExchange');
+  assert.ok(signal);
+  return 'fixture-assertion';
+};
 assert.equal(microsoftSettings({...userEnv,MSGRAPH_CLIENT_ID:client}),null);
 assert.equal(microsoftSettings({...userEnv,CRM_M365_KEY:'invalid'}),null);
 const owner={user,brand,email,account};
 const token=seal(settings,'sample',owner);
 assert.equal(unseal(settings,token,owner),'sample');
-for (const patch of [{brand:'R'},{account:randomUUID()},{user:randomUUID()},{email:'other@example.test'}])
+for (const patch of [{brand:'V'},{account:randomUUID()},{user:randomUUID()},{email:'other@example.test'}])
   assert.throws(()=>unseal(settings,token,{...owner,...patch}));
 assert.throws(()=>unseal(settings,token));
 const origin='https://rutherford.fr';
@@ -67,6 +79,9 @@ globalThis.fetch=async (input,init)=>{
   assert.equal(init.redirect,'error');
   const url=new URL(input);
   if(url.hostname==='login.microsoftonline.com'){
+    assert.equal(init.body.has('client_secret'),false);
+    assert.equal(init.body.get('client_assertion'),'fixture-assertion');
+    assert.equal(init.body.get('client_assertion_type'),'urn:ietf:params:oauth:client-assertion-type:jwt-bearer');
     assert.equal(url.pathname,'/'+tenant+'/oauth2/v2.0/token');
     if(init.body.has('code')){
       assert.equal(createHash('sha256').update(init.body.get('code_verifier')).digest('base64url'),challenge);
@@ -87,7 +102,8 @@ globalThis.fetch=async (input,init)=>{
 assert.equal((await post('status',{}, {origin:'https://example.test'})).status,403);
 assert.equal((await post('start',{id:user})).status,400);
 assert.equal((await post('connect')).status,400);
-assert.equal((await post('start',{brand:'R'})).status,403);
+for (const action of ['start','status','disconnect'])
+  assert.equal((await post(action,{brand:'V'})).status,400);
 assert.equal((await run('other')).status,401);
 const start=async()=>{
   const resp=await post('start');
@@ -95,7 +111,7 @@ const start=async()=>{
   assert.match(cookie,/HttpOnly; Secure; SameSite=Lax/);
   const auth=new URL((await resp.json()).url);
   assert.equal(auth.searchParams.get('redirect_uri'),base+'/callback');
-  assert.doesNotMatch(auth.href,/fixture-secret|Mail\.Send/);
+  assert.doesNotMatch(auth.href,/fixture-assertion|Mail\.Send/);
   if(profileOnly) assert.equal(auth.searchParams.get('scope'),'https://graph.microsoft.com/User.Read');
   challenge=auth.searchParams.get('code_challenge');
   return (extra='')=>GET(new Request(base+'/callback?code=example&state='+auth.searchParams.get('state')+extra,
@@ -103,6 +119,7 @@ const start=async()=>{
 };
 const login=await start();
 assert.equal((await login('&state=repeated')).status,400);
+assert.match((await login('&company=V')).headers.get('location'),/outlook=failed&company=R/);
 globalThis.identity.sessionId=randomUUID();
 assert.equal((await login()).status,400);
 globalThis.identity.sessionId=session;
@@ -111,7 +128,7 @@ graphEmail='other@example.test';
 assert.match((await login()).headers.get('location'),/outlook=mismatch/);
 assert.equal(box,null);
 graphEmail=email;
-assert.equal((await (await start())()).headers.get('location'),origin+'/account/crm?outlook=connected&company=V#day');
+assert.equal((await (await start())()).headers.get('location'),origin+'/account/crm?outlook=connected&company=R#day');
 assert.equal(unseal(settings,box.token,owner),'fixture-refresh');
 assert.doesNotMatch(await (await post('status')).text(),/fixture|v1\./);
 assert.equal((await run()).status,204);
@@ -126,7 +143,7 @@ for(mode of ['busy','denied','revoked']){
 assert.equal((await (await post('disconnect')).json()).connected,false);
 profileOnly=true;
 mode='ok';
-assert.equal((await (await start())()).headers.get('location'),origin+'/account/crm?outlook=connected&company=V#day');
+assert.equal((await (await start())()).headers.get('location'),origin+'/account/crm?outlook=connected&company=R#day');
 assert.equal(box.account,account);
 assert.ok(!('token' in box));
 console.log('CRM Microsoft 365 — OAuth, isolation, replay guards, Graph matching, rotation and revocation OK');

@@ -10,7 +10,7 @@ const vars = z.object({
   country: z.string(), reseller: z.string(), distributor: z.string(),
 });
 const mailbox = z.object({
-  user: z.uuid(), brand: z.enum(['R','V']), email: z.string().email(),
+  user: z.uuid(), brand: z.literal('R'), email: z.string().email(),
   account: z.guid(), consentedAt: z.iso.datetime({ offset: true }), lease: z.uuid(), token: z.string().max(32000),
   items: z.array(z.object({
     campaign: z.uuid(), person: z.number().int().positive(),

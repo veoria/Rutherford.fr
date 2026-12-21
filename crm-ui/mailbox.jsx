@@ -3,7 +3,7 @@ import { Icon } from '../components/reseller-print';
 import { mailboxRequest, mailboxReturn } from './mailbox.mjs';
 import './mailbox.css';
 
-const companies = { R: 'Rutherford', V: 'VEORIA' };
+const company = 'Rutherford';
 const stamp = new Intl.DateTimeFormat('fr-FR', {
   day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris',
 });
@@ -20,7 +20,7 @@ export function useMailbox(brand) {
   const [notice, notify] = useState(() => brand && mailboxReturn([brand], false)?.result);
   const pending = useRef(null);
   const run = useCallback(async (action) => {
-    if (!brand || pending.current) return;
+    if (brand !== 'R' || pending.current) return;
     const controller = new AbortController();
     pending.current = controller;
     setBusy(action);
@@ -51,7 +51,7 @@ export function useMailbox(brand) {
     }
   }, [brand]);
   useEffect(() => {
-    if (!brand) return;
+    if (brand !== 'R') return;
     if (mailboxReturn([brand], false)) {
       const url = new URL(location.href);
       url.searchParams.delete('company');
@@ -69,7 +69,7 @@ export function useMailbox(brand) {
       pending.current = null;
     };
   }, [brand, run]);
-  const active = data?.configured && data.connected && !data.needsReconnect;
+  const active = brand === 'R' && data?.configured && data.connected && !data.needsReconnect;
   return { brand, active, data, error, busy, notice, run };
 }
 
@@ -77,7 +77,7 @@ export function MailboxPanel({ mailbox }) {
   const { brand, active, data, busy, notice, error, run } = mailbox;
   const [expanded, expand] = useState(false);
   const id = useId();
-  const company = companies[brand];
+  if (brand !== 'R') return null;
   const canRemove = data?.connected || data?.needsReconnect;
   const state = !data ? (error ? 'À vérifier' : 'Vérification…')
     : !data.configured ? 'Configuration en attente'

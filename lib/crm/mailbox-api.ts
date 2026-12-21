@@ -12,7 +12,7 @@ const status = z.strictObject({
   profileOnly: z.boolean().default(false), email: z.string().email(), connected: z.boolean(), needsReconnect: z.boolean(),
   checkedAt: z.iso.datetime({ offset: true }).nullable(),
 });
-const command = z.strictObject({ action: z.enum(['start', 'disconnect', 'status']), brand: z.enum(['R','V']) });
+const command = z.strictObject({ action: z.enum(['start', 'disconnect', 'status']), brand: z.literal('R') });
 
 async function mailbox(user: Manager, request: Record<string, unknown>) {
   const { data, error } = await createSupabaseAdminClient().rpc('team_crm_mailbox', { ...crmArgs(user), request });
@@ -77,6 +77,7 @@ export async function mailboxCallback(req: Request) {
     const location = 'https://rutherford.fr' + path + '?outlook=' + outcome + '&company=' + brand + '#day';
     return new Response(null, { status: 303, headers: { ...privateHeaders, Location: location, 'Set-Cookie': cookie('') } });
   };
+  if (params.has('company') || params.has('brand')) return finish('failed');
   if (params.has('error')) return finish(params.get('error') === 'access_denied' ? 'denied' : 'failed');
   const code = params.get('code');
   if (!code || code.length > 16000 || params.getAll('code').length !== 1) return finish('failed');
