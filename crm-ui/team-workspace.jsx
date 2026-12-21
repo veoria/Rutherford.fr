@@ -307,7 +307,8 @@ function Workspace({ me, lock }) {
         }
       >
         {page === 'academy' ? (
-          <Academy key={b} brand={b} go={go} pages={pages} />
+          <Academy key={b} brand={b} go={go} pages={pages} chat={chat} preview={preview}
+            drafts={me[b].permissions.includes('drafts')} />
         ) : (
           <Company key={b + ':' + refresh} {...{ account, lock, stack, close, back }} />
         )}

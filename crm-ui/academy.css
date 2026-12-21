@@ -88,3 +88,59 @@
   .ac-cover h2 {max-width: 90%}
   .ac-dots {width: 46%; right: -18%; bottom: -30%; opacity: .48}
 }
+
+.academy > .rr-switch {width: min(100%, 500px); background: #e9edf6; border-radius: 13px;}
+.academy > .rr-switch button {white-space: normal; font-size: 14px; padding: 8px; min-height: 42px; font-weight: 640}
+.academy > .rr-switch i {border-radius: 10px}
+.ac-module {padding: clamp(18px, 3.2cqi, 42px); line-height: 1.55}
+.ac-module h3 {font-size: clamp(17px, 2cqi, 22px); line-height: 1.25; letter-spacing: -.035em; margin-bottom: 7px}
+.ac-module p {color: #48566f; max-width: 76ch}
+.ac-intro {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(18px, 4cqi, 50px)}
+.ac-intro article {border-left: 3px solid var(--ecg-C); padding-left: 16px}
+.ac-intro article + article {border-color: var(--ecg-M)}
+.ac-model,.ac-access,.ac-prompts,.ac-admin {padding-top: 24px; margin-top: 26px; border-top: 1px solid var(--line)}
+.ac-model {display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px}
+.ac-model label {display: grid; gap: 4px; font-size: 12px; font-weight: 620; color: #48566f; min-width: 0}
+.ac-model select {font-size: 14px; min-height: 42px; border-radius: 9px; border: 1px solid #cdd4e4; color: var(--ink); padding: 8px 12px}
+.ac-choice {display: flex; gap: 8px; flex-wrap: wrap; margin-block: 18px 22px}
+.ac-choice button {border-radius: 22px; background: #f0f3f9; color: #34425a; font-size: 13px; font-weight: 600; min-height: 42px; padding: 8px 15px; text-align: center}
+.ac-choice button:hover {background: #e0e8fc}
+.ac-choice button[aria-pressed=true] {background: #213dc1; color: white}
+.ac-timeline {display: flex; padding: 0; margin: 0 0 23px; list-style: none}
+.ac-timeline li {flex: 1; position: relative; font-size: 13px; color: #505d76; padding-right: 14px; --tone: var(--ink)}
+.ac-timeline li + li {--tone: var(--ecg-C)}
+.ac-timeline li:nth-child(3) {--tone: var(--ecg-M)}
+.ac-timeline span {font-weight: 680; display: block; color: var(--ink); margin-bottom: 29px; font-variant-numeric: tabular-nums}
+.ac-timeline li::before, .ac-timeline li:not(:last-child)::after {content: ""; position: absolute; top: 36px; left: 0}
+.ac-timeline li::before {width: 12px; height: 12px; border-radius: 50%; background: var(--tone); transform: translateY(-50%); box-shadow: 0 0 0 5px white; z-index: 1}
+.ac-timeline li:not(:last-child)::after {width: 100%; border-top: 2px dashed #c3ccde}
+.ac-timeline b {font-size: 16px; display: block; color: var(--ink); margin-bottom: 3px}
+.ac-timeline li[data-stopped=true] {--tone: #9daac0}
+.ac-timeline li[data-stopped=true] b {color: #657187; text-decoration: line-through}
+.ac-outcome {background: #ecf3ff; border-radius: 14px; padding: 18px 22px; color: #173c96}
+.ac-outcome h3 {font-size: 17px}
+.ac-outcome[data-reply=true] {background: #e7f7ef; color: #116141}
+.ac-module .ac-rule {margin-top: 16px; font-size: 13px}
+.ac-admin summary {cursor: pointer; font-weight: 620}
+.ac-admin p, .ac-access p+p {margin-top: 10px}
+.ac-reference details + details {margin-top: 16px}
+.ac-reference code {font-size: .95em; color: #2148cf}
+.ac-prompts article {background: #f4f7fc; border-radius: 12px; padding: 16px 18px; margin-top: 14px}
+.ac-prompts h4 {font-weight: 650; color: #253e84; font-size: 14px; text-transform: none; letter-spacing: normal; margin: 0 0 6px}
+.ac-prompts .secondary,.ac-access .secondary {margin-top: 12px; display: inline-flex; gap: 8px; align-items: center; min-height: 40px; text-decoration: none}
+.ac-prompts span[role=status] {font-size: 13px; margin-left: 10px; color: #294779}
+@container academy (max-width: 660px) {
+  .ac-intro {grid-template-columns: 1fr}
+  .ac-model label {width: 100%}
+  .ac-choice {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr))}
+  .ac-choice button {border-radius: 11px; padding: 8px; font-size: 12px}
+  .ac-timeline {display: grid; gap: 0; margin-left: 3px}
+  .ac-timeline li {padding: 0 0 16px 26px}
+  .ac-timeline li:last-child {padding-bottom: 0}
+  .ac-timeline span {margin: 0}
+  .ac-timeline li::before {top: 10px}
+  .ac-timeline li:not(:last-child)::after {height: 100%; width: 0; top: 10px; left: 5px; border-top: 0; border-left: 2px dashed #c3ccde}
+  .ac-outcome {padding: 16px}
+  .academy > .rr-switch button {font-size: 12px; padding-inline: 5px; flex: 1}
+  .academy > .rr-switch button:last-child {flex: 1.4}
+}

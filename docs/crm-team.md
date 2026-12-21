@@ -8,13 +8,31 @@ Pour connecter ChatGPT, ouvrir [Rutherford CRM · Équipe](https://chatgpt.com/p
 
 ## Ma journée et Vue d’ensemble
 
-Le droit **Suivi commercial** active [Ma journée](https://rutherford.fr/account/crm#day) pour chaque société autorisée. Les suggestions commerciales et réseau utilisent les mêmes règles que dans l’administration. Une Console Validation ou une référence de commande ne contribue aux suggestions qu’avec le droit correspondant. Les actions de campagne, les notes et les brouillons de relance restent réservés à l’administration.
+Le droit **Suivi commercial** active [Ma journée](https://rutherford.fr/account/crm#day) pour chaque société autorisée. Les suggestions commerciales et réseau utilisent les mêmes règles que dans l’administration. Une Console Validation ou une référence de commande ne contribue aux suggestions qu’avec le droit correspondant. Avec **Suivi commercial** et **Contacts**, tu vois aussi les actions de campagne qui te sont attribuées lorsqu’elles arrivent à échéance. L’administration configure les parcours et attribue les étapes.
 
 **Demain**, **Terminer** et **Rouvrir** classent uniquement les actions de la personne connectée. Le report expire le lendemain, à l’heure de Paris. Une mise à jour de la date, de l’étape ou du statut de l’affaire réinitialise son classement. Dans l’aperçu administrateur, ces boutons restent désactivés.
 
 **Vue d’ensemble** compare les chiffres depuis le début de l’année jusqu’à la date de synchronisation avec la même période de l’année précédente. Pour une année passée, la comparaison porte sur les deux années entières. Le taux de gain correspond aux affaires gagnées divisées par les affaires gagnées et perdues selon leur date de clôture. L’équipe voit le nombre d’affaires encore ouvertes parmi celles créées sur la période et un graphique des gains en nombre d’affaires. Les montants restent réservés à l’administration.
 
 **Comptes communs** exige le droit **Suivi commercial** dans les deux sociétés. Le rapprochement se fait par identifiant d’organisation. Les dossiers affichés restent ceux de la société choisie. Le bloc **Activité technique** suit le droit **Technique** sur Rutherford.
+
+## Academy et prospection
+
+Dans [Academy](https://rutherford.fr/account/crm#academy), choisis **Parcours** pour simuler un échange. L’exercice reprend les modèles de l’éditeur de campagnes et utilise un contact fictif. Il n’accède à aucune boîte et ne crée aucune tâche.
+
+| Modèle | Première action | Suite si le contact ne répond pas |
+| --- | --- | --- |
+| Conversation LinkedIn | Invitation | Trois jours après confirmation, vérifier l’acceptation avant d’écrire. |
+| Prise de contact | E-mail | Deux jours après confirmation, inviter sur LinkedIn. Quatre jours après confirmation de l’invitation, relancer par e-mail. |
+| Suivi client | E-mail | Cinq jours après confirmation, appeler le client. |
+
+Ce sont les délais proposés par défaut. La campagne choisie peut prévoir d’autres délais. Dans **Pas à pas**, retrouve des exemples de formulation. Valider le texte LinkedIn l’enregistre dans le CRM. Envoie-le dans LinkedIn, puis confirme l’envoi dans le CRM pour démarrer le délai suivant.
+
+Chez Rutherford, connecte Microsoft 365 avant l’envoi. Garde la même boîte et l’objet exact, un seul destinataire, aucune copie. Confirme dans les deux heures. Le CRM vérifie toutes les dix minutes les réponses aux e-mails de parcours éligibles. Une réponse reconnue dans le fil arrête les prochaines étapes pour ce contact dans cette campagne. Pour une réponse par un autre canal, une réponse non reconnue ou un parcours VEORIA, choisis **Réponse reçue** sur la tâche active. Si elle n’est plus visible, préviens le responsable. Vérifie toujours les derniers échanges avant une relance.
+
+**ChatGPT et agents** présente la connexion individuelle et des exemples adaptés aux modules autorisés. Le connecteur Équipe fournit trois outils. `my_access` précise les accès et `search_crm` recherche un module par société. Seul `create_marketing_draft` écrit dans le CRM, sur demande explicite et avec les deux droits marketing requis. Il crée un brouillon de publication sociale. Une invitation proposée dans la conversation reste à relire et à saisir dans la tâche. Ce connecteur ne lit ni les tâches ni les boîtes de messagerie.
+
+Les échéances et les suggestions sont calculées par le CRM. Un [agent de l’espace professionnel](https://help.openai.com/en/articles/20001143-chatgpt-workspace-agents-for-enterprise-and-business) pourrait contribuer à une préparation de rendez-vous avec un compte individuel. Aucune automatisation ChatGPT n’est nécessaire au parcours actuel.
 
 ## Vérifier la vue d’un collaborateur
 

@@ -1,3 +1,4 @@
+import { models } from './campaign-models.mjs';
 import { useState, useEffect, useRef } from 'react';
 import { Sequence, personalize, linkedInStep, sharedField } from './sequence';
 import { DealNumber, dealRoleChoices, partyOptions } from './contacts';
@@ -69,71 +70,6 @@ const stamp = (t) =>
 const safeLink = (s) => /^https:\/\/www\.linkedin\.com\/in\/[a-z0-9][a-z0-9-]{0,99}$/i.test(s || '');
 const profile = (p) => (safeLink(p?.linkedin) ? p.linkedin : null);
 const emptyStep = { channel: 'email', delay: 0, subject: '', body: '' };
-function models(b) {
-  const topic = b === 'R' ? 'le suivi de la couleur sur presse' : 'vos projets d’impression';
-  const intro = {
-    channel: 'email',
-    delay: 0,
-    subject: 'Un échange avec {{organisation}}',
-    body:
-      'Bonjour {{prenom}},\n\nQui s’occupe de ' +
-      topic +
-      ' chez {{organisation}} ? J’aimerais comprendre vos priorités et les points qui vous font perdre du temps.\n\nAuriez-vous un créneau pour en parler cette semaine ?\n\nL’équipe {{societe}}',
-  };
-  const invite = {
-    channel: 'invite',
-    delay: 2,
-    subject: '',
-    body:
-      'Bonjour {{prenom}}, je travaille chez {{societe}}. J’aimerais échanger avec vous sur ' +
-      topic +
-      ' chez {{organisation}}.',
-  };
-  const message = {
-    channel: 'linkedin',
-    delay: 3,
-    subject: '',
-    body: 'Bonjour {{prenom}}, merci pour la mise en relation. Sur quel sujet votre équipe souhaite-t-elle progresser en priorité cette année ?',
-  };
-  const follow = {
-    channel: 'email',
-    delay: 4,
-    subject: 'Reprendre contact avec {{organisation}}',
-    body:
-      'Bonjour {{prenom}},\n\nJe reviens vers vous au sujet de ' +
-      topic +
-      '. Est-ce le bon moment pour en discuter ou préférez-vous que je vous recontacte plus tard ?\n\nL’équipe {{societe}}',
-  };
-  return [
-    {
-      title: 'Prise de contact',
-      info: 'Un e-mail, une invitation, puis une relance.',
-      steps: [intro, invite, follow],
-    },
-    {
-      title: 'Conversation LinkedIn',
-      info: 'Inviter puis écrire après acceptation.',
-      steps: [{ ...invite, delay: 0 }, message],
-    },
-    {
-      title: 'Suivi client',
-      info: 'Faire un point par e-mail puis appeler.',
-      steps: [
-        {
-          ...intro,
-          subject: 'Un point avec votre équipe',
-          body: 'Bonjour {{prenom}},\n\nComment se passe la production chez {{organisation}} ? Avez-vous rencontré un point sur lequel nous pourrions vous aider ?\n\nL’équipe {{societe}}',
-        },
-        {
-          channel: 'call',
-          delay: 5,
-          subject: '',
-          body: 'Demander à {{prenom}} ce qui pourrait être amélioré et convenir de la prochaine étape.',
-        },
-      ],
-    },
-  ];
-}
 async function request(data, path = 'campaigns', signal) {
   const r = await fetch('/admin/crm/' + path, {
     method: 'POST',
