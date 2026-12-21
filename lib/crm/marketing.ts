@@ -35,6 +35,7 @@ const current = { ...ref, revision: z.number().int().positive() };
 const confirm = z.literal(true);
 export const marketingRequest = z.discriminatedUnion('action', [
   z.strictObject({ ...scope, action: z.literal('list') }),
+  z.strictObject({ ...scope, action: z.literal('inspectBuffer') }),
   z.strictObject({ ...ref, action: z.literal('create'), content: socialContent }),
   z.strictObject({ ...current, action: z.literal('save'), content: socialContent }),
   z.strictObject({ ...current, action: z.literal('approve'), confirm }),
