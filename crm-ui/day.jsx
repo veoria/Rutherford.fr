@@ -334,6 +334,11 @@ function DayView({ tasks, brand, preview, showCampaigns, canProspect = true, ...
           <div className="day-date">{dateFormat.format(new Date())}</div>
           <h1>Ma journée</h1>
           <p>{tab ? props.intro : 'Les étapes de campagne qui attendent ton intervention.'}</p>
+          {!preview && (
+            <a className="day-guide" href="#academy">
+              Guide de prospection <Icon name="next" size={14} />
+            </a>
+          )}
         </div>
         <ViewSwitch labels={['Mes actions', 'Suggestions']} active={tab} onChange={select} />
       </section>

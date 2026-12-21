@@ -7,6 +7,7 @@ import './styles.css';
 import './organisation-social.css';
 import { SalesOverview } from './sales-overview';
 import { Day } from './day';
+import { mailboxReturn } from './mailbox.mjs';
 import { DealParties } from './deal-parties';
 import { OrderLinks } from './order-links';
 import { Archives } from './archives';
@@ -20,6 +21,7 @@ import { Campaigns } from './campaigns';
 import { Marketing } from './marketing';
 import { TeamPermissions } from './team-permissions';
 import { Ideas } from './ideas';
+import { Academy } from './academy';
 import { ownerRequest } from './owner-request';
 import { Contacts, OrgContacts } from './contacts';
 import { ctx, useApp, brands, stages, status, qual, titles, I, fmt, money, sum, date, norm, hit, fr, newest, Avatar, B, Select, Empty, Badge, Field, Pager, Head, Pairs, SheetFrame, CrmFrame, createViews } from './workspace';
@@ -836,7 +838,7 @@ function render(DATA) {
     const [page, P] = useState('home'),
       [reseller, pickReseller] = useState(0),
       [networkVisit, enterNetwork] = useState(0),
-      [b, Bs] = useState(scopes[0]),
+      [b, Bs] = useState(() => mailboxReturn(scopes, false)?.brand || scopes[0]),
       [contactOrg, setContactOrg] = useState(null),
       [contactStart, setContactStart] = useState(null),
       [previewMember, setPreviewMember] = useState(null),
@@ -889,7 +891,7 @@ function render(DATA) {
       } else if (k === 'traces') {
         history.replaceState(null, '', '#traces');
         Bs('R');
-      } else if (['marketing','permissions','ideas','day','campaigns'].includes(k) || /^#(revendeur-|resellers$|traces$|marketing$|permissions$|ideas$|day$|campaigns$)/.test(location.hash)) {
+      } else if (['marketing','permissions','ideas','academy','day','campaigns'].includes(k) || /^#(revendeur-|resellers$|traces$|marketing$|permissions$|ideas$|academy$|day$|campaigns$)/.test(location.hash)) {
         history.replaceState(null, '', '#' + k);
       }
       if (['sales','networks'].includes(k)) enterNetwork((n) => n + 1);
@@ -1000,7 +1002,7 @@ function render(DATA) {
             <h4>Qualité des données</h4>
             {archivesAllowed && b !== 'V' && nav('traces')}
             {nav('audit')}
-            {archivesAllowed && <><h4>Équipe</h4>{nav('ideas')}{nav('permissions')}</>}
+            {archivesAllowed && <><h4>Équipe</h4>{nav('academy')}{nav('ideas')}{nav('permissions')}</>}
           </>}
           sideFooter={
             <button onClick={() => open({ infoPage: true })}>
@@ -1014,6 +1016,8 @@ function render(DATA) {
           }>
             {page === 'home' ? (
               <SalesOverview {...{ iso, views, year, Y, c, C }} rows={dataFor(b)} shared={dual ? shared : null} />
+            ) : page === 'academy' ? (
+              <Academy key={b} brand={b} go={go} />
             ) : page === 'day' ? (
               <Day
                 brand={b}

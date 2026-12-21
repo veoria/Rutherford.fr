@@ -1,0 +1,141 @@
+import { useState } from 'react';
+import { I } from './workspace';
+import './academy.css';
+
+function lessons(veoria) {
+  const interest = veoria ? 'le contrôle en ligne des étiquettes' : 'le calage couleur en offset';
+  return [
+    {
+      step: 'Qualifier', title: 'Qui est le bon interlocuteur ?',
+      goal: 'Trouver un sujet concret et la bonne personne avant d’écrire.',
+      actions: [
+        'Choisis la société pour laquelle tu prospectes. Cherche le contact dans le CRM et vérifie son employeur, sa fonction et son profil LinkedIn.',
+        'Regarde les affaires, le support et les échanges récents disponibles. Si un collègue suit déjà le dossier, coordonne-toi avec lui.',
+        'Distingue le distributeur, le revendeur et l’imprimeur qui utilise la machine. Si le rôle reste incertain, pose une question ouverte.',
+      ],
+      label: 'Exemple de qualification',
+      example: veoria
+        ? 'Une imprimerie d’étiquettes souhaite réduire les défauts de teinte. Cherche qui pilote le contrôle qualité sur la ligne concernée.'
+        : 'Une presse a fait l’objet d’une Console Validation. Vérifie qui l’exploite aujourd’hui et si le revendeur a déjà fait une offre.',
+      guard: 'En cas de doute sur l’identité, les préférences de contact ou le droit d’utiliser le canal, suspends la prise de contact.',
+    },
+    {
+      step: 'Inviter', title: 'Une invitation qui donne envie de répondre',
+      goal: 'Présente-toi en une phrase et propose un échange sur un sujet précis.',
+      actions: [
+        'Ouvre Ma journée puis Mes actions. Vérifie le profil avant de valider la note. Adapte le prénom, la langue et le contexte.',
+        'Clique sur « Valider l’invitation ». Copie le texte et envoie l’invitation toi-même sur LinkedIn.',
+        'Reviens ensuite dans le CRM et clique sur « Confirmer l’envoi effectué ». Le délai de l’étape suivante commence à cet instant.',
+      ],
+      label: 'Exemple d’invitation LinkedIn',
+      example: 'Bonjour Camille, je travaille chez ' + (veoria ? 'VEORIA' : 'Rutherford') + '. J’aimerais échanger avec vous sur ' + interest + '. Seriez-vous disponible pour en discuter ici ?',
+      guard: 'Si une invitation est déjà en attente, évite le doublon. Le bouton « Demain » reporte la tâche sans envoyer de message.',
+    },
+    {
+      step: 'Dialoguer', title: 'Après acceptation, pose une seule question',
+      goal: 'Comprendre la difficulté rencontrée sur la presse avant de proposer une solution.',
+      actions: [
+        'Dans le parcours pilote, le rappel apparaît trois jours après la confirmation de l’invitation. Le délai dépend du parcours.',
+        'Vérifie sur LinkedIn si la mise en relation est acceptée. Si elle reste en attente, reporte ou arrête le suivi.',
+        'Si elle est acceptée, confirme la mise en relation dans le CRM, adapte le message puis envoie-le dans LinkedIn. Confirme ensuite l’envoi.',
+      ],
+      label: 'Exemple de premier message',
+      example: veoria
+        ? 'Merci pour la mise en relation, Camille. Sur vos lignes d’étiquettes, comment repérez-vous une dérive de couleur en cours de tirage ?'
+        : 'Merci pour la mise en relation, Camille. Sur vos presses, qu’est-ce qui prend le plus de temps, atteindre la bonne couleur au calage ou la maintenir pendant le tirage ?',
+      guard: 'Une acceptation LinkedIn ne vaut pas inscription à une liste d’emailing. Vérifie les préférences du contact avant de changer de canal.',
+    },
+    {
+      step: 'Relancer', title: 'Une relance utile, au bon moment',
+      goal: 'Apporter un élément nouveau. Une seule relance courte suffit souvent.',
+      actions: [
+        'Consulte tes dernières conversations avant de relancer. Sans réponse, attends par exemple cinq jours ouvrés si le parcours le permet. Le pilote LinkedIn se limite à deux étapes.',
+        'Pour une étape e-mail, vérifie la boîte connectée dans Ma journée. Copie l’objet exact et le texte dans Outlook. Adresse le message à une seule personne, sans copie.',
+        'Après l’envoi, confirme-le dans les deux heures. Avec Microsoft 365 connecté, le CRM vérifie périodiquement les réponses à ces e-mails de parcours. Un fil reconnu arrête le suivi pour ce contact.',
+      ],
+      label: 'Exemple de relance individuelle',
+      example: veoria
+        ? 'Bonjour Camille, une courte démonstration du contrôle couleur sur une bobine vous serait-elle utile ? Si ce sujet est déjà couvert, je vous laisse tranquille.'
+        : 'Bonjour Camille, si vous avez la référence de la console, je peux vérifier la compatibilité de votre presse. Souhaitez-vous que je vous indique les informations utiles ?',
+      guard: 'Une réponse depuis une autre adresse ou une nouvelle conversation peut échapper au contrôle. Vérifie aussi Outlook et LinkedIn avant chaque relance.',
+    },
+    {
+      step: 'Conclure', title: 'Savoir quand s’arrêter',
+      goal: 'Dès qu’une personne répond, reprends la conversation directement avec elle.',
+      actions: [
+        'Pour une réponse LinkedIn, un appel ou un e-mail non détecté, clique sur « Réponse reçue » dans la tâche encore active. Cela met fin au parcours pour ce contact.',
+        'Si la personne est intéressée, conviens d’une prochaine action et d’une date. Si elle demande à être recontactée plus tard, respecte ce délai.',
+        'En cas de refus, arrête la prospection et signale toute demande de retrait à l’administrateur pour mettre à jour les autres listes.',
+      ],
+      label: 'Exemple de prochaine étape',
+      example: veoria
+        ? 'Merci Camille. Pour regarder ensemble votre ligne et vos exigences de contrôle, quel créneau vous conviendrait cette semaine ?'
+        : 'Merci Camille. Auriez-vous quinze minutes cette semaine pour faire le point sur le modèle de presse et la console avec votre responsable d’atelier ?',
+      guard: '« Arrêter le suivi » concerne le parcours en cours. Un désabonnement doit aussi être pris en compte sur les autres campagnes concernées.',
+    },
+  ];
+}
+
+const situations = [
+  ['Invitation en attente', 'Reporte la tâche avec « Demain » ou arrête le suivi. Attends l’acceptation pour envoyer un message LinkedIn.'],
+  ['Réponse LinkedIn', 'Choisis « Réponse reçue » sur la tâche active. Les réponses LinkedIn ne remontent pas automatiquement.'],
+  ['Réponse dans Outlook', 'Vérifie si le suivi est déjà arrêté. Si la tâche reste active, signale la réponse manuellement avant toute nouvelle relance.'],
+  ['Absence automatique', 'Note la date de retour et reporte la prise de contact. Un message d’absence ne traduit pas un intérêt commercial.'],
+  ['Refus ou retrait', 'Arrête les sollicitations. Signale la demande de retrait à l’administrateur pour exclure le contact des autres listes concernées.'],
+];
+
+export function Academy({ brand, go, pages }) {
+  const [index, select] = useState(0);
+  const items = lessons(brand === 'V');
+  const current = items[index];
+  const canDay = !pages || pages.includes('day');
+  const canContact = !pages || pages.includes('contacts');
+  return (
+    <div className="academy">
+      <header className="ac-top">
+        <div><h1>Academy</h1><p>Guide de prospection · {brand === 'V' ? 'VEORIA' : 'Rutherford' + (brand === 'A' ? ' · exemple offset' : '')}</p></div>
+        {canDay && <button className="secondary" onClick={() => go('day')}>Ma journée <I n="arrow" z={16} /></button>}
+      </header>
+      <section className="panel ac-guide" aria-label="Prospection et relance">
+        <header className="ac-cover">
+          <div className="ac-ink" aria-hidden="true">{['K','C','M','Y','O','G','V'].map(k => <span key={k} style={{ backgroundColor: 'var(--ecg-' + k + ')' }} />)}</div>
+          <div className="ac-kicker">Parcours 01 · 5 étapes</div>
+          <h2>Du premier contact à la relance</h2>
+          <div className="ac-dots" aria-hidden="true" />
+        </header>
+        <div className="ac-path" role="group" aria-label="Choisir une étape">
+          {items.map(({step}, i) => <button key={step} onClick={() => select(i)} aria-pressed={i === index} aria-controls="ac-lesson">
+            <span>0{i+1}</span> {step}
+          </button>)}
+        </div>
+        <div id="ac-lesson" aria-live="polite" aria-atomic="true">
+          <div className="ac-body" key={index}>
+            <article>
+              <h3>{current.title}</h3>
+              <p>{current.goal}</p>
+              <ol>{current.actions.map(line => <li key={line}>{line}</li>)}</ol>
+            </article>
+            <div className="ac-side">
+              <div className="ac-example"><h4>{current.label}</h4><p>{current.example}</p></div>
+              <div className="ac-note"><I n="info" z={18}/><span>{current.guard}</span></div>
+            </div>
+          </div>
+        </div>
+        <footer className="ac-controls">
+          <button className="secondary" disabled={!index} onClick={() => select(i => i-1)}>Précédent</button>
+          <span>{index+1} / 5</span>
+          {index < items.length-1
+            ? <button className="primary" onClick={() => select(i => i+1)}>{items[index+1].step} <I n="arrow" z={16}/></button>
+            : <button className="primary" onClick={() => canDay ? go('day') : select(0)}>{canDay ? 'Ma journée' : 'Revoir le guide'}</button>}
+        </footer>
+      </section>
+      <section className="panel ac-faq">
+        <h2>Que faire si…</h2>
+        {situations.map(([label, explanation]) => <details key={label}>
+          <summary>{label}<I n="down" z={16}/></summary><p>{explanation}</p>
+        </details>)}
+      </section>
+      {(!canDay || !canContact) && <p>Les actions disponibles dans ton espace dépendent des droits accordés pour cette société.</p>}
+    </div>
+  );
+}

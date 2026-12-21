@@ -24,7 +24,7 @@ const grants = {
   R: { permissions: ['sales', 'technical', 'drafts'] },
   V: { permissions: ['contacts', 'technical'] },
 };
-assert.deepEqual(navigation(available(grants, 'V')), ['home', 'org', 'contacts', 'ideas']);
+assert.deepEqual(navigation(available(grants, 'V')), ['home', 'org', 'contacts', 'academy', 'ideas']);
 assert.deepEqual(navigation(available(grants, 'R')), [
   'day',
   'home',
@@ -33,11 +33,12 @@ assert.deepEqual(navigation(available(grants, 'R')), [
   'val',
   'press',
   'support',
+  'academy',
   'ideas',
 ]);
-assert.deepEqual(navigation(['sales'], true), ['day', 'home', 'pipeline', 'org', 'shared', 'ideas']);
-assert.deepEqual(navigation(['marketing', 'drafts']), ['home', 'marketing', 'ideas']);
-assert.deepEqual(navigation(['orders']), ['home', 'org', 'orders', 'ideas']);
+assert.deepEqual(navigation(['sales'], true), ['day', 'home', 'pipeline', 'org', 'shared', 'academy', 'ideas']);
+assert.deepEqual(navigation(['marketing', 'drafts']), ['home', 'marketing', 'academy', 'ideas']);
+assert.deepEqual(navigation(['orders']), ['home', 'org', 'orders', 'academy', 'ideas']);
 const helpers = {
   fr: (v) => v,
   norm: (v) => v.toLowerCase(),

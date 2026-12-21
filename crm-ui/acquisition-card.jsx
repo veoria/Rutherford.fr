@@ -69,7 +69,7 @@ function Review({ item, locked, onAction }) {
   );
 }
 
-function ManualStep({ item, locked, onAction }) {
+function ManualStep({ item, locked, onAction, sender }) {
   const [notice, setNotice] = useState('');
   const email = item.channel === 'email';
   const call = item.channel === 'call';
@@ -105,6 +105,12 @@ function ManualStep({ item, locked, onAction }) {
             <button type="button" className="day-btn" disabled={locked} onClick={() => copy(text)}>
               Copier le texte
             </button>
+            {email && !locked && (
+              <a className="day-link" href="https://outlook.office.com/mail/" target="_blank"
+                rel="noopener noreferrer" referrerPolicy="no-referrer">
+                Ouvrir Outlook <Icon name="arrow" size={13} />
+              </a>
+            )}
             <span role="status">{notice}</span>
           </div>
           <div className="acq-finish">
@@ -112,7 +118,9 @@ function ManualStep({ item, locked, onAction }) {
               {call
                 ? 'Confirme une fois l’appel passé.'
                 : email
-                  ? 'Envoie l’e-mail dans ta messagerie puis confirme ici.'
+                  ? sender
+                    ? <>Envoie depuis <strong>{sender}</strong> à ce seul destinataire, garde l’objet exact et confirme ici dans les deux heures pour suivre les réponses.</>
+                    : 'Vérifie le compte et le destinataire, envoie dans ta messagerie puis confirme ici. Signale les réponses dans le CRM.'
                   : 'Envoie le texte sur LinkedIn puis confirme ici.'}
             </small>
             <button
@@ -131,7 +139,7 @@ function ManualStep({ item, locked, onAction }) {
   );
 }
 
-export function AcquisitionCard({ item, preview, busy, onAction }) {
+export function AcquisitionCard({ item, preview, busy, onAction, sender }) {
   // Keep the draft and connection check when the user collapses the card.
   const [expanded, toggle] = useState(null);
   const detail = useId();
@@ -223,7 +231,7 @@ export function AcquisitionCard({ item, preview, busy, onAction }) {
           <div className="day-draft">
             {review
               ? <Review key={item.body} {...{ item, locked, onAction }} />
-              : <ManualStep {...{ item, locked, onAction }} />}
+              : <ManualStep {...{ item, locked, onAction, sender }} />}
           </div>
         </section>
       )}

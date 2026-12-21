@@ -51,6 +51,8 @@ alter table public.console_validations add column company text, add column count
 \i supabase/migrations/20261221012000_crm_team_dashboard.sql
 \i supabase/migrations/20261221013000_crm_acquisition_tasks.sql
 \i supabase/migrations/20261221014000_crm_ideas.sql
+\i supabase/migrations/20261221015000_crm_mailboxes.sql
+\i scripts/test-crm-mailboxes.sql
 \i scripts/check-acquisition.sql
 \i scripts/check-ideas.sql
 \i scripts/check-team.sql
@@ -92,3 +94,6 @@ node scripts/check-marketing-route.mjs
 node --import tsx scripts/check-team-mcp.mjs
 node scripts/check-team-api.mjs
 node scripts/check-team-model.mjs
+node --import tsx scripts/check-crm-mail-replies.ts
+node scripts/check-crm-mailbox-ui.mjs
+node scripts/check-crm-microsoft.mjs

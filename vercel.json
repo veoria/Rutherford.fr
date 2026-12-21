@@ -1,5 +1,6 @@
 {
   "crons": [
+    { "path": "/api/cron/crm-mail-replies", "schedule": "4,14,24,34,44,54 * * * *" },
     { "path": "/api/cron/crm-briefing", "schedule": "32 6,7 * * *" },
     { "path": "/api/cron/crm-contacts", "schedule": "21,51 * * * *" },
     { "path": "/api/cron/crm-sync", "schedule": "24,54 * * * *" },

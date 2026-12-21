@@ -6,7 +6,9 @@ import { available, companyData, collectPages, navigation } from './team-model.m
 import { previewTarget, previewCommand } from './team-preview.mjs';
 import { TeamMarketing } from './team-marketing';
 import { TeamDay } from './day';
+import { mailboxReturn } from './mailbox.mjs';
 import { Ideas } from './ideas';
+import { Academy } from './academy';
 import { Dashboard, TeamRecords, TeamSheet } from './team-views';
 import './team-workspace.css';
 
@@ -158,7 +160,7 @@ function Session() {
 }
 function Workspace({ me, lock }) {
   const options = ['R', 'V'].filter((k) => available(me, k).length);
-  const [b, setBrand] = useState(options[0]);
+  const [b, setBrand] = useState(() => mailboxReturn(options, preview)?.brand || options[0]);
   const [page, setPage] = useState('home');
   const dualSales = ['R', 'V'].every((key) => me[key].permissions.includes('sales'));
   const pages = navigation(available(me, b), dualSales);
@@ -261,7 +263,7 @@ function Workspace({ me, lock }) {
         navigation={(nav) => (
           <>
             <h4>Commercial</h4>
-            {pages.filter((k) => !['val', 'press', 'support', 'ideas'].includes(k)).map(nav)}
+            {pages.filter((k) => !['val', 'press', 'support', 'academy', 'ideas'].includes(k)).map(nav)}
             {pages.includes('val') && (
               <>
                 <h4>Technique</h4>
@@ -269,6 +271,7 @@ function Workspace({ me, lock }) {
               </>
             )}
             <h4>Équipe</h4>
+            {nav('academy')}
             {nav('ideas')}
             {chat && (
               <>
@@ -303,7 +306,11 @@ function Workspace({ me, lock }) {
           </button>
         }
       >
-        <Company key={b + ':' + refresh} {...{ account, lock, stack, close, back }} />
+        {page === 'academy' ? (
+          <Academy key={b} brand={b} go={go} pages={pages} />
+        ) : (
+          <Company key={b + ':' + refresh} {...{ account, lock, stack, close, back }} />
+        )}
       </CrmFrame>
     </ctx.Provider>
   );

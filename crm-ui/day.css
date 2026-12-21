@@ -100,6 +100,20 @@
   font-size: 12.5px;
   margin: 9px 0 0;
 }
+.day-guide {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 580;
+  min-height: 34px;
+  margin: 4px 0 -7px;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--ecg-C);
+}
+.day-guide:hover { color: #80e5ff }
+.day-guide:focus-visible { outline: 2px solid #80e5ff; outline-offset: 3px }
 .day-status {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
