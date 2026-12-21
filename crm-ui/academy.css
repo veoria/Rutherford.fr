@@ -1,0 +1,90 @@
+.academy {
+  container: academy / inline-size;
+  max-width: 1140px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  display: grid;
+  gap: var(--gap);
+}
+.ac-top, .ac-controls, .ac-faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.ac-top p, .ac-controls span, .ac-body article > p {color: var(--sub)}
+.ac-top p {margin-top: 5px}
+.ac-top button, .ac-controls button {display: inline-flex; gap: 8px; align-items: center; justify-content: center; min-height: 42px;}
+.academy .ac-guide {overflow: hidden; padding: 0}
+.ac-cover {
+  padding: clamp(24px, 3.2cqi, 42px);
+  background: #161a32;
+  color: white;
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+}
+.ac-kicker {font: 650 12px/1.5 Inter, sans-serif; text-transform: uppercase; letter-spacing: .11em; color: #b6dafe}
+.ac-cover h2 {max-width: 75%; margin-top: 8px; color: white; font-size: clamp(23px, 3.6cqi, 38px); line-height: 1.15; letter-spacing: -.05em}
+.ac-ink {position: absolute; inset: 0 0 auto; display: flex; height: 5px}
+.ac-ink span {flex: 1}
+.ac-dots {
+  position: absolute;
+  right: -2%;
+  bottom: -42%;
+  width: 31%;
+  aspect-ratio: 1;
+  isolation: isolate;
+  transform: rotate(-15deg);
+  z-index: -1;
+  mask-image: radial-gradient(circle, #000 2.45px, transparent 2.8px);
+  mask-size: 7px 7px;
+}
+.ac-dots::before,.ac-dots::after {content: ""; position: absolute; inset: 22% 30% 10% 2%; background: #05dbff; border-radius: 50%}
+.ac-dots::after {background: #ffe821; mix-blend-mode: multiply; inset: 22% 2% 10% 30%}
+.ac-path {display: grid; grid-template-columns: repeat(5,1fr); gap: 6px; background: #f0f3f8; padding: 8px;}
+.ac-path button {min-height: 48px; border-radius: 10px; font-size: 14px; font-weight: 630; color: #535e73; transition: background .2s, color .2s}
+.ac-path button span {display: inline-block; font-size: 12px; margin-right: 4px; font-variant-numeric: tabular-nums;}
+.ac-path button:hover {background: #e4e9f4}
+.ac-path button[aria-pressed=true] {background: white; color: #2148cf; box-shadow: 0 2px 6px #17275714;}
+.ac-body {display: grid; grid-template-columns: 1.4fr 1fr; gap: clamp(20px,4cqi,56px); padding: clamp(20px,3.2cqi,42px);}
+.ac-body h3 {font-size: clamp(19px,2.4cqi,26px); line-height: 1.25; letter-spacing: -.04em; margin-bottom: 8px}
+.ac-body ol {margin: 22px 0 0; padding: 0; counter-reset: step; list-style: none}
+.ac-body li {position: relative; padding-left: 38px; line-height: 1.55; margin: 0 0 16px}
+.ac-body li:last-child {margin:0}
+.ac-body li::before {
+  counter-increment: step; content: counter(step); position: absolute; left: 0; top: -1px;
+  width: 26px; height: 26px; border-radius: 50%; display: grid; place-items:center;
+  font-size: 13px; font-weight: 700; background: #edf2ff; color: #2442be;
+}
+.ac-example {padding: 20px; border-radius: 14px; background: #eef4ff; color: #14264f; line-height: 1.6}
+.ac-example h4 {margin: 0 0 10px; font-size: 13px; color: #3156ba; letter-spacing: -.01em; text-transform: none}
+.ac-note {display: flex; align-items: flex-start; gap: 9px; margin-top: 19px; color: #505d76; font-size: 13px; line-height: 1.55}
+.ac-note svg {flex-shrink: 0; margin-top: 1px}
+.ac-controls {padding: 16px clamp(16px,3.2cqi,42px); border-top: 1px solid var(--line); font-variant-numeric: tabular-nums}
+.academy .ac-faq {padding: 22px clamp(20px,3.2cqi,42px) 8px}
+.ac-faq h2 {font-size: 20px; letter-spacing: -.04em; margin-bottom: 14px}
+.ac-faq details {border-top: 1px solid var(--line)}
+.ac-faq summary {cursor: pointer; list-style: none; font-weight: 610; padding: 14px 0}
+.ac-faq summary::-webkit-details-marker {display: none}
+.ac-faq details[open] summary {color: var(--blue)}
+.ac-faq details[open] svg {transform: rotate(180deg)}
+.ac-faq details p {color: #45516a; line-height: 1.6; max-width: 75ch; padding-bottom: 20px}
+@container academy (max-width: 760px) {
+  .ac-body {grid-template-columns: 1fr}
+  .ac-path {gap: 3px; padding: 6px}
+  .ac-path button span {display: block; margin: 0 0 2px}
+  .ac-path button {font-size: 12px; padding: 6px 2px}
+  .ac-dots {bottom: -10%}
+}
+@container academy (max-width: 440px) {
+  .ac-path {grid-template-columns: repeat(6,1fr)}
+  .ac-path button {grid-column: span 2}
+  .ac-path button:nth-child(n+4) {grid-column: span 3}
+  .ac-controls button {font-size: 12px; padding: 6px 10px; gap: 5px}
+  .ac-controls span {font-size: 12px}
+  .ac-controls {gap: 5px; padding: 12px}
+  .ac-cover h2 {max-width: 90%}
+  .ac-dots {width: 46%; right: -18%; bottom: -30%; opacity: .48}
+}

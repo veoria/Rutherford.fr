@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AcquisitionCard } from './acquisition-card';
+import { mailboxScope } from './mailbox.mjs';
+import { MailboxPanel, useMailbox } from './mailbox.jsx';
 
 const pageSize = 30;
 const companies = { R: 'Rutherford', V: 'VEORIA' };
@@ -11,7 +13,7 @@ const messages = {
   stop: 'Suivi arrêté pour ce contact.',
 };
 
-function Queue({ brand, request, preview, showCampaigns, canProspect }) {
+function Queue({ brand, request, preview, showCampaigns, canProspect, sender }) {
   const [offset, page] = useState(0);
   const [data, set] = useState(null);
   const [loading, load] = useState(true);
@@ -122,7 +124,7 @@ function Queue({ brand, request, preview, showCampaigns, canProspect }) {
         )}
         {data?.items.map((item) => (
           <AcquisitionCard key={[brand, item.campaign, item.person, item.step].join('/')}
-            item={{ ...item, brand }} preview={preview} busy={loading} onAction={onAction} />
+            item={{ ...item, brand }} preview={preview} busy={loading} onAction={onAction} sender={sender} />
         ))}
         {data?.total > pageSize && (
           <div className="day-line day-pager">
@@ -137,9 +139,16 @@ function Queue({ brand, request, preview, showCampaigns, canProspect }) {
 }
 
 export function PersonalTasks({ brand, ...props }) {
+  const scope = mailboxScope(brand, props.preview);
+  const mailbox = useMailbox(scope);
+  const sender = scope && props.canProspect && mailbox.active && !mailbox.data.profileOnly ? mailbox.data.email : '';
   return (
     <>
-      {(brand === 'A' ? ['R', 'V'] : [brand]).map((b) => <Queue key={b} brand={b} {...props} />)}
+      {scope && <MailboxPanel mailbox={mailbox} />}
+      {brand === 'A' && !props.preview && props.canProspect && (
+        <p className="day-sources">Choisis une société pour gérer ta boîte Microsoft 365 et le suivi des réponses.</p>
+      )}
+      {(brand === 'A' ? ['R', 'V'] : [brand]).map((b) => <Queue key={b} brand={b} sender={sender} {...props} />)}
       <div className="day-foot"><small>Chaque envoi se fait manuellement. Les suggestions du CRM restent dans l’onglet Suggestions.</small></div>
     </>
   );

@@ -1,0 +1,127 @@
+// Server-only. The Microsoft 365 connection belongs to exactly one CRM login
+// and one company. Never use the site's application-wide sending credentials.
+import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
+import { z } from 'zod';
+import type { Company } from './model';
+
+export const callback = 'https://rutherford.fr/account/crm/microsoft/callback';
+export const stateCookie = '__Host-crm-outlook';
+const profileScope = 'https://graph.microsoft.com/User.Read';
+const scopes = 'offline_access https://graph.microsoft.com/User.Read https://graph.microsoft.com/Mail.ReadBasic';
+const uuid = z.uuid();
+export type Settings = { tenant: string; client: string; secret: string; key: Buffer };
+
+export function microsoftSettings(env: NodeJS.ProcessEnv = process.env): Settings | null {
+  const tenant = env.CRM_M365_TENANT_ID?.trim() || env.MSGRAPH_TENANT_ID?.trim();
+  const client = env.CRM_M365_CLIENT_ID?.trim();
+  const secret = env.CRM_M365_CLIENT_SECRET?.trim();
+  const key = env.CRM_M365_KEY?.trim();
+  if (!tenant || !client || !z.guid().safeParse(tenant).success || !z.guid().safeParse(client).success ||
+      client.toLowerCase() === env.MSGRAPH_CLIENT_ID?.trim().toLowerCase() ||
+      !secret || !key || !/^[0-9a-f]{64}$/i.test(key)) return null;
+  return { tenant, client, secret, key: Buffer.from(key, 'hex') };
+}
+
+export type Binding = { user: string; brand: Company; account: string; email: string };
+function associated(s: Settings, owner?: Binding) {
+  return Buffer.from(JSON.stringify(owner
+    ? ['refresh', s.tenant, s.client, owner.user, owner.brand, owner.account, owner.email.toLowerCase()]
+    : ['state', s.tenant, s.client, callback]));
+}
+export function seal(s: Settings, value: string, owner?: Binding) {
+  const iv = randomBytes(12);
+  const c = createCipheriv('aes-256-gcm', s.key, iv);
+  c.setAAD(associated(s, owner));
+  const body = Buffer.concat([c.update(value, 'utf8'), c.final()]);
+  return 'v1.' + [iv, c.getAuthTag(), body].map(v => v.toString('base64url')).join('.');
+}
+export function unseal(s: Settings, blob: string, owner?: Binding) {
+  if (blob.length > 32000 || !/^v1\.[\w-]{16}\.[\w-]{22}\.[\w-]+$/.test(blob)) throw Error('Invalid envelope');
+  const [iv, tag, body] = blob.split('.').slice(1).map(part => Buffer.from(part, 'base64url'));
+  const d = createDecipheriv('aes-256-gcm', s.key, iv);
+  d.setAAD(associated(s, owner));
+  d.setAuthTag(tag);
+  return Buffer.concat([d.update(body), d.final()]).toString('utf8');
+}
+const state = z.strictObject({
+  user: uuid, session: uuid, brand: z.enum(['R','V']), at: z.number().int(),
+  profileOnly: z.boolean(), nonce: z.string().regex(/^[\w-]{43}$/), verifier: z.string().regex(/^[\w-]{64}$/),
+});
+function oauth(s: Settings) {
+  return 'https://login.microsoftonline.com/' + s.tenant + '/oauth2/v2.0/';
+}
+export function beginMicrosoft(s: Settings, user: string, session: string, brand: Company, profileOnly = false) {
+  const nonce = randomBytes(32).toString('base64url');
+  const verifier = randomBytes(48).toString('base64url');
+  const payload = state.parse({ user, session, brand, profileOnly, nonce, verifier, at: Date.now() });
+  const url = new URL(oauth(s) + 'authorize');
+  url.search = new URLSearchParams({
+    client_id: s.client, response_type: 'code', response_mode: 'query',
+    redirect_uri: callback, scope: profileOnly ? profileScope : scopes, prompt: 'select_account', state: nonce,
+    code_challenge_method: 'S256', code_challenge: createHash('sha256').update(verifier).digest('base64url'),
+  }).toString();
+  return { url: url.href, cookie: seal(s, JSON.stringify(payload)) };
+}
+export function readMicrosoftState(s: Settings, value: string, params: URLSearchParams, user: string, session: string) {
+  const saved = state.parse(JSON.parse(unseal(s, value)));
+  const age = Date.now() - saved.at;
+  if (params.getAll('state').length !== 1 || saved.nonce !== params.get('state') ||
+      age < -30000 || age > 600000 || saved.user !== user || saved.session !== session)
+    throw Error('Expired or mismatched OAuth request');
+  return { brand: saved.brand, verifier: saved.verifier, profileOnly: saved.profileOnly };
+}
+
+export class Reconnect extends Error {}
+const grant = z.object({
+  access_token: z.string().min(1), refresh_token: z.string().min(1).max(23000).optional(),
+  token_type: z.string().regex(/^bearer$/i), scope: z.string(),
+});
+type Exchange = { code: string; verifier: string } | { refresh: string };
+export async function exchangeMicrosoft(s: Settings, input: Exchange, signal: AbortSignal, profileOnly = false) {
+  const form = new URLSearchParams({ client_id: s.client, client_secret: s.secret, scope: profileOnly ? profileScope : scopes });
+  if ('code' in input) {
+    form.set('grant_type', 'authorization_code');
+    form.set('redirect_uri', callback);
+    form.set('code', input.code);
+    form.set('code_verifier', input.verifier);
+  } else {
+    form.set('grant_type', 'refresh_token');
+    form.set('refresh_token', input.refresh);
+  }
+  const res = await fetch(oauth(s) + 'token', {
+    method: 'POST', body: form, signal, cache: 'no-store', redirect: 'error',
+  });
+  const raw = await res.json();
+  if (!res.ok) {
+    if (['invalid_grant', 'interaction_required', 'consent_required'].includes(raw?.error))
+      throw new Reconnect();
+    throw Error('Microsoft authentication unavailable');
+  }
+  const token = grant.parse(raw);
+  const rights = token.scope.toLowerCase().split(/\s+/).map(v => v.replace(/^https:\/\/graph\.microsoft\.com\//, ''));
+  if (profileOnly) {
+    if (!rights.includes('user.read')) throw new Reconnect();
+    return { access: token.access_token, refresh: '' }; // discard any unexpected refresh credential
+  }
+  if (!rights.includes('mail.readbasic') || !rights.includes('user.read') ||
+      rights.some(p => !['user.read', 'mail.readbasic', 'offline_access', 'openid', 'email', 'profile'].includes(p)))
+    throw new Reconnect();
+  const refresh = token.refresh_token || ('refresh' in input ? input.refresh : null);
+  if (!refresh) throw new Reconnect();
+  return { access: token.access_token, refresh };
+}
+export async function verifyMicrosoftAccount(access: string, expectedEmail: string, signal: AbortSignal) {
+  const res = await fetch('https://graph.microsoft.com/v1.0/me?$select=id,mail,userPrincipalName', {
+    headers: { Authorization: 'Bearer ' + access }, cache: 'no-store', redirect: 'error', signal,
+  });
+  if (!res.ok) {
+    if (res.status === 401 || res.status === 403) throw new Reconnect();
+    throw Error('Microsoft profile unavailable');
+  }
+  const me = z.object({
+    id: z.guid(), mail: z.string().nullish(), userPrincipalName: z.string(),
+  }).parse(await res.json());
+  // Match the primary SMTP address, not a display name or an arbitrary alias.
+  if ((me.mail || me.userPrincipalName).trim().toLowerCase() !== expectedEmail.toLowerCase()) return null;
+  return me.id.toLowerCase();
+}

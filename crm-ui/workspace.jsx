@@ -23,6 +23,7 @@ const status = { won: 'Gagnée', lost: 'Perdue', open: 'Ouverte' },
   qual = { eligible: 'Éligible', review: 'En revue', rejected: 'Non éligible' };
 const titles = {
   day: 'Ma journée',
+  academy: 'Academy',
   ideas: 'Boîte à idées',
   home: 'Vue d’ensemble',
   pipeline: 'Pipeline',
@@ -45,6 +46,7 @@ const titles = {
   archives: 'Archives',
 };
 const paths = {
+  academy: 'M2 9l10-5 10 5-10 5L2 9Zm4 2v6q6 4 12 0v-6m4-2v7',
   ideas: 'M9 18h6M10 21h4M9 15c0-3-4-3-4-8a7 7 0 0 1 14 0c0 5-4 5-4 8ZM9 8a3 3 0 0 1 3-3',
   orders: 'M6 3H4v18h16V3h-2M9 2h6v4H9zM8 11h8M8 16h6',
   support: 'M3 15v-3a9 9 0 0 1 18 0v5q0 4-5 4h-3M3 12h4v6H5a2 2 0 0 1-2-2ZM21 12h-4v6h4',
