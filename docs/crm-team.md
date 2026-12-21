@@ -1,5 +1,11 @@
 # Gérer les accès de l’équipe
 
+## Accéder au CRM
+
+[Entrée commune](https://rutherford.fr/account/crm) pour l’équipe et l’administrateur. Le compte administrateur vérifié est redirigé vers son espace complet. Les collaborateurs retrouvent la même navigation, la vue d’ensemble, le pipeline, les fiches et les outils correspondant aux droits accordés. Le changement de société efface les dossiers ouverts et la recherche précédente. Les contacts sans société attribuée restent exclus.
+
+Pour connecter ChatGPT, ouvrir [Rutherford CRM · Équipe](https://chatgpt.com/plugins/plugin_asdk_app_6b28d8a848c481919c469ff45440202b?account_id=7b015a3f-c140-477b-b563-82cc7e263656) dans l’espace professionnel. Installer le plugin si nécessaire, connecter son propre compte et vérifier les droits avant de cliquer sur **Autoriser ChatGPT**. La page **Mes accès ChatGPT** permet de vérifier les connexions et de les fermer.
+
 ## Donner ou retirer un accès
 
 Dans [Utilisateurs et droits](https://rutherford.fr/admin/crm#permissions), l’administrateur unique commun à Rutherford et VEORIA choisit un compte individuel de l’équipe. L’inscription sur le site ne donne aucun droit au CRM. Le compte doit avoir une adresse interne confirmée et utiliser la double authentification. Le changement de l’adresse liée aux droits suspend l’accès. Retirer les anciens droits avant de valider la nouvelle identité.
@@ -13,10 +19,10 @@ Le serveur contrôle chaque requête. La page équipe revalide les droits au ret
 
 | Module | Données visibles ou action |
 | --- | --- |
-| Suivi commercial | Organisation, pays, référence, étape, statut et date de mise à jour |
+| Suivi commercial | Organisation, pays, référence, étape, statut, dates de création et de mise à jour |
 | Contacts | Nom, organisation, fonction, pays et type de relation |
 | Commandes | Affaires gagnées et références disponibles |
-| Technique, Rutherford | Console Validations et support |
+| Technique, Rutherford | Console Validations, schémas des presses documentées et support |
 | Calendrier marketing | Titres, langues, réseaux, dates et statuts |
 | Création de brouillons | Ajout d’un texte à valider dans le studio marketing, avec le droit calendrier |
 
@@ -35,6 +41,6 @@ La publication dans un espace ChatGPT et l’attribution de droits dans le CRM s
 
 ## Exploitation
 
-Appliquer les migrations `20261221001000_crm_team.sql` et `20261221002000_crm_team_tools.sql` dans cet ordre. Aucune habilitation initiale. Les droits, sessions et jetons d’équipe sont stockés séparément des habilitations et jetons de l’administrateur. Une seule identité doit détenir les deux habilitations admin. Le serveur vérifie la session, l’identité et les droits en base avant chaque opération. La variable existante `RUTHERFORD_MCP_ENABLED` pilote les deux connecteurs en production.
+Appliquer les migrations `20261221001000_crm_team.sql`, `20261221002000_crm_team_tools.sql` et `20261221010000_crm_workspace.sql` dans cet ordre. Aucune habilitation initiale. Les droits, sessions et jetons d’équipe sont stockés séparément des habilitations et jetons de l’administrateur. Une seule identité doit détenir les deux habilitations admin. Le serveur vérifie la session, l’identité et les droits en base avant chaque opération. La variable existante `RUTHERFORD_MCP_ENABLED` pilote les deux connecteurs en production.
 
 Exécuter `npm run test:crm`, `npm run test:admin-mcp` et `npm run build`. Les tests SQL et OAuth utilisent PostgreSQL local temporaire et des identités fictives. Pour suspendre l’équipe sans toucher à l’administrateur, révoquer les droits des collaborateurs dans l’interface avant un éventuel retour à la version précédente.

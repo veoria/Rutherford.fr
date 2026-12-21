@@ -1,6 +1,30 @@
 import { z } from 'zod';
 import { permission, brands } from '../crm/team';
-import { teamAuth } from './config';
+
+import { teamPlugin } from '../crm/chatgpt-link';
+
+function connectionHelp(count: number) {
+  const action = '<a class="connect" target="_blank" rel="noopener noreferrer" href="' + teamPlugin + '">';
+  if (count > 0)
+    return (
+      '<p class="connected"><strong>' +
+      count +
+      (count === 1 ? ' connexion active' : ' connexions actives') +
+      '</strong></p>' +
+      action +
+      'Ouvrir Rutherford CRM · Équipe dans ChatGPT ↗</a>'
+    );
+  return (
+    '<p><strong>Aucune connexion active.</strong> Connectez votre compte depuis ChatGPT sur le web.</p>' +
+    action +
+    'Ouvrir le plugin dans ChatGPT ↗</a>' +
+    '<ol><li>Dans l’espace <strong>VEORIA - Rutherford</strong>, ouvrez <strong>Rutherford CRM · Équipe</strong>. Installez le plugin si nécessaire.</li>' +
+    '<li>Choisissez <strong>Connecter</strong> et identifiez-vous avec votre propre compte Rutherford.</li>' +
+    '<li>Vérifiez les droits affichés, puis cliquez sur <strong>Autoriser ChatGPT</strong>.</li></ol>' +
+    '<p>Dans ChatGPT, essayez « Quels sont mes droits dans le CRM ? »</p>' +
+    '<p><a href="/account/crm/chatgpt">Actualiser l’état de ma connexion</a></p>'
+  );
+}
 
 const labels = {
   sales: 'affaires et étapes commerciales',
@@ -36,12 +60,8 @@ export function consentDetails(rights: z.infer<typeof teamConsent>, oauth: boole
   return (
     (oauth
       ? '<p>Autorisez uniquement votre propre compte dans l’espace professionnel ChatGPT de votre entreprise. Les résultats des demandes sont transmis à ChatGPT.</p>'
-      : '<p>Connexions actives sur mon compte <strong>' +
-        rights.connections +
-        '</strong></p><p>Dans les réglages de votre espace ChatGPT professionnel, connectez le module CRM équipe publié par votre administrateur. Choisissez OAuth avec votre propre compte.</p><code>' +
-        teamAuth.resource +
-        '</code>') +
-    '<dl>' +
+      : connectionHelp(rights.connections)) +
+    '<h2>Mes droits dans ChatGPT</h2><dl>' +
     list +
     '</dl><aside>' +
     (create ? 'Les brouillons restent à valider par la direction.' : 'Lecture seule.') +

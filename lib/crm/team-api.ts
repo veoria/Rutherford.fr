@@ -3,7 +3,7 @@ import { sameSiteWrite } from '../admin-policy';
 import { enabled } from '../mcp/config';
 import { createSupabaseAdminClient } from '../supabase/server';
 import { crmArgs, deny, hosted, privateHeaders } from './access';
-import { adminRequest, teamRequest, done, results, teamRights } from './team';
+import { adminRequest, teamRequest, done, results, teamRights, workspacePage } from './team';
 
 export async function teamApi(req: Request, kind: 'admin' | 'staff') {
   if (!hosted(req)) return deny(404);
@@ -25,7 +25,8 @@ export async function teamApi(req: Request, kind: 'admin' | 'staff') {
     }
     if (!parsed.success) return deny(400);
     const cmd = parsed.data;
-    const { data, error } = await createSupabaseAdminClient().rpc(admin ? 'admin_crm_team' : 'team_crm_web', {
+    const rpc = admin ? 'admin_crm_team' : cmd.action === 'workspace' ? 'team_crm_workspace' : 'team_crm_web';
+    const { data, error } = await createSupabaseAdminClient().rpc(rpc, {
       ...crmArgs(user),
       request: cmd,
     });
@@ -36,6 +37,7 @@ export async function teamApi(req: Request, kind: 'admin' | 'staff') {
     if (admin && cmd.action === 'list') reply = { ...data, mcpEnabled: enabled() };
     else if (cmd.action === 'me') reply = { ...teamRights.parse(data), email: user.email, mcpEnabled: enabled() };
     else if (cmd.action === 'search') reply = results.parse(data);
+    else if (cmd.action === 'workspace') reply = workspacePage(cmd, data);
     else reply = done.parse(data);
     return Response.json(reply, { headers: privateHeaders });
   } catch {
