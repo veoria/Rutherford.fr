@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { accepts, client, callback, empty, issuer, json, resource, scope } from './config';
+import { accepts, client, callback, empty, json, privateAuth } from './config';
 import type { Actor, Store } from './store';
 
 export const secret = () => randomBytes(32).toString('base64url');
@@ -7,9 +7,9 @@ export const digest = (s: string) => createHash('sha256').update(s).digest('hex'
 export const tokenPattern = /^[A-Za-z0-9_-]{43}$/;
 const fixed = (s: URLSearchParams, name: string, value: string) => s.get(name) === value;
 const single = (s: URLSearchParams) => Array.from(s.keys()).every((k) => s.getAll(k).length === 1);
-const validScope = (s: URLSearchParams) => !s.has('scope') || fixed(s, 'scope', scope);
+const validScope = (s: URLSearchParams, scope: string) => !s.has('scope') || fixed(s, 'scope', scope);
 
-export function authorization(s: URLSearchParams) {
+export function authorization(s: URLSearchParams, { resource, scope } = privateAuth) {
   const state = s.get('state');
   const challenge = s.get('code_challenge');
   if (
@@ -18,7 +18,7 @@ export function authorization(s: URLSearchParams) {
     !fixed(s, 'redirect_uri', callback) ||
     !fixed(s, 'response_type', 'code') ||
     !fixed(s, 'resource', resource) ||
-    !validScope(s) ||
+    !validScope(s, scope) ||
     !fixed(s, 'code_challenge_method', 'S256') ||
     !challenge ||
     !tokenPattern.test(challenge) ||
@@ -35,9 +35,10 @@ export function authorization(s: URLSearchParams) {
 
 export async function decide(
   store: Store,
-  actor: Actor,
+  actor: Actor & { revision?: number },
   oauth: { state: string; challenge: string },
   approve: boolean,
+  { issuer } = privateAuth
 ) {
   const url = new URL(callback);
   url.searchParams.set('iss', issuer);
@@ -59,8 +60,7 @@ export async function decide(
 
 export async function form(req: Request) {
   if (
-    req.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !==
-      'application/x-www-form-urlencoded' ||
+    req.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'application/x-www-form-urlencoded' ||
     Number(req.headers.get('content-length')) > 8192 ||
     !req.body
   )
@@ -82,12 +82,11 @@ export async function form(req: Request) {
   return single(params) ? params : null;
 }
 
-export async function tokenRequest(req: Request, store: Store, revoke = false) {
+export async function tokenRequest(req: Request, store: Store, revoke = false, { scope, resource } = privateAuth) {
   if (!accepts(req)) return empty(404);
   const origin = req.headers.get('origin');
   if (origin && origin !== 'https://chatgpt.com') return empty(403);
-  if (new URL(req.url).search || req.headers.has('authorization'))
-    return json({ error: 'invalid_request' }, 400);
+  if (new URL(req.url).search || req.headers.has('authorization')) return json({ error: 'invalid_request' }, 400);
   try {
     const s = await form(req);
     if (!s || !fixed(s, 'client_id', client) || s.has('client_secret') || s.has('client_assertion'))
@@ -100,7 +99,7 @@ export async function tokenRequest(req: Request, store: Store, revoke = false) {
     const refresh = fixed(s, 'grant_type', 'refresh_token');
     if (!refresh && !fixed(s, 'grant_type', 'authorization_code'))
       return json({ error: 'unsupported_grant_type' }, 400);
-    if (!validScope(s)) return json({ error: 'invalid_scope' }, 400);
+    if (!validScope(s, scope)) return json({ error: 'invalid_scope' }, 400);
     if ((!refresh || s.has('resource')) && !fixed(s, 'resource', resource))
       return json({ error: 'invalid_target' }, 400);
     const credential = s.get(refresh ? 'refresh_token' : 'code') || '';

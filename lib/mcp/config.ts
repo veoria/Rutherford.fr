@@ -5,6 +5,13 @@ export const client = 'https://chatgpt.com/oauth/client.json';
 export const callback = 'https://chatgpt.com/connector_platform_oauth_redirect';
 export const scope = 'rutherford.crm.read';
 export const metadataURL = issuer + '/.well-known/oauth-protected-resource/mcp';
+export const privateAuth = { issuer, resource, scope, metadataURL };
+export const teamAuth = {
+  issuer: issuer + '/mcp/team',
+  resource: issuer + '/mcp/team',
+  scope: 'rutherford.team',
+  metadataURL: metadataURL + '/team',
+};
 
 export function enabled() {
   return process.env.RUTHERFORD_MCP_ENABLED === 'true' && process.env.VERCEL_ENV === 'production';
@@ -12,9 +19,7 @@ export function enabled() {
 
 export function accepts(req: Request) {
   return (
-    enabled() &&
-    req.headers.get('host') === 'rutherford.fr' &&
-    req.headers.get('x-forwarded-proto') === 'https'
+    enabled() && req.headers.get('host') === 'rutherford.fr' && req.headers.get('x-forwarded-proto') === 'https'
   );
 }
 
@@ -58,3 +63,19 @@ export const issuerInfo = {
 export function metadata(req: Request, body: object) {
   return accepts(req) ? json(body) : empty(404);
 }
+
+export const teamResourceInfo = {
+  ...resourceInfo,
+  resource: teamAuth.resource,
+  authorization_servers: [teamAuth.issuer],
+  scopes_supported: [teamAuth.scope],
+  resource_name: 'CRM Équipe · Rutherford et VEORIA',
+};
+export const teamIssuerInfo = {
+  ...issuerInfo,
+  issuer: teamAuth.issuer,
+  authorization_endpoint: teamAuth.resource + '/authorize',
+  token_endpoint: teamAuth.resource + '/token',
+  revocation_endpoint: teamAuth.resource + '/revoke',
+  scopes_supported: [teamAuth.scope],
+};

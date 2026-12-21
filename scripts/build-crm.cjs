@@ -3,8 +3,8 @@ const esbuild = require('esbuild');
 const fs = require('node:fs');
 fs.mkdirSync('public/internal-crm', { recursive: true });
 esbuild.buildSync({
-  entryPoints: ['crm-ui/main.jsx'],
-  outfile: 'public/internal-crm/main.js',
+  entryPoints: { main: 'crm-ui/main.jsx', team: 'crm-ui/team-workspace.jsx' },
+  outdir: 'public/internal-crm',
   bundle: true,
   external: ['./inter.woff2'],
   minify: true,
