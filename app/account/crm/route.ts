@@ -1,6 +1,6 @@
 import { getAdminAccess } from '@/lib/admin-access';
 import { createSupabaseAdminClient } from '@/lib/supabase/server';
-import { crmArgs, deny, hosted, privateHeaders } from '@/lib/crm/access';
+import { crmArgs, crmScopes, deny, hosted, privateHeaders } from '@/lib/crm/access';
 import { teamRights } from '@/lib/crm/team';
 
 export const dynamic = 'force-dynamic';
@@ -25,6 +25,15 @@ export async function GET(req: Request) {
       headers: { ...privateHeaders, Location: 'https://rutherford.fr/account/' + step + '?next=/account/crm' },
     });
   }
+  // The shared entry point never changes the user's role. Only the existing
+  // CRM owner can enter the full administration workspace.
+  if (user.canManage) {
+    if (!(await crmScopes(user)).length) return deny();
+    return new Response(null, {
+      status: 303,
+      headers: { ...privateHeaders, Location: 'https://rutherford.fr/admin/crm' },
+    });
+  }
   const { data, error } = await createSupabaseAdminClient().rpc('team_crm_web', {
     ...crmArgs(user),
     request: { action: 'me' },
@@ -36,7 +45,7 @@ export async function GET(req: Request) {
       { headers, status: 403 }
     );
   return new Response(
-    '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>CRM · Espace équipe</title><link rel="stylesheet" href="/internal-crm/team.css?v=1"></head><body><main id="root"></main><script defer src="/internal-crm/team.js?v=1"></script></body></html>',
+    '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Rutherford CRM · Équipe</title><link rel="stylesheet" href="/internal-crm/team.css?v=2"></head><body><main id="root"></main><script defer src="/internal-crm/team.js?v=2"></script></body></html>',
     { headers }
   );
 }

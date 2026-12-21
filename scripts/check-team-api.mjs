@@ -81,7 +81,7 @@ globalThis.fetch = () => {
 };
 globalThis.mockDB = {
   rpc(name, args) {
-    assert.ok(['admin_crm_team', 'team_crm_web', 'admin_crm_scope'].includes(name));
+    assert.ok(['admin_crm_team', 'team_crm_web', 'team_crm_workspace', 'admin_crm_scope'].includes(name));
     const { userId, sessionId } = globalThis.identity;
     assert.equal(args.actor_id, userId);
     assert.equal(args.session_id, sessionId);
@@ -134,6 +134,8 @@ for (const [endpoint, body, user] of [
 }
 await check(guest, 'page', null, 303);
 await check(admin, 'privatePage', null);
+assert.equal((await check(admin, 'page', null, 303)).headers.get('location'), root + '/admin/crm');
+await check({ ...staff, canManage: true }, 'page', null, 403);
 await check(staff, 'page', null, 403);
 await check(staff, 'staff', me, 403);
 await check(staff, 'admin', list, 403);
@@ -193,12 +195,46 @@ assert.equal(results.rows[0].state, 'Brouillon');
 assert(!JSON.stringify(results).includes(draft.text));
 assert.equal((await check(staff, 'staff', { ...search, query: draft.text })).total, 0);
 await check(staff, 'staff', { action: 'approve', id: draft.id }, 400);
+const workspace = { action: 'workspace', brand: 'R', module: 'marketing', revision: 2, offset: 0 };
+const calendar = await check(staff, 'staff', workspace);
+assert.deepEqual(Object.keys(calendar).sort(), ['rows', 'total']);
+assert.deepEqual(calendar.rows.find((row) => row.title === draft.title), {
+  title: draft.title,
+  channel: draft.channel,
+  language: draft.language,
+  date: '',
+  status: 'draft',
+});
+assert(!JSON.stringify(calendar).includes(draft.text));
+await check(guest, 'staff', workspace, 401);
+await check(staff, 'staff', workspace, 403, { origin: 'https://other.invalid' });
+await check(staff, 'staff', workspace, 403, { 'x-crm-request': '' });
+await check(staff, 'staff', { ...workspace, revision: 1 }, 403);
+await check(staff, 'staff', { ...workspace, brand: 'V' }, 403);
+await check(staff, 'staff', { ...workspace, module: 'sales' }, 403);
+await check(admin, 'admin', workspace, 400);
+for (const invalid of [
+  { brand: 'A' }, { module: 'drafts' }, { offset: 100500 }, { offset: 1 }, { revision: undefined },
+  { revision: '2' }, { actor_id: admin.userId }, { fields: ['email'] }, { query: '' },
+]) await check(staff, 'staff', { ...workspace, ...invalid }, 400);
+const realDB = globalThis.mockDB;
+const enveloped = { ...calendar, brand: 'R', module: 'marketing', revision: 2 };
+for (const invalid of [
+  { brand: 'V' }, { module: 'contacts' }, { revision: 1 }, { total: calendar.total + 1 },
+  { rows: calendar.rows.map((row) => ({ ...row, text: draft.text })) },
+]) {
+  globalThis.mockDB = { rpc: () => ({ data: { ...enveloped, ...invalid }, error: null }) };
+  await check(staff, 'staff', workspace, 503);
+}
+globalThis.mockDB = realDB;
 sql(`update auth.sessions set aal='aal1' where id='${staff.sessionId}'`);
 await check(staff, 'staff', me, 403);
+await check(staff, 'staff', workspace, 403);
 sql(`update auth.sessions set aal='aal2' where id='${staff.sessionId}'`);
 await check(admin, 'admin', { action: 'revoke', id: staff.userId, revision: 2 });
 await check(staff, 'staff', me, 403);
 await check(staff, 'staff', search, 403);
+await check(staff, 'staff', workspace, 403);
 await check(staff, 'page', null, 403);
 assert.equal(sql(`select count(*)=2 and bool_and(actor='${owner.userId}') from rutherford_crm.access`), 't');
 assert.equal(sql(`select is_admin from public.profiles where id='${staff.userId}'`), 'f');

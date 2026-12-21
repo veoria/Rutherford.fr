@@ -1,13 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Icon, ViewSwitch } from '../components/reseller-print';
+import { teamPlugin } from '../lib/crm/chatgpt-link';
 import './team-permissions.css';
 
 const companies = { R: 'Rutherford', V: 'VEORIA' };
 const brands = Object.keys(companies);
 const features = {
-  sales: ['Suivi commercial', 'Affaires et étapes du pipeline, sans montants.'],
+  sales: ['Suivi commercial', 'Vue d’ensemble, pipeline et fiches des affaires et organisations, sans montants.'],
   contacts: ['Contacts', 'Noms et organisations, sans coordonnées.'],
-  technical: ['Technique', 'Console Validations et support Rutherford.'],
+  technical: ['Technique', 'Console Validations, parc machines et support Rutherford.'],
   orders: ['Commandes', 'Références de commandes, sans montants.'],
   marketing: ['Calendrier marketing', 'Titres, dates et état des publications.'],
   drafts: ['Créer des brouillons', 'Nécessite le calendrier. Création seule, sans validation ni envoi.'],
@@ -553,7 +554,7 @@ function Guide({ mcpEnabled }) {
               Chaque collaborateur s’inscrit avec son adresse interne, la confirme et active la double
               authentification. Transmets-lui ce lien si nécessaire. Aucune invitation automatique ne part du CRM.
             </p>
-            <Address title="le lien d’inscription" url="https://rutherford.fr/account/sign-in" />
+            <Address title="le lien d’inscription" url="https://rutherford.fr/account/sign-in?mode=signup" />
           </div>
         </li>
         <li>
@@ -561,20 +562,19 @@ function Guide({ mcpEnabled }) {
             <h3>Attribuer les droits</h3>
             <p>
               Dans Équipe, sélectionne le compte et choisis les permissions pour chaque société. L’accès depuis
-              ChatGPT est facultatif. Enregistre les droits avant de transmettre le lien de l’espace collaborateur.
+              ChatGPT est facultatif. Enregistre les droits avant de transmettre le lien du CRM.
             </p>
-            <Address title="le lien de l’espace collaborateur" url="https://rutherford.fr/account/crm" />
+            <Address title="le lien du CRM" url="https://rutherford.fr/account/crm" />
           </div>
         </li>
         <li>
           <div>
-            <h3>Publier le connecteur privé dans ChatGPT Business</h3>
+            <h3>Ouvrir le plugin de l’équipe</h3>
             <p>
-              L’administrateur de l’espace ChatGPT crée une application MCP avec cette adresse et
-              l’authentification OAuth. Après vérification, il la publie dans l’espace de travail. Utilise
-              uniquement le connecteur de l’équipe.
+              Transmets ce lien aux personnes autorisées à utiliser ChatGPT.
+              Le plugin Rutherford CRM · Équipe est disponible dans l’espace VEORIA - Rutherford.
             </p>
-            <Address title="l’adresse du connecteur d’équipe" url="https://rutherford.fr/mcp/team" />
+            <Address title="le lien du plugin ChatGPT" url={teamPlugin} />
           </div>
         </li>
         <li>

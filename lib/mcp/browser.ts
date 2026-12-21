@@ -23,6 +23,7 @@ function screen(title: string, body: string, status = 200, team = false) {
       'main{width:min(94%,560px);margin:7vh auto;background:white;border-radius:20px;overflow:hidden;border:1px solid #dedfdf}' +
       'main:before{content:"";display:block;height:6px;background:linear-gradient(to right,#16171d 14.28%,#00b8ed 14.28% 28.57%,#f00883 28.57% 42.86%,#ffe100 42.86% 57.14%,#ff7419 57.14% 71.43%,#00ae63 71.43% 85.71%,#7140e2 85.71%)}' +
       'article{padding:clamp(16px,5vw,36px);overflow-wrap:anywhere}small{font:600 12px monospace}h1{font-size:clamp(24px,6vw,32px);line-height:1.12;letter-spacing:-.04em}' +
+      'h2{font-size:18px;margin-top:24px}ol{padding-left:22px}li{margin:10px 0}.connected{color:#087448}.connect{display:inline-block;background:#2949db;color:white;font-weight:600;border-radius:12px;text-decoration:none;padding:12px 16px}' +
       'form{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0}button{background:#16171d;color:white;border:1px solid #16171d;font:inherit;font-weight:600;min-height:48px;cursor:pointer;border-radius:12px;padding:8px 16px}' +
       'button:first-of-type:not(:only-of-type){background:white;color:#16171d}a{color:#004d73}aside{background:#fff5be;padding:14px;border-radius:12px}dt{font-weight:600}dd{margin:0 0 10px}</style>' +
       '<main><article><small>RUTHERFORD.FR · ' +
@@ -123,7 +124,7 @@ async function action(
     out = screen(
       oauth ? 'Connecter ChatGPT au CRM équipe ?' : 'Mes accès ChatGPT',
       consentDetails(rights, !!oauth) +
-        buttons(
+        (oauth || rights.connections > 0 ? buttons(
           target,
           csrf,
           oauth
@@ -132,7 +133,7 @@ async function action(
                 ['allow', 'Autoriser ChatGPT'],
               ]
             : [['disconnect', 'Déconnecter ChatGPT']]
-        ),
+        ) : ''),
       200,
       true
     );

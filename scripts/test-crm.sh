@@ -46,8 +46,10 @@ alter table public.console_validations add column company text, add column count
   add column status text, add column created_at timestamptz;
 \i supabase/migrations/20261221001000_crm_team.sql
 \i supabase/migrations/20261221002000_crm_team_tools.sql
+\i supabase/migrations/20261221010000_crm_workspace.sql
 \i scripts/check-team.sql
 \i scripts/check-team-data.sql
+\i scripts/check-workspace.sql
 \i scripts/check-marketing.sql
 \i scripts/check-press-traces.sql
 \i scripts/check-contact-org-exclusions.sql
@@ -81,3 +83,4 @@ node scripts/check-marketing-results.mjs
 node scripts/check-marketing-route.mjs
 node --import tsx scripts/check-team-mcp.mjs
 node scripts/check-team-api.mjs
+node scripts/check-team-model.mjs

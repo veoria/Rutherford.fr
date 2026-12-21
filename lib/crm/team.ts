@@ -11,7 +11,9 @@ const grant = z
   })
   .refine(
     ({ permissions: p, chatgpt: c }) =>
-      new Set(p).size === p.length && (!c || p.length > 0) && (!p.includes('drafts') || p.includes('marketing'))
+      new Set(p).size === p.length &&
+      (!c || p.length > 0) &&
+      (!p.includes('drafts') || p.includes('marketing'))
   );
 const companySettings = { R: grant, V: grant.refine((g) => !g.permissions.includes('technical')) };
 const revision = z.number().int().min(0).max(999999999);
@@ -37,12 +39,75 @@ export const teamSearch = z.strictObject({
 export const draftContent = socialContent
   .pick({ channel: true, title: true, text: true, language: true })
   .extend({ brand: brands });
+const workspace = z.strictObject({
+  action: z.literal('workspace'),
+  brand: brands,
+  module: areas,
+  revision,
+  offset: z.number().int().min(0).max(100000).multipleOf(500),
+});
 export const teamRequest = z.discriminatedUnion('action', [
   z.strictObject({ action: z.literal('me') }),
   teamSearch.extend({ action: z.literal('search') }),
+  workspace,
   draftContent.extend({ action: z.literal('draft'), id: z.uuidv4() }),
 ]);
 const field = z.string().max(360);
+const day = z.union([z.literal(''), z.iso.date()]);
+const id = z.number().int().positive();
+const deal = { id, o: id.nullable(), name: field, country: field };
+const workspaceRows = {
+  sales: z.strictObject({
+    ...deal,
+    g: z.number().int().nonnegative(),
+    s: z.enum(['open', 'won', 'lost']),
+    a: day,
+    u: day,
+  }),
+  orders: z.strictObject({ ...deal, po: field, w: day }),
+  contacts: z.strictObject({
+    name: field,
+    orgName: field,
+    orgId: id.nullable(),
+    job: field,
+    country: field,
+    kind: z.enum(['partner', 'client', 'prospect', 'unknown']),
+  }),
+  technical: z.strictObject({
+    ref: z.string().regex(/^[0-9]{0,19}$/),
+    company: field,
+    country: field,
+    machine: field,
+    date: day,
+    state: z.enum(['Éligible', 'Non éligible', 'À vérifier', 'Support']),
+    units: z.number().int().min(1).max(16).nullable(),
+    format: z.enum(['B0', 'B1', 'B2']).nullable(),
+  }),
+  marketing: z.strictObject({
+    title: field,
+    channel: socialContent.shape.channel,
+    language: socialContent.shape.language,
+    date: day,
+    status: z.enum(['draft', 'approved', 'scheduled', 'published', 'sending', 'failed']),
+  }),
+};
+
+// Keep the database scope envelope on the server. Reject a mismatched scope,
+// a mixed result, or any extra field before serializing to the browser.
+export function workspacePage(request: z.infer<typeof workspace>, data: unknown) {
+  const { total, rows } = z
+    .strictObject({
+      brand: z.literal(request.brand),
+      module: z.literal(request.module),
+      revision: z.literal(request.revision),
+      total: z.number().int().nonnegative(),
+      rows: z.array(workspaceRows[request.module]).max(500),
+    })
+    .parse(data);
+  if (rows.length !== Math.max(0, Math.min(500, total - request.offset))) throw Error('Incomplete CRM page');
+  return { total, rows };
+}
+
 export const results = z.strictObject({
   total: z.number().int().nonnegative(),
   rows: z
@@ -51,7 +116,7 @@ export const results = z.strictObject({
         title: field,
         subtitle: field,
         detail: field,
-        date: z.union([z.literal(''), z.iso.date()]),
+        date: day,
         state: field,
       })
     )

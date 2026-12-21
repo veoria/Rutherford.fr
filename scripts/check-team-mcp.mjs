@@ -149,11 +149,24 @@ assert.equal(
   400
 );
 save(0);
+const settings = async () => {
+  const response = await browserPage(
+    new NextRequest(issuer + '/account/crm/chatgpt', { headers: host }),
+    'admin', async () => ({ ok: true, userId: actor, sessionId: sid, canManage: false }), store, true
+  );
+  assert.equal(response.status, 200);
+  return response.text();
+};
+const disconnected = await settings();
+assert.match(disconnected, /Aucune connexion active/);
+assert.match(disconnected, /href="https:\/\/chatgpt.com\/plugins\/plugin_asdk_app_/);
+assert.doesNotMatch(disconnected, /Déconnecter ChatGPT|name="csrf"|rutherford.fr\/mcp/);
 const consent = async () => {
   const cookie = await start();
   const view = await page(cookie);
   assert.equal(view.status, 200);
   const html = await view.text();
+  assert.doesNotMatch(html, /chatgpt.com\/plugins/);
   assert(html.includes('brouillons') && !html.includes('VEORIA'));
   const all = cookie + '; ' + cookies(view);
   const data = { csrf: html.match(/name="csrf" value="([a-f0-9]+)"/)?.[1], decision: 'allow' };
@@ -190,6 +203,9 @@ const issue = async () => {
   return pair;
 };
 const pair = await issue();
+const connected = await settings();
+assert.match(connected, /1 connexion active/);
+assert.match(connected, /Déconnecter ChatGPT/);
 const request = (t, url = resource) => new Request(url, { headers: { ...host, authorization: 'Bearer ' + t } });
 const verify = async (t, status) => assert.equal((await serveTeam(request(t), store)).status, status);
 await verify(pair.access_token, 405);

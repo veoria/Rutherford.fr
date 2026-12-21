@@ -19,7 +19,8 @@ const iso = (date) => date.toISOString().slice(0, 10);
 const weekday = (date) => (date.getUTCDay() + 6) % 7;
 const count = (n) => n + (n === 1 ? ' publication' : ' publications');
 const label = (post) => post.title || post.text || 'Sans titre';
-const postDay = (post) => (post.scheduledAt ? localDay.format(new Date(post.scheduledAt)) : '');
+// Team views receive a Paris calendar date only. Keep the time private.
+const postDay = (post) => (post.scheduledAt ? localDay.format(new Date(post.scheduledAt)) : post.date || '');
 
 function stepMonth(day, offset) {
   const date = new Date(day);
@@ -58,14 +59,15 @@ export function MarketingCalendar({ posts, onEdit, onCreate, onMove, busy }) {
       groups.get(day).push(post);
     }
     for (const [day, group] of groups) {
-      if (day) group.sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt));
+      if (day && group.every((p) => p.scheduledAt))
+        group.sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt));
     }
     return groups;
   }, [posts]);
   const dayPosts = agenda.get(selected) || [];
   const undated = agenda.get('') || [];
   const total = days.reduce((n, d) => n + (d.startsWith(month) ? agenda.get(d)?.length || 0 : 0), 0);
-  const dragging = !busy && dragId !== null && posts.find((p) => p.id === dragId && p.status === 'draft');
+  const dragging = !!onMove && !busy && dragId !== null && posts.find((p) => p.id === dragId && p.status === 'draft');
   const endDrag = () => {
     drag(null);
     hover('');
@@ -101,7 +103,7 @@ export function MarketingCalendar({ posts, onEdit, onCreate, onMove, busy }) {
 
   function item(post, compact = false) {
     const time = post.scheduledAt && clock.format(new Date(post.scheduledAt));
-    const movable = !busy && post.status === 'draft';
+    const movable = !!onMove && !busy && post.status === 'draft';
     const title = label(post);
     return (
       <button
@@ -208,19 +210,21 @@ export function MarketingCalendar({ posts, onEdit, onCreate, onMove, busy }) {
                     <span>{Number(day.slice(-2))}</span>
                     {!!rows.length && <i aria-hidden="true">{rows.length}</i>}
                   </button>
-                  <button
-                    className="ed-add"
-                    type="button"
-                    aria-label={'Créer une publication le ' + date}
-                    disabled={busy}
-                    tabIndex={-1}
-                    onClick={() => {
-                      select(day);
-                      onCreate(day);
-                    }}
-                  >
-                    <Icon name="plus" size={15} />
-                  </button>
+                  {onCreate && (
+                    <button
+                      className="ed-add"
+                      type="button"
+                      aria-label={'Créer une publication le ' + date}
+                      disabled={busy}
+                      tabIndex={-1}
+                      onClick={() => {
+                        select(day);
+                        onCreate(day);
+                      }}
+                    >
+                      <Icon name="plus" size={15} />
+                    </button>
+                  )}
                   {rows.slice(0, 2).map((post) => item(post, true))}
                   {rows.length > 2 && (
                     <button
@@ -240,12 +244,14 @@ export function MarketingCalendar({ posts, onEdit, onCreate, onMove, busy }) {
         <section className="panel ed-agenda" aria-label="Agenda">
           <div className="ed-title">
             <h2 aria-live="polite">{dayName.format(new Date(selected))}</h2>
-            <small>{count(dayPosts.length)} · Heure de Paris</small>
+            <small>{count(dayPosts.length)}{onCreate && ' · Heure de Paris'}</small>
           </div>
           {dayPosts.length ? dayPosts.map((post) => item(post)) : <p>Aucune publication pour cette journée.</p>}
-          <button type="button" className="ed-create" disabled={busy} onClick={() => onCreate(selected)}>
-            <Icon name="plus" /> Créer pour ce jour
-          </button>
+          {onCreate && (
+            <button type="button" className="ed-create" disabled={busy} onClick={() => onCreate(selected)}>
+              <Icon name="plus" /> Créer pour ce jour
+            </button>
+          )}
           {!!undated.length && (
             <>
               <h3>
