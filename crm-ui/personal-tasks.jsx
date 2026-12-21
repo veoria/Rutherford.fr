@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AcquisitionCard } from './acquisition-card';
 import { mailboxScope } from './mailbox.mjs';
 import { MailboxPanel, useMailbox } from './mailbox.jsx';
+import { MailAutomation } from './mail-automation';
+import { approvedScope, automationRequest, canApprove } from './mail-automation.mjs';
 
 const pageSize = 30;
 const companies = { R: 'Rutherford', V: 'VEORIA' };
@@ -13,8 +15,13 @@ const messages = {
   stop: 'Suivi arrêté pour ce contact.',
 };
 
-function Queue({ brand, request, preview, showCampaigns, canProspect, sender, outlook }) {
+function Queue({ brand, request, preview, showCampaigns, canProspect, sender, outlook, mailbox }) {
   const [offset, page] = useState(0);
+  const scope = { brand, preview, canProspect };
+  const allowed = approvedScope(scope, mailbox);
+  const from = allowed && mailbox.data.canSend && mailbox.active ? sender : '';
+  const [transition, setTransition] = useState('');
+  const [approvalRevision, refreshApproval] = useState(0);
   const [data, set] = useState(null);
   const [loading, load] = useState(true);
   const [error, fail] = useState('');
@@ -64,8 +71,35 @@ function Queue({ brand, request, preview, showCampaigns, canProspect, sender, ou
     };
   }, [reload]);
 
+  // Share the write lock with individual task updates. Re-read the queue
+  // even when an approval response is lost, before exposing manual actions.
+  async function changeAutomation(action, row) {
+    if (!mailbox || preview || brand !== 'R' || !canProspect || write.current || loading ||
+        (action === 'approve' && !canApprove(row, from))) throw 409;
+    const ctrl = new AbortController();
+    write.current = ctrl;
+    read.current?.abort();
+    read.current = null;
+    setTransition(row.campaign);
+    load(true);
+    fail('');
+    notify('');
+    const timeout = setTimeout(() => ctrl.abort(), 25000);
+    try {
+      await automationRequest(action, row, ctrl.signal);
+    } finally {
+      clearTimeout(timeout);
+      if (write.current === ctrl) {
+        write.current = null;
+        await reload();
+        setTransition('');
+      }
+    }
+  }
+
   async function onAction(item, state, extra = {}) {
-    if (preview || write.current || loading) return;
+    if (preview || write.current || loading ||
+        (item.automated && !['replied', 'stop'].includes(state))) return;
     const ctrl = new AbortController();
     write.current = ctrl;
     read.current?.abort();
@@ -81,7 +115,11 @@ function Queue({ brand, request, preview, showCampaigns, canProspect, sender, ou
         action: 'acquisitionStatus', brand, campaign, version, person, step, state, ...extra,
       }, ctrl.signal);
       if (result?.ok !== true) throw 500;
-      if (write.current === ctrl) notify(messages[state]);
+      if (write.current === ctrl) {
+        notify(messages[state]);
+        // A stop or reply can clear an incident and changes the campaign revision.
+        if (item.automated) refreshApproval(value => value + 1);
+      }
     } catch (code) {
       issue = code === 409
         ? 'Cette étape a changé. Vérifie sa situation avant de poursuivre.'
@@ -101,6 +139,11 @@ function Queue({ brand, request, preview, showCampaigns, canProspect, sender, ou
     page(next);
   }
   return (
+    <>
+    {mailbox && !preview && brand === 'R' && canProspect && (
+      <MailAutomation key={JSON.stringify([allowed, from, approvalRevision])} sender={from} allowed={allowed}
+        locked={loading || !!mailbox.busy} change={changeAutomation} />
+    )}
     <section className="acq-list" aria-label={'Actions de campagne · ' + companies[brand]} aria-busy={loading}>
       <div className="day-line acq-heading">
         <h2>{companies[brand]} · {data ? data.total.toLocaleString('fr-FR') + ' à traiter' : 'Mes actions'}</h2>
@@ -124,7 +167,7 @@ function Queue({ brand, request, preview, showCampaigns, canProspect, sender, ou
         )}
         {data?.items.map((item) => (
           <AcquisitionCard key={[brand, item.campaign, item.person, item.step].join('/')}
-            item={{ ...item, brand }} preview={preview} busy={loading} onAction={onAction} sender={sender} outlook={outlook} />
+            item={{ ...item, brand, ...(item.campaign === transition && { automated: true }) }} preview={preview} busy={loading} onAction={onAction} sender={sender} outlook={outlook} />
         ))}
         {data?.total > pageSize && (
           <div className="day-line day-pager">
@@ -135,6 +178,7 @@ function Queue({ brand, request, preview, showCampaigns, canProspect, sender, ou
         )}
       </div>
     </section>
+    </>
   );
 }
 
@@ -152,8 +196,9 @@ export function PersonalTasks({ brand, ...props }) {
       {brand === 'A' && !props.preview && (
         <p className="day-sources">Choisis une société pour consulter les options de messagerie. Chez VEORIA, l’envoi et le suivi restent manuels en attendant Google Workspace.</p>
       )}
-      {(brand === 'A' ? ['R', 'V'] : [brand]).map((b) => <Queue key={b} brand={b} sender={sender} outlook={outlook} {...props} />)}
-      <div className="day-foot"><small>Chaque envoi se fait manuellement. Les suggestions du CRM restent dans l’onglet Suggestions.</small></div>
+      {(brand === 'A' ? ['R', 'V'] : [brand]).map((b) => <Queue key={b} brand={b} sender={sender} outlook={outlook}
+        mailbox={scope && (mailbox.data || mailbox.error) ? mailbox : null} {...props} />)}
+      <div className="day-foot"><small>Les actions LinkedIn et les appels restent manuels. Vérifie les derniers échanges avant de relancer.</small></div>
     </>
   );
 }

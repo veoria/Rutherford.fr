@@ -6,7 +6,7 @@ export function models(b) {
     delay: 0,
     subject: 'Un échange avec {{organisation}}',
     body:
-      'Bonjour {{prenom}},\n\nQui s’occupe de ' +
+      'Bonjour {{prenom}},\n\nQui pilote ' +
       topic +
       ' chez {{organisation}} ? J’aimerais comprendre vos priorités et les points qui vous font perdre du temps.\n\nAuriez-vous un créneau pour en parler cette semaine ?\n\nL’équipe {{societe}}',
   };
@@ -30,7 +30,7 @@ export function models(b) {
     delay: 4,
     subject: 'Reprendre contact avec {{organisation}}',
     body:
-      'Bonjour {{prenom}},\n\nJe reviens vers vous au sujet de ' +
+      'Bonjour {{prenom}},\n\nJe reviens vers vous concernant ' +
       topic +
       '. Est-ce le bon moment pour en discuter ou préférez-vous que je vous recontacte plus tard ?\n\nL’équipe {{societe}}',
   };
@@ -62,5 +62,10 @@ export function models(b) {
         },
       ],
     },
+    ...(b === 'R' ? [{
+      title: 'Relance par e-mail',
+      info: 'Deux e-mails à quatre jours d’intervalle. Même responsable pour les deux étapes.',
+      steps: [intro, follow],
+    }] : []),
   ];
 }

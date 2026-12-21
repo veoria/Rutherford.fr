@@ -186,9 +186,15 @@ function matchSent(task: MailWatch, rows: z.infer<typeof sentRow>[]): Match | un
   return { task, id, thread, time: Date.parse(sentDateTime) };
 }
 
-export async function checkMailReplies(accessToken: string, tasks: MailWatch[], signal: AbortSignal): Promise<string[]> {
+// A manual check may return no match. Automatic follow-ups require positive
+// evidence of each original send and a conversation without other inbound mail.
+export class MailEvidenceError extends Error {}
+
+export async function checkMailReplies(accessToken: string, tasks: MailWatch[], signal: AbortSignal, forDispatch = false): Promise<string[]> {
   if (!tasks.length) return [];
   const confirmed = new Set<string>();
+  const matched = new Set<string>();
+  let ambiguous = false;
   const graph = graphReader(accessToken, signal);
   let incomplete = false;
   try {
@@ -207,6 +213,7 @@ export async function checkMailReplies(accessToken: string, tasks: MailWatch[], 
                 other.subject === task.subject && Math.abs(Date.parse(other.sentAt) - Date.parse(task.sentAt)) <= before + after))
             continue;
           const group = threads.get(match.thread) ?? [];
+          matched.add(match.id);
           group.push(match);
           threads.set(match.thread, group);
         }
@@ -223,8 +230,11 @@ export async function checkMailReplies(accessToken: string, tasks: MailWatch[], 
         let remaining = 8;
         const seen = new Set<string>();
         for (const message of messages) {
-          if (message.isDraft || message.conversationId !== thread || autoSubject.test(message.subject || '')) continue;
+          if (message.isDraft) continue;
           const from = address(message.from);
+          if (forDispatch && (!from || message.conversationId !== thread ||
+              group.some(m => from !== m.task.mailbox?.toLowerCase()))) ambiguous = true;
+          if (message.conversationId !== thread || autoSubject.test(message.subject || '')) continue;
           if (!from || from !== address(message.sender) || /^(mailer-daemon|postmaster)@/.test(from)) continue;
           const received = Date.parse(message.receivedDateTime || '');
           const targets = group.filter((m) => !confirmed.has(m.task.key) &&
@@ -250,5 +260,6 @@ export async function checkMailReplies(accessToken: string, tasks: MailWatch[], 
   }
   if (graph.forbidden()) throw new MailPermissionError();
   if (incomplete || signal.aborted) throw new MailCheckError([...confirmed]);
+  if (forDispatch && !confirmed.size && (matched.size !== tasks.length || ambiguous)) throw new MailEvidenceError();
   return [...confirmed];
 }

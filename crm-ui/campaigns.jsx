@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Sequence, personalize, linkedInStep, sharedField } from './sequence';
 import { DealNumber, dealRoleChoices, partyOptions } from './contacts';
 import './campaigns.css';
+import { ProspectPanel } from './prospect-panel';
 
 const brands = { R: 'Rutherford', V: 'VEORIA' };
 const labels = {
@@ -81,7 +82,7 @@ async function request(data, path = 'campaigns', signal) {
     body: JSON.stringify(data),
     signal: signal || AbortSignal.timeout(20000),
   });
-  if (!r.ok) throw Error([401, 403].includes(r.status) ? 'denied' : r.status === 400 ? 'invalid' : 'service');
+  if (!r.ok) throw Error([401, 403].includes(r.status) ? 'denied' : r.status === 409 ? 'conflict' : r.status === 400 ? 'invalid' : 'service');
   const x = await r.json();
   if (x.error) throw Error(x.error);
   return x;
@@ -384,14 +385,29 @@ function Plan({ model, brand, save, prepare, busy, version, dirty, mark }) {
           </p>
         )}
       </section>
+      {model.id && !dirty ? (
+        <ProspectPanel key={model.id + ':' + model.revision} {...{ brand, model, busy, request }} />
+      ) : (
+        <p className="cp-muted">
+          {model.id ? 'Enregistre les changements pour vérifier le réglage des agents IA. Modifier la séquence ou le ciblage désactive la préparation.'
+            : 'Les agents IA sont désactivés par défaut. Enregistre le brouillon pour accéder au réglage.'}
+        </p>
+      )}
       <section className="panel cp-box">
         <div className="cp-between">
           <div>
-            <h2>Suivi manuel</h2>
+            <h2>Suivi des actions</h2>
             <p className="cp-muted">
-              Chaque action apparaît à son échéance dans « Ma journée » du responsable. Chaque envoi reste manuel.
+              Chaque action apparaît à son échéance dans « Ma journée » du responsable. Les envois sont manuels par défaut.
               Le délai suivant démarre une fois l’étape terminée. Une réponse enregistrée arrête les relances.
             </p>
+            {brand === 'R' && !withLI && steps.every(s => s.channel === 'email') && (
+              <p className="cp-muted">
+                Pour automatiser les e-mails, choisis un seul responsable autorisé et 30 destinataires au maximum.
+                Prévois un départ immédiat, puis au moins un jour entre deux étapes. Laisse les agents IA désactivés.
+                Le responsable devra valider la séquence et les adresses dans « Ma journée » avant toute action.
+              </p>
+            )}
           </div>
           <div className="cp-actions">
             <button className="secondary" disabled={busy || !canSave} onClick={save}>
@@ -422,7 +438,7 @@ function Plan({ model, brand, save, prepare, busy, version, dirty, mark }) {
             {steps.some((s) => s.assignee) && (
               <p>
                 Tu autorises chaque responsable à voir le nom et l’organisation du contact, le texte et la
-                coordonnée indiquée pour son étape. Aucun envoi automatique.
+                coordonnée indiquée pour son étape. Cette création n’envoie aucun message.
               </p>
             )}
             <div className="cp-actions">
@@ -472,7 +488,7 @@ function Review({ body, channel, busy, validate }) {
     </div>
   );
 }
-function Task({ row, model, operate, busy, live, team }) {
+export function Task({ row, model, operate, busy, live, team }) {
   const [notice, setNotice] = useState('');
   const p = row.contact,
     step = model.steps[row.step],
@@ -483,8 +499,9 @@ function Task({ row, model, operate, busy, live, team }) {
   const subject = personalize(step?.subject, p, model.company),
     body = row.approved || personalize(step?.body, p, model.company);
   const linked = channel === 'invite' || channel === 'linkedin';
+  const automated = row.automated === true || model.automated === true;
   const mailto =
-    channel === 'email' && /^[^\s@?&,;:#<>]+@[^\s@?&,;:#<>]+$/.test(p.email || '') && !/[\r\n]/.test(subject)
+    !automated && channel === 'email' && /^[^\s@?&,;:#<>]+@[^\s@?&,;:#<>]+$/.test(p.email || '') && !/[\r\n]/.test(subject)
       ? 'mailto:' +
         encodeURIComponent(p.email).replace('%40', '@') +
         '?subject=' +
@@ -494,7 +511,7 @@ function Task({ row, model, operate, busy, live, team }) {
       : null;
   const missing = channel === 'email' ? !p?.email : channel === 'call' ? !p?.phone : !profile(p);
   const invalid = /[{}]{2}/.test(subject + body) || (channel === 'invite' && body.length > 200);
-  const ready = active && live && row.valid && pending && due && !step?.assignee;
+  const ready = !automated && active && live && row.valid && pending && due && !step?.assignee;
   const copy = async (s) => {
     try {
       await navigator.clipboard.writeText(s);
@@ -508,6 +525,7 @@ function Task({ row, model, operate, busy, live, team }) {
     <section className="cp-task">
       <h3>{p.name || 'Contact indisponible'}</h3>
       <span>{p.orgName}</span>
+      {automated && <p className="cp-note">Contact #{row.person} · Suivi automatique. Vérifie les éléments envoyés dans Outlook avant toute intervention.</p>}
       {pending && (
         <>
           <div className="cp-between">
@@ -518,7 +536,7 @@ function Task({ row, model, operate, busy, live, team }) {
           </div>
           <div className="cp-owner">
             <strong>Responsable · {team.label(step.assignee)}</strong>
-            {step.assignee && model.state !== 'archived' && (
+            {step.assignee && !automated && model.state !== 'archived' && (
               <small>
                 Seul le responsable valide et réalise cette action dans « Ma journée ». Tu peux enregistrer une
                 réponse, arrêter le suivi ou passer l’étape à son échéance.
@@ -631,7 +649,7 @@ function Task({ row, model, operate, busy, live, team }) {
           <button className="secondary" disabled={busy} onClick={() => act('replied')}>
             Réponse reçue
           </button>
-          {active && pending && due && (
+          {!automated && active && pending && due && (
             <button className="secondary" disabled={busy} onClick={() => act('skip')}>
               Passer l’étape
             </button>
@@ -685,7 +703,11 @@ function Follow({ detail: d, page, setPage, operate, busy }) {
             ['Réponses', d.replies],
           ]}
         />
-        <p className="cp-muted">Suivi manuel · Heures de Paris. Vérifie les réponses avant toute relance.</p>
+        <p className="cp-muted">
+          {d.campaign.automated
+            ? 'Suivi automatique · Le responsable peut désactiver les envois dans « Ma journée » avant de passer aux propositions IA.'
+            : 'Envois manuels · Heures de Paris. Vérifie les réponses avant toute relance.'}
+        </p>
         {!team.loading && team.unavailable.length > 0 && (
           <div className="cp-note" role="alert">
             Vérifie les droits des responsables pour les étapes {team.unavailable.join(', ')}.
@@ -693,6 +715,10 @@ function Follow({ detail: d, page, setPage, operate, busy }) {
           </div>
         )}
       </section>
+      {d.campaign.state !== 'archived' && !d.campaign.automated && (
+        <ProspectPanel key={d.campaign.id + ':' + d.campaign.revision} brand={company} model={d.campaign}
+          busy={busy} request={request} />
+      )}
       <section className="panel cp-box">
         <div className="cp-between">
           <h2>Actions par contact</h2>
@@ -704,6 +730,7 @@ function Follow({ detail: d, page, setPage, operate, busy }) {
               <button key={m.person} aria-pressed={row === m} onClick={() => select(m.person)}>
                 <strong>{m.contact?.name || 'Contact indisponible'}</strong>
                 <small>
+                  {d.campaign.automated && '#' + m.person + ' · '}
                   {m.status === 'pending'
                     ? (!m.valid ? 'À vérifier' : labels[d.campaign.steps[m.step]?.channel]) +
                       ' · ' +
@@ -902,7 +929,7 @@ export function Campaigns({ b, seed, chooseBrand, dirtyRef }) {
             {brands[b]} ·{' '}
             {model
               ? states[model.state || 'draft'] + (dirty ? ' · Modifications en attente' : '')
-              : 'E-mail, LinkedIn et téléphone · Suivi manuel'}
+              : 'E-mail, LinkedIn et téléphone · Envois manuels par défaut'}
           </p>
         </div>
         {!model ? (

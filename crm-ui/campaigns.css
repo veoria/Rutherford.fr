@@ -124,6 +124,14 @@
 .cp-preset:nth-child(3) {
   --dot: var(--ecg-G);
 }
+.cp-preset:nth-child(4) {
+  --dot: var(--ecg-O);
+}
+@media (min-width: 1111px) {
+  .cp-grid:has(.cp-preset:nth-child(4)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 .cp-preset:hover {
   transform: translateY(-3px);
   box-shadow: 0 10px 26px #20376712;

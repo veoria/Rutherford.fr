@@ -1,0 +1,52 @@
+.prospect-flag {
+  background: #f0ebff;
+  color: #5431ae;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-weight: 640;
+}
+.acq-card .prospect-copy {
+  background: #f6f4ff;
+  border: 1px solid #e3dcff;
+  border-radius: 11px;
+  padding: 13px;
+  line-height: 1.5;
+  margin-bottom: 14px;
+}
+.prospect-copy strong {
+  color: #4a2d9c;
+  font-size: 13px;
+}
+.acq-card .prospect-copy p {
+  margin: 3px 0 11px;
+  font-size: 13px;
+  color: #35435c;
+}
+.acq-card .prospect-copy .prospect-proposal {
+  white-space: pre-wrap;
+  max-height: 15em;
+  overflow-y: auto;
+  padding: 10px 12px;
+  background: white;
+  border-radius: 8px;
+}
+.acq-card .prospect-actions {
+  display: flex;
+  gap: 8px 14px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 7px;
+}
+.acq-card .prospect-actions .day-btn {
+  color: #452b91;
+  border-color: #d3cbf7;
+  text-align: center;
+}
+.acq-card .prospect-return {
+  margin-bottom: 10px;
+}
+@container day (max-width:680px) {
+  .acq-card .prospect-actions button {
+    min-height: 44px;
+  }
+}

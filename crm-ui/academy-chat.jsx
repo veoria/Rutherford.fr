@@ -86,7 +86,8 @@ export function ChatGuide({ brand, pages, chat, drafts, preview }) {
           <summary>Quel rôle pour un agent ou une API ?</summary>
           <p>Un agent ChatGPT peut réutiliser une consigne pour préparer un rendez-vous. Avec le connecteur Équipe, il reste limité aux outils et aux droits du compte utilisé. Aucun agent ChatGPT ne pilote ces parcours.</p>
           {enabled && (admin || pages.includes('pipeline')) && <p>Tu peux lui donner cette consigne pour préparer tes rendez-vous. « Recherche les affaires de l’entreprise dans la société indiquée. Résume les faits datés, signale les informations manquantes et suggère trois questions. Ne modifie rien. »</p>}
-          <p>Pour que le CRM propose de lui-même un texte personnalisé à chaque échéance, il faudrait ajouter une intégration côté serveur, par exemple via une API d’IA. Aujourd’hui, le CRM complète des modèles et laisse la relecture et l’envoi à la personne responsable.</p>
+          <p>Quand l’API d’IA est configurée et que l’administrateur l’active pour une campagne, le CRM prépare une proposition dans « Ma journée ». Il utilise la langue, le type de poste et le contexte commercial. Le CRM insère les noms après la génération.</p>
+          <p>Relis la proposition, vérifie les faits et adapte le texte avant tout envoi manuel. Les séquences d’e-mails automatiques utilisent uniquement les textes et les destinataires approuvés. L’IA ne peut ni les modifier ni les activer.</p>
         </details>
       </div>
     </div>

@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { Icon } from '../components/reseller-print';
+import { Proposal, suggestionFor, useWorkingCopy } from './prospect-copy';
 import './acquisition-card.css';
 
 const brands = { R: 'Rutherford', V: 'VEORIA' };
@@ -19,8 +20,9 @@ const stamp = new Intl.DateTimeFormat('fr-FR', {
 const profile = /^https:\/\/www\.linkedin\.com\/in\/[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,98}[a-zA-Z0-9])?$/;
 const incomplete = (value) => !value.trim() || /[{}]{2}/.test(value);
 
-function Review({ item, locked, onAction }) {
-  const [text, edit] = useState(item.body);
+export function Review({ item, locked, onAction, preview }) {
+  const draft = useWorkingCopy(item, preview);
+  const { text, edit } = draft;
   const [connected, setConnected] = useState(false);
   const invite = item.channel === 'invite';
   const limit = invite ? 200 : 3000;
@@ -28,6 +30,7 @@ function Review({ item, locked, onAction }) {
   const hint = useId();
   return (
     <>
+      <Proposal copy={draft} locked={locked} />
       <label className="day-field">
         {invite ? 'Note d’invitation' : 'Message LinkedIn'}
         <textarea
@@ -69,13 +72,15 @@ function Review({ item, locked, onAction }) {
   );
 }
 
-export function ManualStep({ item, locked, onAction, sender, outlook }) {
+export function ManualStep({ item, locked, onAction, sender, outlook, preview }) {
   const [notice, setNotice] = useState('');
+  const draft = useWorkingCopy(item, preview);
   const email = item.channel === 'email';
   const useOutlook = email && item.brand === 'R' && outlook && !locked;
   const call = item.channel === 'call';
-  const text = email || call ? item.body : item.approved;
-  const invalid = incomplete(text) || (email && incomplete(item.subject));
+  const text = email || call ? draft.text : item.approved;
+  const editable = (email || call) && !!draft.suggestion;
+  const invalid = incomplete(text) || (email && incomplete(item.subject)) || (editable && text.length > 3000);
   async function copy(value) {
     try {
       await navigator.clipboard.writeText(value);
@@ -87,9 +92,22 @@ export function ManualStep({ item, locked, onAction, sender, outlook }) {
   return (
     <>
       <h3>{email ? item.subject : call ? 'Trame de l’appel' : 'Texte validé'}</h3>
-      <p className="acq-text" dir="auto">{text}</p>
+      {editable ? (
+        <>
+          <Proposal copy={draft} locked={locked} />
+          <label className="day-field">
+            {email ? 'Texte de l’e-mail' : 'Notes pour ton appel'}
+            <textarea rows={6} value={text} dir="auto" disabled={locked} aria-invalid={invalid}
+              onChange={(e) => { draft.edit(e.target.value); setNotice(''); }} />
+          </label>
+          <small>{text.length} / 3000 · Modifications locales à copier avant de fermer la fiche.</small>
+        </>
+      ) : <p className="acq-text" dir="auto">{text}</p>}
       {invalid ? (
-        <small className="acq-warning">Texte incomplet. Fais vérifier le modèle avant de poursuivre.</small>
+        <small className="acq-warning">
+          {editable && text.length > 3000 ? 'Raccourcis le texte avant de poursuivre.' :
+            'Texte incomplet. Fais vérifier le modèle avant de poursuivre.'}
+        </small>
       ) : (
         <>
           <div className="day-copy">
@@ -146,6 +164,7 @@ export function AcquisitionCard({ item, preview, busy, onAction, sender, outlook
   const detail = useId();
   const heading = useId();
   const linked = item.channel === 'invite' || item.channel === 'linkedin';
+  const automated = item.automated === true;
   const valid = item.valid && item.destination.trim() && (!linked || profile.test(item.destination));
   const locked = preview || busy;
   const review = linked && !item.approved;
@@ -169,13 +188,18 @@ export function AcquisitionCard({ item, preview, busy, onAction, sender, outlook
           <div className="day-meta">
             <span className="day-company" data-brand={item.brand}>{brands[item.brand]}</span>
             <span className="day-agent">{label}</span>
+            {automated && <span className="acq-ready">Suivi automatique</span>}
+            {valid && !automated && suggestionFor(item, preview) && <span className="prospect-flag">Proposition IA</span>}
             <time dateTime={item.due}>{stamp.format(new Date(item.due))}</time>
           </div>
           <h2 id={heading}>{name}</h2>
           {item.orgName && <div className="day-org">{item.orgName}</div>}
-          <p>{item.title} · Étape {item.step + 1} sur {item.length}</p>
+          <p>{item.title} · Étape {item.step + 1} sur {item.length}{automated && !preview && ' · Contact #' + item.person}</p>
           {!valid ? (
-            <p className="acq-warning">Action bloquée. Vérifie la fiche du contact et la dernière synchronisation.</p>
+            <p className="acq-warning">Action bloquée. Vérifie la fiche du contact et la dernière synchronisation.
+              {automated && ' Demande à l’administrateur d’arrêter le suivi si nécessaire.'}</p>
+          ) : automated ? (
+            <p>Ne double pas cet envoi. Vérifie Outlook avant d’intervenir.</p>
           ) : linked ? (
             <div className="day-links">
               {locked ? (
@@ -193,9 +217,9 @@ export function AcquisitionCard({ item, preview, busy, onAction, sender, outlook
         </div>
         {valid && (
           <div className="day-actions">
-            <button type="button" className="day-btn" disabled={locked} onClick={() => onAction(item, 'later')}>
+            {!automated && <button type="button" className="day-btn" disabled={locked} onClick={() => onAction(item, 'later')}>
               <Icon name="calendar" size={15} /> Demain
-            </button>
+            </button>}
             <button
               type="button"
               className="day-btn day-dark"
@@ -203,7 +227,7 @@ export function AcquisitionCard({ item, preview, busy, onAction, sender, outlook
               aria-controls={expanded ? detail : undefined}
               onClick={() => toggle(!expanded)}
             >
-              {expanded ? 'Réduire' : linked && !review ? 'Voir le texte validé' : prepare}
+              {expanded ? 'Réduire' : automated ? 'Gérer le suivi' : linked && !review ? 'Voir le texte validé' : prepare}
               <Icon name="down" size={14} />
             </button>
           </div>
@@ -230,9 +254,14 @@ export function AcquisitionCard({ item, preview, busy, onAction, sender, outlook
             </div>
           </div>
           <div className="day-draft">
-            {review
-              ? <Review key={item.body} {...{ item, locked, onAction }} />
-              : <ManualStep {...{ item, locked, onAction, sender, outlook }} />}
+            {automated ? (
+              <>
+                <h3>Envois gérés par le CRM</h3>
+                <p>Une réponse sur un autre canal ? Signale-la dans « Réponse reçue ». Pour interrompre le parcours de ce contact, choisis « Arrêter le suivi ».</p>
+              </>
+            ) : review
+              ? <Review key={item.body} {...{ item, locked, onAction, preview }} />
+              : <ManualStep key={item.body} {...{ item, locked, onAction, sender, outlook, preview }} />}
           </div>
         </section>
       )}

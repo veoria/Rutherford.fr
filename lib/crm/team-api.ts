@@ -5,6 +5,8 @@ import { createSupabaseAdminClient } from '../supabase/server';
 import { crmArgs, deny, hosted, privateHeaders } from './access';
 import { dashboardResponse } from './team-dashboard';
 import { acquisitionPage } from './acquisition';
+import { agentSettings } from './prospect-agents';
+import { automatedCampaigns } from './automation-status';
 import { ideasPage } from './ideas';
 import {
   adminRequest,
@@ -48,7 +50,8 @@ export async function teamApi(req: Request, kind: 'admin' | 'staff' | 'preview')
     if (ideas) rpc = 'team_crm_ideas';
     else if (acquisition) rpc = 'team_crm_acquisition';
     else if (dashboard) rpc = 'team_crm_dashboard';
-    const { data, error } = await createSupabaseAdminClient().rpc(rpc, {
+    const db = createSupabaseAdminClient();
+    const { data, error } = await db.rpc(rpc, {
       ...crmArgs(user),
       request: cmd,
     });
@@ -59,7 +62,21 @@ export async function teamApi(req: Request, kind: 'admin' | 'staff' | 'preview')
     if (cmd.action === 'ideas') {
       reply = ideasPage(cmd, data);
     } else if (cmd.action === 'acquisition') {
-      reply = acquisitionPage(cmd, data);
+      const queue = acquisitionPage(cmd, data);
+      const ids = queue.items.filter(i => i.channel === 'email').map(i => i.campaign);
+      const automated = await automatedCampaigns(db, cmd.brand, ids);
+      const items = queue.items.filter(i => i.valid && !i.approved && !automated.has(i.campaign))
+        .map(({campaign,version,person,step}) => ({campaign,version,person,step}));
+      let suggestions: unknown = [];
+      if (kind !== 'preview' && agentSettings(cmd.brand) && items.length) {
+        // A provider outage should never prevent access to the approved campaign text.
+        const result = await Promise.resolve(db.rpc('crm_prospect_agents', {
+          request: { action:'suggestions', brand:cmd.brand, actor:user.userId, session:user.sessionId,
+            revision:cmd.revision, items },
+        })).catch(() => null);
+        if (result && !result.error) suggestions = result.data;
+      }
+      reply = acquisitionPage(cmd, data, suggestions, automated);
     } else if (cmd.action === 'day' || cmd.action === 'overview') {
       reply = dashboardResponse(cmd, data);
     } else if (kind === 'preview' && cmd.action === 'me' && 'revision' in cmd) {

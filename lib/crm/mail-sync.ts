@@ -11,6 +11,7 @@ const vars = z.object({
 });
 const mailbox = z.object({
   user: z.uuid(), brand: z.literal('R'), email: z.string().email(),
+  canSend: z.boolean().default(false),
   account: z.guid(), consentedAt: z.iso.datetime({ offset: true }), lease: z.uuid(), token: z.string().max(32000),
   items: z.array(z.object({
     campaign: z.uuid(), person: z.number().int().positive(),
@@ -33,6 +34,8 @@ async function checkBox(db: Worker, settings: Settings, raw: unknown) {
   let found: string[] = [];
   try {
     const refresh = unseal(settings, box.token, box);
+    // Keep the original encrypted binding when rotating a refresh credential.
+    // This worker only requests read rights, including for a sender's mailbox.
     const grant = await exchangeMicrosoft(settings, { refresh }, signal);
     token = seal(settings, grant.refresh, box);
     const current = await verifyMicrosoftAccount(grant.access, email, signal);
