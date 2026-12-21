@@ -11,7 +11,7 @@ export const teamHeaders = {
 export function teamShell(mode: 'staff' | 'preview') {
   const title = mode === 'preview' ? 'Aperçu en lecture seule' : 'Équipe';
   return new Response(
-    `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Rutherford CRM · ${title}</title><link rel="stylesheet" href="/internal-crm/team.css?v=7"></head><body data-crm-view="${mode}"><main id="root"></main><script defer src="/internal-crm/team.js?v=7"></script></body></html>`,
+    `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Rutherford CRM · ${title}</title><link rel="stylesheet" href="/internal-crm/team.css?v=8"></head><body data-crm-view="${mode}"><main id="root"></main><script defer src="/internal-crm/team.js?v=8"></script></body></html>`,
     { headers: teamHeaders }
   );
 }

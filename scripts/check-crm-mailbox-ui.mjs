@@ -70,6 +70,27 @@ for (const markup of [prepare('V'), prepare('A'), prepare('R', false), prepare('
   assert.doesNotMatch(markup, /outlook|microsoft|member@example.org|deux heures/i);
 }
 const { Academy, lessons } = req('../crm-ui/academy.jsx');
+const { ChatGuide } = req('../crm-ui/academy-chat.jsx');
+const { PathExample } = req('../crm-ui/academy-path.jsx');
+const { models } = req('../crm-ui/campaign-models.mjs');
+const guide = { brand: 'R', pages: ['day','pipeline','contacts','academy'], chat: true };
+const paths = render(Academy, guide);
+assert.match(paths, /J \+ 3/);
+assert.match(paths, /Invitation en attente/);
+assert.match(paths, /ChatGPT et agents/);
+assert.doesNotMatch(paths, /Créer les tâches sans envoyer/);
+const emailExample = { model: models('R')[0], outlook: true };
+assert.match(render(PathExample, emailExample), /J \+ 2.*J \+ 6.*sous deux heures/s);
+assert.doesNotMatch(render(PathExample, { ...emailExample, outlook: false }), /Microsoft|Outlook/);
+const help = render(ChatGuide, guide);
+assert.match(help, /my_access.*search_crm.*create_marketing_draft/s);
+assert.match(help, /href="\/account\/crm\/chatgpt"/);
+assert.doesNotMatch(help, /Créer un brouillon dans le CRM/);
+assert.doesNotMatch(render(ChatGuide, { ...guide, chat: false }), /href=|Copier/);
+assert.doesNotMatch(render(ChatGuide, { ...guide, preview: true }), /href=|Copier/);
+assert.match(render(ChatGuide, { ...guide, brand: 'V', pages: ['marketing'], drafts: true }), /Créer un brouillon dans le CRM/);
+assert.doesNotMatch(render(ChatGuide, { ...guide, brand: 'V', pages: ['marketing'] }), /dossiers techniques|Créer un brouillon dans le CRM/);
+assert.match(render(ChatGuide, { brand: 'R' }), /lecture seule/);
 assert.match(render(Academy, { brand: 'R' }), /Console Validation/);
 assert.match(render(Academy, { brand: 'V' }), /imprimerie d’étiquettes/);
 assert.doesNotMatch(render(Academy, { brand: 'V', pages: ['ideas','academy'] }), /Ma journée|Console Validation/);

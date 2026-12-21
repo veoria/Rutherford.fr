@@ -130,7 +130,7 @@ La synchronisation des affaires récupère les liens professionnels des organisa
 
 ### Academy et suivi des réponses Microsoft 365 pour Rutherford
 
-Les pages [Academy équipe](https://rutherford.fr/account/crm#academy) et [Academy admin](https://rutherford.fr/admin/crm#academy) expliquent les cinq étapes du premier contact au traitement d’une réponse. Le guide affiche des exemples fictifs pour la société sélectionnée. Il ne lance aucune campagne. Le lien **Guide de prospection** est aussi disponible depuis **Ma journée**.
+Les pages [Academy équipe](https://rutherford.fr/account/crm#academy) et [Academy admin](https://rutherford.fr/admin/crm#academy) proposent une simulation des trois modèles de campagne, un pas à pas et un guide du connecteur ChatGPT Équipe. Les exemples sont fictifs. L’exercice ne lance aucune campagne. Le lien **Guide de prospection** est aussi disponible depuis **Ma journée**. Voir [le fonctionnement des parcours et les limites du connecteur](crm-team.md#academy-et-prospection).
 
 La connexion Microsoft est réservée à **Rutherford**. VEORIA conserve un suivi manuel dans sa propre messagerie en attendant Google Workspace. La vue regroupée ne propose aucune connexion. La séparation est imposée dans le navigateur, par le serveur et en base, y compris si un même utilisateur ou un même client existe dans les deux sociétés.
 

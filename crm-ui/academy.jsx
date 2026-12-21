@@ -1,5 +1,8 @@
 import { useState } from 'react';
 import { I } from './workspace';
+import { ViewSwitch } from '../components/reseller-print';
+import { ChatGuide } from './academy-chat';
+import { Paths } from './academy-path';
 import './academy.css';
 
 export function lessons(brand, canProspect) {
@@ -53,7 +56,7 @@ export function lessons(brand, canProspect) {
       step: 'Relancer', title: 'Une relance utile, au bon moment',
       goal: 'Apporter un élément nouveau. Une seule relance courte suffit souvent.',
       actions: [
-        'Consulte tes dernières conversations avant de relancer. Sans réponse, attends par exemple cinq jours ouvrés si le parcours le permet.',
+        'Consulte tes dernières conversations avant de relancer. Suis le délai du parcours. Si tu as déjà reçu une réponse, arrête les relances pour cette personne.',
         ...(outlook ? [
           'Pour une étape e-mail, vérifie la boîte connectée dans Ma journée. Copie l’objet exact et le texte dans Outlook. Adresse le message à une seule personne, sans copie.',
           'Après l’envoi, confirme-le dans les deux heures. Avec Microsoft 365 connecté, le CRM vérifie périodiquement les réponses à ces e-mails de parcours. Un fil reconnu arrête le suivi pour ce contact.',
@@ -101,58 +104,77 @@ const situations = (brand, canProspect) => [
   ['Refus ou retrait', 'Arrête les sollicitations. Signale la demande de retrait à l’administrateur pour exclure le contact des autres listes concernées.'],
 ];
 
-export function Academy({ brand, go, pages }) {
+const chapters = [
+  ['Simulation', 'Qui fait quoi en prospection ?'],
+  ['Guide en cinq étapes', 'Du premier contact à la relance'],
+  ['Mode d’emploi', 'ChatGPT, le connecteur CRM et les agents'],
+];
+
+export function Academy({ brand, go, pages, chat, drafts, preview }) {
+  const [chapter, change] = useState(0);
   const [index, select] = useState(0);
   const canDay = !pages || pages.includes('day');
   const canContact = !pages || pages.includes('contacts');
-  const items = lessons(brand, canDay && canContact);
-  const current = items[index];
+  const canProspect = canDay && canContact;
+  const items = lessons(brand, canProspect);
   return (
     <div className="academy">
-      <header className="ac-top">
-        <div><h1>Academy</h1><p>Guide de prospection · {brand === 'V' ? 'VEORIA' : 'Rutherford' + (brand === 'A' ? ' · exemple offset' : '')}</p></div>
+      <div className="ac-top">
+        <div><h1>Academy</h1><p>{brand === 'A' ? 'Toutes les entreprises' : brand === 'V' ? 'VEORIA' : 'Rutherford'} · Prospection et outils</p></div>
         {canDay && <button className="secondary" onClick={() => go('day')}>Ma journée <I n="arrow" z={16} /></button>}
-      </header>
-      <section className="panel ac-guide" aria-label="Prospection et relance">
-        <header className="ac-cover">
+      </div>
+      <ViewSwitch labels={['Parcours', 'Pas à pas', 'ChatGPT et agents']} active={chapter} onChange={change}/>
+      <section className="panel ac-guide" aria-labelledby="ac-title">
+        <div className="ac-cover">
           <div className="ac-ink" aria-hidden="true">{['K','C','M','Y','O','G','V'].map(k => <span key={k} style={{ backgroundColor: 'var(--ecg-' + k + ')' }} />)}</div>
-          <div className="ac-kicker">Parcours 01 · 5 étapes</div>
-          <h2>Du premier contact à la relance</h2>
+          <div className="ac-kicker">{chapters[chapter][0]}</div>
+          <h2 id="ac-title">{chapters[chapter][1]}</h2>
           <div className="ac-dots" aria-hidden="true" />
-        </header>
-        <div className="ac-path" role="group" aria-label="Choisir une étape">
-          {items.map(({step}, i) => <button key={step} onClick={() => select(i)} aria-pressed={i === index} aria-controls="ac-lesson">
-            <span>0{i+1}</span> {step}
-          </button>)}
         </div>
-        <div id="ac-lesson" aria-live="polite" aria-atomic="true">
-          <div className="ac-body" key={index}>
-            <article>
-              <h3>{current.title}</h3>
-              <p>{current.goal}</p>
-              <ol>{current.actions.map(line => <li key={line}>{line}</li>)}</ol>
-            </article>
-            <div className="ac-side">
-              <div className="ac-example"><h4>{current.label}</h4><p>{current.example}</p></div>
-              <div className="ac-note"><I n="info" z={18}/><span>{current.guard}</span></div>
-            </div>
-          </div>
-        </div>
-        <footer className="ac-controls">
-          <button className="secondary" disabled={!index} onClick={() => select(i => i-1)}>Précédent</button>
-          <span>{index+1} / 5</span>
-          {index < items.length-1
-            ? <button className="primary" onClick={() => select(i => i+1)}>{items[index+1].step} <I n="arrow" z={16}/></button>
-            : <button className="primary" onClick={() => canDay ? go('day') : select(0)}>{canDay ? 'Ma journée' : 'Revoir le guide'}</button>}
-        </footer>
+        {chapter === 0 ? <Paths brand={brand} canProspect={canProspect} admin={!pages} />
+          : chapter === 2 ? <ChatGuide {...{brand, pages, chat, drafts, preview}} />
+          : <Lesson {...{items, index, select, canDay, go}} />}
       </section>
-      <section className="panel ac-faq">
+      {chapter !== 2 && <section className="panel ac-faq">
         <h2>Que faire si…</h2>
-        {situations(brand, canDay && canContact).map(([label, explanation]) => <details key={label}>
+        {situations(brand, canProspect).map(([label, explanation]) => <details key={label}>
           <summary>{label}<I n="down" z={16}/></summary><p>{explanation}</p>
         </details>)}
-      </section>
-      {(!canDay || !canContact) && <p>Les actions disponibles dans ton espace dépendent des droits accordés pour cette société.</p>}
+      </section>}
+      {!canProspect && <p>Les actions disponibles dans ton espace dépendent des droits accordés pour cette société.</p>}
     </div>
+  );
+}
+
+function Lesson({ items, index, select, canDay, go }) {
+  const current = items[index];
+  return (
+    <>
+      <div className="ac-path" role="group" aria-label="Choisir une étape">
+        {items.map(({step}, i) => <button key={step} onClick={() => select(i)} aria-pressed={i === index} aria-controls="ac-lesson">
+          <span>0{i+1}</span> {step}
+        </button>)}
+      </div>
+      <div id="ac-lesson" aria-live="polite" aria-atomic="true">
+        <div className="ac-body" key={index}>
+          <article>
+            <h3>{current.title}</h3>
+            <p>{current.goal}</p>
+            <ol>{current.actions.map(line => <li key={line}>{line}</li>)}</ol>
+          </article>
+          <div className="ac-side">
+            <div className="ac-example"><h4>{current.label}</h4><p>{current.example}</p></div>
+            <div className="ac-note"><I n="info" z={18}/><span>{current.guard}</span></div>
+          </div>
+        </div>
+      </div>
+      <div className="ac-controls">
+        <button className="secondary" disabled={!index} onClick={() => select(i => i-1)}>Précédent</button>
+        <span>{index+1} / 5</span>
+        {index < items.length-1
+          ? <button className="primary" onClick={() => select(i => i+1)}>{items[index+1].step} <I n="arrow" z={16}/></button>
+          : <button className="primary" onClick={() => canDay ? go('day') : select(0)}>{canDay ? 'Ma journée' : 'Revoir le guide'}</button>}
+      </div>
+    </>
   );
 }
