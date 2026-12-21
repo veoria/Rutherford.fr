@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { available, companyData, collectPages, navigation } from '../crm-ui/team-model.mjs';
 import { previewTarget, previewCommand } from '../crm-ui/team-preview.mjs';
+import { measure } from '../crm-ui/sales-overview.mjs';
 const id = 'a032ca8c-e81b-46c7-b0a2-29b0604643db';
 const target = { id, revision: 7 };
 assert.deepEqual(previewTarget('#' + id + ':7'), target);
@@ -11,15 +12,29 @@ for (const fragment of ['', '#bad', '#' + id, '#' + id + ':0', '#' + id + ':7?em
 assert.deepEqual(previewCommand(target, { action: 'me' }), { ...target, action: 'me' });
 assert.throws(() => previewCommand(null, { action: 'me' }));
 assert.throws(() => previewCommand(target, { action: 'workspace', revision: 8 }));
-for (const action of ['draft', 'save', 'disconnect', 'revoke', 'search']) {
+for (const action of ['draft', 'save', 'disconnect', 'revoke', 'search', 'dayStatus']) {
   assert.throws(() => previewCommand(target, { action }));
+}
+for (const action of ['day', 'overview']) {
+  const cmd = { action, revision: 7, brand: 'R' };
+  assert.deepEqual(previewCommand(target, cmd), { ...cmd, id });
+  assert.throws(() => previewCommand(target, { ...cmd, revision: 6 }));
 }
 const grants = {
   R: { permissions: ['sales', 'technical', 'drafts'] },
   V: { permissions: ['contacts', 'technical'] },
 };
 assert.deepEqual(navigation(available(grants, 'V')), ['home', 'org', 'contacts']);
-assert.deepEqual(navigation(available(grants, 'R')), ['home', 'pipeline', 'org', 'val', 'press', 'support']);
+assert.deepEqual(navigation(available(grants, 'R')), [
+  'day',
+  'home',
+  'pipeline',
+  'org',
+  'val',
+  'press',
+  'support',
+]);
+assert.deepEqual(navigation(['sales'], true), ['day', 'home', 'pipeline', 'org', 'shared']);
 assert.deepEqual(navigation(['marketing', 'drafts']), ['home', 'marketing']);
 assert.deepEqual(navigation(['orders']), ['home', 'org', 'orders']);
 const helpers = {
@@ -29,6 +44,36 @@ const helpers = {
   status: { open: 'Ouverte' },
 };
 const row = { id: 50, o: 63, name: 'Demo', country: 'FR', g: 1, s: 'open', a: '2026-03-10', u: '2026-11-02' };
+const facts = [
+  row,
+  { ...row, id: 51, s: 'won', a: '2025-01-03', w: '2026-05-03', v: 112, c: 'EUR' },
+  { ...row, id: 52, s: 'lost', l: '2026-05-05' },
+  { ...row, id: 53, s: 'won', w: '2026-07-12', v: 200, c: 'USD' },
+  { ...row, id: 54, s: 'won', w: '2025-12-11', a: '2025-12-10', v: 300, c: 'EUR' },
+  { ...row, id: 55, s: 'won', w: '2026-03-01', v: 225, c: 'USD' },
+];
+const teamRows = companyData(
+  'R',
+  {
+    sales: facts.map(({ v, c, w, l, ...x }) => x),
+    overview: {
+      closed: facts.filter((x) => x.s !== 'open').map(({ id, w, l }) => ({ id, w, l })),
+      shared: [63, 200],
+    },
+  },
+  helpers
+);
+assert.equal(teamRows.shared.length, 1);
+const through = '2026-06-02';
+const adminTotals = measure(facts, '2026', 'EUR', through);
+const staffTotals = measure(teamRows.ds, '2026', undefined, through);
+assert.equal(adminTotals.values[0], 112);
+assert.equal(staffTotals.values[0], 1);
+assert.deepEqual(adminTotals.values.slice(1), staffTotals.values.slice(1));
+assert.deepEqual(staffTotals.values.slice(1, 3), [4, 2]);
+assert.equal(staffTotals.values[3], 200 / 3);
+assert.equal(measure(facts, '2025', 'EUR', through, '2026').values[2], 0);
+assert.equal(measure(facts, '2025', 'EUR', through).values[2], 1);
 const contact = { orgName: row.name, orgId: 63, name: 'Example', country: 'FR', kind: 'client' };
 const demo = companyData(
   'R',

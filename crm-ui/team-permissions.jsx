@@ -7,7 +7,7 @@ import './team-permissions.css';
 const companies = { R: 'Rutherford', V: 'VEORIA' };
 const brands = Object.keys(companies);
 const features = {
-  sales: ['Suivi commercial', 'Vue d’ensemble, pipeline et fiches des affaires et organisations, sans montants.'],
+  sales: ['Suivi commercial', 'Ma journée, vue d’ensemble, pipeline et fiches des affaires et organisations, sans montants.'],
   contacts: ['Contacts', 'Noms et organisations, sans coordonnées.'],
   technical: ['Technique', 'Console Validations, parc machines et support Rutherford.'],
   orders: ['Commandes', 'Références de commandes, sans montants.'],
@@ -32,6 +32,7 @@ const activities = {
   replay_blocked: 'Connexion ChatGPT bloquée',
   web: 'Consultation du CRM',
   preview: 'Aperçu par l’administrateur',
+  dayStatus: 'Classement d’une action personnelle',
   mcp: 'Consultation depuis ChatGPT',
   list: 'Consultation des accès',
   draft: 'Création d’un brouillon',
