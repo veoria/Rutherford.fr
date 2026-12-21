@@ -1,5 +1,6 @@
 import { resellerReport } from '@/lib/reseller-activity-server';
 import type { Metadata } from 'next';
+import { OG_IMAGE } from '@/lib/seo';
 import { redirect } from 'next/navigation';
 import { AccountHub, type ResellerClient } from '@/components/account-hub';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
     description: 'Your presses, validations and clients, in one login.',
     url: 'https://rutherford.fr/account',
     siteName: 'Rutherford.fr',
-    images: [{ url: '/images/og-account.png', width: 1200, height: 630, alt: 'Your presses, validations and clients. One login.' }],
+    images: [OG_IMAGE],
     locale: 'en_US',
     type: 'website',
   },
@@ -28,7 +29,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Your partner account | Rutherford',
     description: 'Your presses, validations and clients, in one login.',
-    images: ['/images/og-account.png'],
+    images: [OG_IMAGE.url],
   },
 };
 

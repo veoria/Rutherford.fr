@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { OG_IMAGE } from '@/lib/seo';
 import { RegionHubPage } from '@/components/region-hub-page';
 import { REGIONS } from '@/data/regions';
 
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
     description: region.metaDescription,
     url: `https://rutherford.fr/${region.slug}`,
     type: 'website',
-    images: [{ url: '/images/og-home.png', width: 1200, height: 630, alt: 'Rutherford.fr' }],
+    images: [OG_IMAGE],
   },
 };
 

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { OG_IMAGE } from '@/lib/seo';
 import { notFound } from 'next/navigation';
 import { ACCOUNT_ENABLED } from '@/lib/features';
 import { Suspense } from 'react';
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
     description: 'Sign in or create your free account: presses, validations and clients in one place.',
     url: 'https://rutherford.fr/account/sign-in',
     siteName: 'Rutherford.fr',
-    images: [{ url: '/images/og-account.png', width: 1200, height: 630, alt: 'Your presses, validations and clients. One login.' }],
+    images: [OG_IMAGE],
     locale: 'en_US',
     type: 'website',
   },
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Your partner account | Rutherford',
     description: 'Sign in or create your free account: presses, validations and clients in one place.',
-    images: ['/images/og-account.png'],
+    images: [OG_IMAGE.url],
   },
 };
 

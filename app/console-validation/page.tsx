@@ -11,7 +11,6 @@ export async function generateMetadata(): Promise<Metadata> {
     path: '/console-validation',
     title: SEO_COPY.consoleValidation.title,
     description: SEO_COPY.consoleValidation.description,
-    image: { url: '/images/og-console-validation.png', alt: 'Is your press ready for closed-loop color?' },
   });
 }
 
