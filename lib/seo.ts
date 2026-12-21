@@ -13,6 +13,12 @@ import type { Locale } from '@/components/language-provider';
 export const BASE = 'https://rutherford.fr';
 export const ALL_LOCALES: Locale[] = ['en', 'fr', 'de', 'it', 'es', 'pt'];
 
+// Share image (og:image) of every page that does not pass its own: the
+// Rutherford.fr logo alone, centred on #F5F5F7. Only the home keeps its
+// ColorLoop card (app/layout.tsx) and blog articles their cover photo.
+// Social networks cache images by URL: a new image needs a new file name.
+export const OG_IMAGE = { url: '/images/og-rutherford.png', width: 1200, height: 630, alt: 'Rutherford.fr' };
+
 export type Localized = Record<Locale, string>;
 
 const OG_LOCALE: Record<Locale, string> = {
@@ -81,7 +87,7 @@ export async function localizedMetadata({
     }
     alternates.languages = { ...alternates.languages, zh: localeUrl(path, 'zh'), th: localeUrl(path, 'th') };
   }
-  const images = image ? [{ url: image.url, width: 1200, height: 630, alt: image.alt ?? t }] : undefined;
+  const images = [image ? { url: image.url, width: 1200, height: 630, alt: image.alt ?? t } : OG_IMAGE];
   return {
     title: t,
     description: d,
@@ -94,13 +100,13 @@ export async function localizedMetadata({
       siteName: 'Rutherford.fr',
       locale: extraLocale === 'zh' ? 'zh_CN' : extraLocale === 'th' ? 'th_TH' : OG_LOCALE[locale],
       type,
-      ...(images ? { images } : {}),
+      images,
     },
     twitter: {
       card: 'summary_large_image',
       title: t,
       description: d,
-      ...(images ? { images: images.map((i) => i.url) } : {}),
+      images: images.map((i) => i.url),
     },
   };
 }

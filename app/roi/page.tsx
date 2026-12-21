@@ -7,7 +7,6 @@ export async function generateMetadata(): Promise<Metadata> {
     path: '/roi',
     title: SEO_COPY.roi.title,
     description: SEO_COPY.roi.description,
-    image: { url: '/images/og-roi.png', alt: 'Rutherford closed-loop color control' },
   });
 }
 

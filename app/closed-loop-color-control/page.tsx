@@ -16,7 +16,6 @@ export async function generateMetadata(): Promise<Metadata> {
     type: 'article',
     // Only EN and FR copy exist (de/it/es/pt render the English text).
     locales: ['en', 'fr'],
-    image: { url: '/images/og-home.png', alt: 'Closed-loop color control for offset printing' },
     keywords: ['closed-loop color control', 'offset color automation', 'makeready waste', 'ink key correction', 'ISO 12647-2', 'G7', 'ColorLoop'],
   });
 }

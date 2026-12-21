@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { OG_IMAGE } from '@/lib/seo';
 import { headers } from 'next/headers';
 import { Offset360Page } from '@/components/offset360-page';
 import type { SiteLocale } from '@/components/language-provider';
@@ -43,13 +44,13 @@ export async function generateMetadata({ searchParams: searchParamsPromise }: { 
       description: t.metaDescription,
       type: 'website',
       url: localizedUrl(locale),
-      images: [{ url: '/images/og-offset360.png', width: 1200, height: 630, alt: 'Offset360 — closed-loop color for sheetfed offset' }],
+      images: [OG_IMAGE],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description: t.metaDescription,
-      images: ['/images/og-offset360.png'],
+      images: [OG_IMAGE.url],
     },
   };
 }

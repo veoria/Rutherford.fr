@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { OG_IMAGE } from '@/lib/seo';
 import { ColorLoopPage } from '@/components/colorloop-page';
 import { COLORLOOP_FAQ } from '@/data/colorloop-faq';
 import '@/app/offset360/offset360.css';
@@ -20,14 +21,14 @@ export const metadata: Metadata = {
       'Automatic color optimization for offset sheetfed printing: 30-second setup, up to 65% less waste, up to 45% faster makeready.',
     url: CANONICAL,
     type: 'website',
-    images: [{ url: '/images/og-colorloop.png', width: 1200, height: 630, alt: 'ColorLoop, AI-powered color control for offset printing' }],
+    images: [OG_IMAGE],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'ColorLoop | AI-powered color control for offset printing',
     description:
       'Automatic color optimization for offset sheetfed printing: 30-second setup, up to 65% less waste, up to 45% faster makeready.',
-    images: ['/images/og-colorloop.png'],
+    images: [OG_IMAGE.url],
   },
 };
 

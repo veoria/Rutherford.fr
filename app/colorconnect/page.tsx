@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
-import { BASE, localeUrl } from '@/lib/seo';
+import { BASE, OG_IMAGE, localeUrl } from '@/lib/seo';
 import { isSiteLocale, SITE_LOCALES, type SiteLocale } from '@/lib/site-locales';
 import { ColorConnectPage } from '@/components/colorconnect-page';
 import { analysisCopy } from '@/components/colorconnect-copy';
@@ -58,7 +58,6 @@ const metadataCopy: Record<SiteLocale, { title: string; description: string; alt
 };
 
 const path = '/colorconnect';
-const image = BASE + '/images/colorconnect/og-colorconnect.jpg';
 const languages = Object.fromEntries(SITE_LOCALES.map(lang => [lang, localeUrl(path, lang)]));
 const applicationId = 'https://colorloop.ai/#colorconnect';
 
@@ -69,9 +68,9 @@ async function pageLocale(): Promise<SiteLocale> {
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await pageLocale();
-  const { title, description, alt, og } = metadataCopy[locale];
+  const { title, description, og } = metadataCopy[locale];
   const canonical = languages[locale];
-  const images = [{ url: image, width: 1200, height: 630, alt }];
+  const images = [OG_IMAGE];
   return {
     title, description,
     alternates: { canonical, languages: { ...languages, 'x-default': languages.en } },

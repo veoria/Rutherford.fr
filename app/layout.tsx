@@ -7,7 +7,7 @@ import { CookieConsent } from '@/components/cookie-consent';
 import { AttributionCapture } from '@/components/attribution-capture';
 import { LinkedInInsight } from '@/components/linkedin-insight';
 import { Analytics } from '@vercel/analytics/next';
-import { BASE, SEO_COPY, localizedMetadata } from '@/lib/seo';
+import { BASE, OG_IMAGE, SEO_COPY, localizedMetadata } from '@/lib/seo';
 import './globals.css';
 // import './brutalism.css'; // disabled, v1 design
 
@@ -22,14 +22,15 @@ export async function generateMetadata(): Promise<Metadata> {
   const basePath = PREFIX_LOCALES.includes(seg) ? pathname.slice(seg.length + 1) || '/' : pathname;
   const noindex = ['/account', '/admin', '/api', '/dev'].some((p) => basePath === p || basePath.startsWith(`${p}/`));
 
-  // The ColorLoop home shares its own card. On a Vercel preview the image must come
-  // from the preview itself (rutherford.fr does not have it yet), so the URL is absolute.
+  // The home shares its ColorLoop card, every other page the Rutherford.fr logo
+  // (OG_IMAGE, Hugues 21/12/2026). On a Vercel preview the home image comes from
+  // the preview itself, so the URL is absolute.
   const previewOrigin =
     process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_BRANCH_URL ? `https://${process.env.VERCEL_BRANCH_URL}` : '';
   const image =
     basePath === '/'
       ? { url: `${previewOrigin}/images/og-colorloop-home-v4.png`, alt: 'ColorLoop | Rutherford customer? Switch to ColorLoop. 3 months free.' }
-      : { url: '/images/og-home.png', alt: 'Rutherford.fr | Closed-loop color control' };
+      : OG_IMAGE;
 
   const metadata = await localizedMetadata({
     path: basePath,

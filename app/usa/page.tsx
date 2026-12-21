@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { OG_IMAGE } from '@/lib/seo';
 import { NorthAmericaPage } from '@/components/north-america-page';
 import { REGIONS } from '@/data/regions';
 
@@ -19,6 +20,7 @@ export const metadata: Metadata = {
     description: region.metaDescription,
     url: CANONICAL,
     type: 'website',
+    images: [OG_IMAGE],
   },
 };
 
