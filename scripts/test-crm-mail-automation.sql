@@ -105,6 +105,22 @@ begin
   assert public.crm_mail_automation(grant_req)=denied;
   assert public.crm_automated_campaigns(managed)=jsonb_build_array(cid);
   assert public.crm_automated_campaigns(managed||'{"brand":"V"}') is null;
+  reset role;
+  begin
+    update rutherford_crm.campaign_members set status='replied' where campaign=cid and person=11;
+    assert public.crm_automated_campaigns(managed)=jsonb_build_array(cid);
+    update rutherford_crm.campaign_members set status='stopped' where campaign=cid and person=12;
+    assert public.crm_automated_campaigns(managed)='[]'::jsonb;
+    raise exception using errcode='Z1001';
+  exception when sqlstate 'Z1001' then null;
+  end;
+  begin
+    delete from rutherford_crm.mail_operators where actor=who;
+    assert public.crm_automated_campaigns(managed)='[]'::jsonb;
+    raise exception using errcode='Z1002';
+  exception when sqlstate 'Z1002' then null;
+  end;
+  set local role service_role;
   begin
     perform public.team_crm_acquisition(who,sid,task);
     assert false,'manual completion during automation';

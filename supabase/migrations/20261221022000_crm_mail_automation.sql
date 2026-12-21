@@ -59,6 +59,11 @@ begin
     update rutherford_crm.mail_approvals set enabled=false where campaign=old.id and enabled;
   else
     update rutherford_crm.mail_approvals set enabled=false where actor=old.actor and enabled;
+    -- If the operator is removed, an idle approval has nobody left to
+    -- dismiss it. Never clear a delivery in progress or an unresolved incident.
+    if tg_table_name='mail_operators' or (tg_table_name='team_permissions' and tg_op='DELETE') then
+      delete from rutherford_crm.mail_approvals where actor=old.actor and stage='idle';
+    end if;
   end if;
   return null;
 end $$;
@@ -98,6 +103,20 @@ create trigger mail_guard before update on rutherford_crm.campaign_members
   for each row when (old.company='R') execute function rutherford_crm.mail_guard();
 create trigger mail_guard before insert on rutherford_crm.prospect_settings
   for each row when (new.company='R') execute function rutherford_crm.mail_guard();
+
+-- A manual stop or the independent reply worker may close the final contact.
+-- Leave any worker holding a lease to settle its own attempt.
+create function rutherford_crm.mail_end_if_complete() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  delete from rutherford_crm.mail_approvals a where a.campaign=new.campaign and a.stage='idle'
+    and not exists(select from rutherford_crm.campaign_members m where m.campaign=new.campaign and m.status='pending');
+  return null;
+end $$;
+revoke all on function rutherford_crm.mail_end_if_complete() from public,anon,authenticated,service_role;
+create trigger mail_end_if_complete after update of status on rutherford_crm.campaign_members
+  for each row when (old.company='R' and old.status='pending' and new.status in ('stopped','replied'))
+  execute function rutherford_crm.mail_end_if_complete();
 
 -- Private canonical snapshot for preview, consent, claim and final preflight.
 -- Keep *all* original recipients in the digest so removals or additions
