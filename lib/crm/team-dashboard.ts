@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { day } from './team';
+import { expectedCloseDate } from './expected-close-date';
 import { planDay } from './day-rules';
 import { parisDate } from './briefing';
 import type { Company } from './model';
@@ -18,7 +19,7 @@ const reminder = z.strictObject({
   w: day,
   orgName: z.string().max(360),
   todo: count,
-  due: day,
+  due: z.string().max(10).transform(expectedCloseDate),
   po: z.enum(['yes', '']),
   val: day,
   elig: z.enum(['eligible', 'rejected', 'review', '']),

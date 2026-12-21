@@ -68,7 +68,10 @@ async function fake(url, opts) {
     dealFields: ['Press', 'Press Year', 'Number of units', 'Number of Keys', 'Order number'].map(
       (field_name) => ({ is_custom_field: true, field_code: field_name, field_name }),
     ),
-    deals: [{ id: pipeline_id, pipeline_id, stage_id: 2, status: 'open', add_time: '2025-03-04' }],
+    deals: [{
+      id: pipeline_id, pipeline_id, stage_id: 2, status: 'open', add_time: '2025-03-04',
+      expected_close_date: pipeline_id === 1 ? '0000-00-00' : '2028-02-29',
+    }],
   };
   return Response.json({
     success: true,
@@ -78,6 +81,7 @@ async function fake(url, opts) {
 }
 assert(await sync(rpc, 'example', [source], fake));
 const saved = writes.find((w) => w.job === 'pipedrive').payload;
+assert.deepEqual(saved.map((p) => p.deals[0].due), [undefined, '2028-02-29']);
 assert.deepEqual(
   saved.map((p) => p.deals[0].id),
   [1, 3],

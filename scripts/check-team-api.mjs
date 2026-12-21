@@ -299,7 +299,8 @@ const revision = (await check(admin, 'admin', list)).members.find(m => m.id === 
 await check(admin, 'admin', { ...save, revision, R: {permissions:['sales'],chatgpt:false} });
 const today = sql("select (now() at time zone 'Europe/Paris')::date");
 sql(`insert into rutherford_crm.snapshots(company,as_of,deals,orgs) values ('R',now(),
-  '[{"id":182501,"o":773,"b":"R","s":"open","g":5,"a":"${today}","u":"${today}","t":"PRIVATE","v":13499,"po":"PRIVATE"},
+  '[{"id":182501,"o":773,"b":"R","s":"open","g":5,"a":"${today}","u":"${today}","due":"0000-00-00","t":"PRIVATE","v":13499,"po":"PRIVATE"},
+    {"id":182503,"o":775,"b":"R","s":"open","g":5,"a":"${today}","u":"${today}","due":"2024-01-01"},
     {"id":182502,"o":774,"b":"R","s":"lost","g":2,"l":"${today}","a":"${today}","u":"${today}"}]',
   '[{"id":773,"name":"Imprimerie test","email":"PRIVATE"}]')
   on conflict(company) do update set as_of=excluded.as_of,deals=excluded.deals,orgs=excluded.orgs`);
@@ -318,7 +319,11 @@ for (const cmd of [dayCmd,overview]) {
   await check(staff,'staff',{...cmd,brand:'V'},403);
   await check(admin,'preview',asMember({...cmd,revision}),403);
   if (cmd===dayCmd) {
-    assert(person.items.some(i=>i.agent==='sales' && i.status==='open' && i.company==='Imprimerie test'));
+    const sales = (id) => person.items.find(i=>i.agent==='sales' && i.deal===id);
+    assert.equal(sales(182501).company,'Imprimerie test');
+    assert.equal(sales(182501).status,'open');
+    assert.doesNotMatch(sales(182501).reason,/clôture prévue est passée/);
+    assert.match(sales(182503).reason,/clôture prévue est passée/);
     assert(!person.deals);
   } else {
     assert.deepEqual(person.closed,[{id:182502,w:'',l:today}]);
@@ -334,7 +339,7 @@ await check(staff,'staff',{...task,agent:'campaigns'},400);
 for (const [state,status] of [['later','later'],['done','done'],['reopen','open']]) {
   await check(staff,'staff',{...task,state});
   const viewed = await check(admin,'preview',asMember(dayCmd));
-  assert.equal(viewed.items.find(i=>i.agent==='sales').status,status);
+  assert.equal(viewed.items.find(i=>i.agent==='sales' && i.deal===task.deal).status,status);
 }
 await check(admin, 'admin', { action: 'revoke', id: staff.userId, revision:dayCmd.revision });
 await check(staff,'staff',dayCmd,403);
