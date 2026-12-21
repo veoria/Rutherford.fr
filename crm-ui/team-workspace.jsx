@@ -1,10 +1,11 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles.css';
 import { ctx, CrmFrame, createViews, brands, stages, status, I, fr, norm } from './workspace';
 import { available, companyData, collectPages, navigation } from './team-model.mjs';
 import { previewTarget, previewCommand } from './team-preview.mjs';
 import { TeamMarketing } from './team-marketing';
+import { TeamDay } from './day';
 import { Dashboard, TeamRecords, TeamSheet } from './team-views';
 import './team-workspace.css';
 
@@ -158,7 +159,8 @@ function Workspace({ me, lock }) {
   const options = ['R', 'V'].filter((k) => available(me, k).length);
   const [b, setBrand] = useState(options[0]);
   const [page, setPage] = useState('home');
-  const pages = navigation(available(me, b));
+  const dualSales = ['R', 'V'].every((key) => me[key].permissions.includes('sales'));
+  const pages = navigation(available(me, b), dualSales);
   const [menu, H] = useState(false),
     [switcher, T] = useState(false),
     [stack, S] = useState([]);
@@ -186,7 +188,7 @@ function Workspace({ me, lock }) {
   }
   function go(k, company = b) {
     if (!options.includes(company)) return;
-    const next = navigation(available(me, company)).includes(k) ? k : 'home';
+    const next = navigation(available(me, company), dualSales).includes(k) ? k : 'home';
     if ((next !== page || company !== b) && !leave()) {
       history.replaceState(null, '', prefix + page);
       return;
@@ -307,10 +309,23 @@ function Workspace({ me, lock }) {
 function Company({ account, lock, stack, close, back }) {
   const { me, b, page, open, dirtyRef, pending } = account;
   const [source, setSource] = useState(null);
+  const [year, Y] = useState(null);
   const [error, fail] = useState(false);
   const [syncError, warn] = useState(false);
   const controller = useRef(null);
   const areas = available(me, b);
+  const requestDay = useCallback(
+    async (payload, signal) => {
+      if (payload.brand !== b || !['day', 'dayStatus'].includes(payload.action)) throw 403;
+      try {
+        return await call({ ...payload, revision: me.revision }, signal);
+      } catch (code) {
+        if (!signal.aborted && [401, 403, 409].includes(code)) lock(code);
+        throw code;
+      }
+    },
+    [b, me.revision]
+  );
   const load = (module, signal) =>
     collectPages(
       (offset) =>
@@ -330,7 +345,18 @@ function Company({ account, lock, stack, close, back }) {
   useEffect(() => {
     const request = new AbortController();
     controller.current = request;
-    Promise.all(areas.map(async (module) => [module, await load(module, request.signal)]))
+    const tasks = areas.map(async (module) => [module, await load(module, request.signal)]);
+    if (areas.includes('sales')) {
+      tasks.push(
+        call({ action: 'overview', brand: b, revision: me.revision }, request.signal)
+          .then((overview) => ['overview', overview])
+          .catch((code) => {
+            if ([401, 403, 409].includes(code)) throw code;
+            return ['overview', null];
+          })
+      );
+    }
+    Promise.all(tasks)
       .then((entries) => {
         if (!request.signal.aborted) setSource(Object.fromEntries(entries));
       })
@@ -345,19 +371,22 @@ function Company({ account, lock, stack, close, back }) {
   const model = useMemo(() => {
     if (!source) return null;
     const data = companyData(b, source, { norm, fr, stages, status });
-    const current = Number(
-      new Intl.DateTimeFormat('fr-FR', { year: 'numeric', timeZone: 'Europe/Paris' }).format(new Date())
+    const iso = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Paris' }).format(
+      source.overview ? new Date(source.overview.asOf) : new Date()
     );
+    const current = Number(iso.slice(0, 4));
     const views = createViews({
       current,
       scopes: [b],
       orgs: data.orgs,
+      shared: data.shared,
+      orgCounts: source.overview?.orgCounts,
       orgFor: () => data.organizations,
       dataFor: () => data.ds,
       proper: (d) => d.t,
       restricted: true,
     });
-    return { ...data, ...views, current, areas };
+    return { ...data, ...views, current, iso, areas };
   }, [source, b]);
   async function onDraft(cmd) {
     if (
@@ -408,12 +437,29 @@ function Company({ account, lock, stack, close, back }) {
   const { Board, OrgView } = model;
   return (
     <>
-      {page === 'home' ? (
-        <Dashboard model={model} />
+      {page === 'day' ? (
+        <TeamDay
+          brand={b}
+          {...{ requestDay, preview }}
+          openDeal={(id) => {
+            const d = model.byId.get(id);
+            if (d) open({ d });
+            else account.update();
+          }}
+        />
+      ) : (page === 'home' || page === 'shared') && source.overview === null ? (
+        <section className="panel empty" role="alert">
+          Les indicateurs ne sont pas disponibles pour le moment.
+          <button className="secondary" onClick={account.update}>
+            Réessayer
+          </button>
+        </section>
+      ) : page === 'home' ? (
+        <Dashboard model={model} year={year || String(model.current)} Y={Y} />
       ) : page === 'pipeline' ? (
         <Board />
-      ) : page === 'org' ? (
-        <OrgView />
+      ) : page === 'org' || page === 'shared' ? (
+        <OrgView key={page} common={page === 'shared'} />
       ) : page === 'marketing' ? (
         <>
           {syncError && (

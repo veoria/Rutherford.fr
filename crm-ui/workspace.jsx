@@ -378,7 +378,8 @@ function Plot({ a, p, c, year, countLabel, onPoint }) {
       : open({
           collection: a.sold.filter((d) => (mode ? +d.w.slice(5, 7) <= i + 1 : +d.w.slice(5, 7) === i + 1)),
           field: 'w',
-          title: (mode ? 'Cumul · ' : '') + monthNames[i] + ' ' + year + ' · ' + c,
+          kind: 'd',
+          title: (mode ? 'Cumul · ' : '') + monthNames[i] + ' ' + year + ' · ' + (countLabel || c),
           info: 'Affaires gagnées sur la période.',
         });
   return (
@@ -584,7 +585,7 @@ function CrmFrame({
   navigation,
   sideFooter,
   children,
-  sharedCount = 0,
+  sharedCount,
   searchHint = 'Rechercher une organisation, une affaire…',
   infoLabel = 'Source et actualisation',
   accountHref,
@@ -601,7 +602,7 @@ function CrmFrame({
     >
       <I n={k} />
       {titles[k]}
-      {k === 'shared' && <small>{sharedCount}</small>}
+      {k === 'shared' && sharedCount != null && <small>{sharedCount}</small>}
     </button>
   );
   return (
@@ -698,6 +699,7 @@ function createViews({
   dataFor,
   orgFor,
   shared = [],
+  orgCounts,
   current,
   proper,
   totals,
@@ -768,11 +770,11 @@ function createViews({
         <div className="disc mag" />
         <div className="overtext">
           <div>
-            <b>{orgFor('R').length}</b>Rutherford
+            <b>{orgCounts?.R ?? orgFor('R').length}</b>Rutherford
           </div>
           <strong>{shared.length}</strong>
           <div>
-            <b>{orgFor('V').length}</b>VEORIA
+            <b>{orgCounts?.V ?? orgFor('V').length}</b>VEORIA
           </div>
         </div>
       </div>
@@ -807,10 +809,9 @@ function createViews({
             <Overprint />
             <div>
               <h2>Une fiche, deux historiques commerciaux</h2>
-              <p>
-                Les montants, les produits et les étapes restent rattachés à chaque entreprise. Certaines
-                organisations sont des intermédiaires. Le client final peut varier d’une affaire à l’autre.
-              </p>
+              <p>{restricted
+                ? 'Les fiches affichent les dossiers de ' + brands[b] + '. Change de société pour consulter l’autre historique.'
+                : 'Les montants, les produits et les étapes restent rattachés à chaque entreprise. Certaines organisations sont des intermédiaires. Le client final peut varier d’une affaire à l’autre.'}</p>
             </div>
           </div>
         )}

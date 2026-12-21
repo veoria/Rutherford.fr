@@ -3,6 +3,7 @@ import { ViewSwitch } from '../components/reseller-print';
 import { PressSketch } from '../components/reseller-press';
 import { networkNames } from '../lib/crm/marketing-content';
 import { states, languages, Channel, Status } from './marketing-common';
+import { SalesOverview } from './sales-overview';
 import { relationship } from './team-model.mjs';
 import {
   useApp,
@@ -90,23 +91,56 @@ function OverviewCards({ cards }) {
   );
 }
 
-export function Dashboard({ model: m }) {
+function TechnicalActivity({ model, year }) {
+  const { open } = useApp();
+  return (
+    <section className="panel team-activity">
+      <BoxTitle extra={<small>{year}</small>}>Activité technique</BoxTitle>
+      {[
+        ['Console Validations', 'val', '#3159f1'],
+        ['Support', 'support', '#00a872'],
+      ].map(([label, key, color]) => {
+        const rows = byYear(model[key], 'date', year);
+        return (
+          <button
+            key={key}
+            onClick={() => open({ collection: rows, kind: 'event', title: label + ' · ' + year })}
+          >
+            <span>
+              <I n={key} />
+              {label}
+              <I n="up" z={15} />
+            </span>
+            <b className="num">{fmt(rows.length)}</b>
+            <Spark vs={months(rows, 'date')} color={color} />
+          </button>
+        );
+      })}
+    </section>
+  );
+}
+
+export function Dashboard({ model, year, Y }) {
+  const { pages } = useApp();
+  if (!pages.includes('pipeline')) return <ModuleDashboard model={model} year={year} Y={Y} />;
+  return (
+    <SalesOverview
+      {...{ year, Y }}
+      iso={model.iso}
+      rows={model.ds}
+      views={model}
+      shared={pages.includes('shared') ? model.shared : null}
+      activity={pages.includes('val') ? <TechnicalActivity model={model} year={year} /> : null}
+    />
+  );
+}
+
+// People with only technical, contact, order or calendar access never fetch sales.
+function ModuleDashboard({ model: m, year, Y }) {
   const { b, go, open, pages } = useApp();
-  const [year, Y] = useState(String(m.current)),
-    [mode, M] = useState(0);
-  const { Year, DealTable } = m;
+  const { Year } = m;
   const has = (k) => pages.includes(k);
-  const deals = has('pipeline');
-  const primary = deals
-    ? 'pipeline'
-    : has('orders')
-      ? 'orders'
-      : has('val')
-        ? 'val'
-        : has('contacts')
-          ? 'contacts'
-          : 'marketing';
-  const recent = byYear(m.ds, 'a', year).filter((x) => !mode || x.s === (mode === 1 ? 'open' : 'won'));
+  const primary = has('orders') ? 'orders' : has('val') ? 'val' : has('contacts') ? 'contacts' : 'marketing';
   const cards = [];
   const series = [];
   function dated(label, icon, source, kind, field, subtitle) {
@@ -124,29 +158,11 @@ export function Dashboard({ model: m }) {
     cards.push(group);
     series.push(group);
   }
-  if (deals) dated('Affaires créées', 'pipeline', m.ds, 'd', 'a', 'Année ' + year);
   if (has('orders')) dated('Affaires gagnées', 'win', m.orders, 'order', 'w', 'Date de gain');
   if (has('val')) {
     dated('Console Validations', 'val', m.val, 'event', 'date', 'Date de demande');
     dated('Support', 'support', m.support, 'event', 'date', 'Date du ticket');
   }
-  if (deals)
-    for (const [state, label, icon] of [
-      ['open', 'Encore ouvertes', 'time'],
-      ['won', 'Gagnées', 'win'],
-      ['lost', 'Perdues', 'minus'],
-    ]) {
-      if (state === 'won' && has('orders')) continue;
-      const rows = byYear(m.ds, 'a', year).filter((d) => d.s === state);
-      cards.push({
-        label,
-        icon,
-        rows,
-        field: 'a',
-        subtitle: 'Créées en ' + year,
-        action: () => open({ collection: rows, kind: 'd', title: label + ' · Créées en ' + year }),
-      });
-    }
   if (has('contacts'))
     cards.push({
       label: 'Contacts',
@@ -193,7 +209,7 @@ export function Dashboard({ model: m }) {
           <div className="tools">
             {main && <Year v={year} set={Y} />}
             <button className="primary" onClick={() => go(primary)}>
-              {deals ? 'Voir le pipeline' : titles[primary]}
+              {titles[primary]}
               <I n="arrow" z={16} />
             </button>
           </div>
@@ -212,38 +228,16 @@ export function Dashboard({ model: m }) {
           />
         </div>
       )}
-      {deals ? (
-        <section className="panel recent">
-          <BoxTitle
-            extra={
-              <div className="tools">
-                <ViewSwitch active={mode} labels={['Toutes', 'Ouvertes', 'Gagnées']} onChange={M} />
-                <button
-                  className="ib"
-                  aria-label="Voir les affaires de la sélection"
-                  onClick={() => open({ collection: recent, kind: 'd', title: 'Affaires · ' + year })}
-                >
-                  <I n="up" z={16} />
-                </button>
-              </div>
-            }
-          >
-            Dernières affaires
-          </BoxTitle>
-          <DealTable arr={recent.slice(0, 6)} />
-        </section>
-      ) : (
-        <section className="panel recent">
-          <BoxTitle nav={primary}>{titles[primary]}</BoxTitle>
-          {primary === 'contacts' ? (
-            <People rows={m.contacts.slice(0, 8)} />
-          ) : (
-            <div className="team-preview">
-              <BriefList rows={main.rows.slice(0, 8)} kind={main.kind} />
-            </div>
-          )}
-        </section>
-      )}
+      <section className="panel recent">
+        <BoxTitle nav={primary}>{titles[primary]}</BoxTitle>
+        {primary === 'contacts' ? (
+          <People rows={m.contacts.slice(0, 8)} />
+        ) : (
+          <div className="team-preview">
+            <BriefList rows={main.rows.slice(0, 8)} kind={main.kind} />
+          </div>
+        )}
+      </section>
     </>
   );
 }
@@ -651,6 +645,7 @@ function Details({ item, model: m }) {
   if (collection)
     return (
       <div className="detail">
+        {item.info && <p className="team-explanation">{item.info}</p>}
         <FullList rows={collection} kind={kind} />
       </div>
     );

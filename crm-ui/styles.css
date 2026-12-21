@@ -2776,6 +2776,14 @@ footer button {
     display: none;
   }
 }
+@media (max-width: 370px) {
+  header .private span {
+    display: none;
+  }
+  header .user {
+    white-space: nowrap;
+  }
+}
 
 .catalog-state {
   display: grid;

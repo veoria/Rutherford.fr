@@ -5,6 +5,7 @@ import { PressSketch } from '../components/reseller-press';
 
 import './styles.css';
 import './organisation-social.css';
+import { SalesOverview } from './sales-overview';
 import { Day } from './day';
 import { DealParties } from './deal-parties';
 import { OrderLinks } from './order-links';
@@ -19,7 +20,7 @@ import { Campaigns } from './campaigns';
 import { Marketing } from './marketing';
 import { TeamPermissions } from './team-permissions';
 import { Contacts, OrgContacts } from './contacts';
-import { ctx, useApp, brands, stages, status, qual, titles, I, fmt, money, sum, monthNames, date, norm, hit, fr, newest, Avatar, B, Select, Empty, Badge, BoxTitle, Field, Pager, Spark, Ink, months, Plot, Head, Pairs, SheetFrame, CrmFrame, createViews } from './workspace';
+import { ctx, useApp, brands, stages, status, qual, titles, I, fmt, money, sum, date, norm, hit, fr, newest, Avatar, B, Select, Empty, Badge, Field, Pager, Head, Pairs, SheetFrame, CrmFrame, createViews } from './workspace';
 const node = document.getElementById('root');
 const root = createRoot(node);
 const socialPlatforms = [
@@ -196,214 +197,10 @@ function render(DATA) {
       .sort()
       .map((c) => money(sum(arr.filter((d) => d.c === c)), c, 2))
       .join('  ·  ') || '—';
-  const booked = (a, y) => a.filter((d) => d.s === 'won' && d.w?.startsWith(y));
-  const period = (a, y, field = 'a') => a.filter((d) => d[field]?.startsWith(y));
-  function OrgRow({ o }) {
-    let { open } = useApp();
-    return (
-      <button className="orgrow" onClick={() => open({ o, all: true })}>
-        <Avatar name={o.name} />
-        <b className="cut">{o.name}</b>
-        <small>{o.deals.length} affaires</small>
-        <I n="right" z={15} />
-      </button>
-    );
-  }
-  const {Year,DealTable,Board,OrgView,Overprint} = createViews({
+  const views = createViews({
     scopes,orgs,dataFor,orgFor,shared,current,proper,totals,
   });
-  function measure(rows, y, c, yearForCut = y) {
-    const cut =
-        String(y) +
-        (Number(y) === current || (Number(y) === current - 1 && Number(yearForCut) === current)
-          ? iso.slice(4)
-          : '-12-31'),
-      a = rows.filter((d) => d.a <= cut && d.a.startsWith(y)),
-      w = booked(rows, y).filter((d) => d.w <= cut),
-      l = rows.filter((d) => d.s === 'lost' && d.l?.startsWith(y) && d.l <= cut),
-      sold = w.filter((d) => d.c === c);
-    return {
-      a,
-      w,
-      l,
-      sold,
-      values: [
-        sum(sold),
-        a.length,
-        w.length,
-        w.length + l.length ? (100 * w.length) / (w.length + l.length) : null,
-      ],
-    };
-  }
-  function Diff({ now, old, pt, year }) {
-    if (old == null || now == null || (!old && !pt) || year === '2019')
-      return <small>{now == null ? 'Aucune clôture' : 'Sans comparaison'}</small>;
-    const delta = pt ? now - old : (100 * (now - old)) / old;
-    return (
-      <span className="diff">
-        <em className={delta < 0 ? 'negative' : delta > 0 ? 'positive' : ''}>
-          {delta < 0 ? '↘ ' : delta > 0 ? '↗ ' : ''}
-          {fmt(Math.abs(delta), 1)}
-          {pt ? ' pt' : ' %'}
-        </em>
-        <small>vs {year - 1}</small>
-      </span>
-    );
-  }
-  function Metrics({ a, p, year, c }) {
-    const { open } = useApp();
-    const sets = [a.sold, a.a, a.w, [...a.w, ...a.l]],
-      rate = a.values[3],
-      list = ['Montant gagné', 'Affaires créées', 'Affaires gagnées', 'Taux de gain'];
-    return (
-      <div className="metrics">
-        {list.map((t, i) => (
-          <button
-            className={'panel metric metric' + i}
-            key={i}
-            onClick={() =>
-              open({
-                collection: sets[i],
-                title: t + (i === 0 ? ' · ' + c : '') + ' · ' + year,
-                field: i === 0 || i === 2 ? 'w' : 'a',
-                info:
-                  i === 3
-                    ? 'Affaires gagnées sur les affaires clôturées, toutes devises. ' +
-                      a.w.length +
-                      ' gagnées et ' +
-                      a.l.length +
-                      ' perdues.'
-                    : i === 1
-                      ? 'Date de création, tous statuts et toutes devises.'
-                      : 'Date de gain. Une commande peut regrouper plusieurs affaires.',
-              })
-            }
-          >
-            <span className="ml">
-              <I n={['rise', 'pipeline', 'win', 'target'][i]} z={17} />
-              {t}
-              {i === 0 && <span className="currency">{c}</span>}
-            </span>
-            <b className="num">
-              {i === 0
-                ? money(a.values[0], c)
-                : i === 3
-                  ? rate != null
-                    ? fmt(rate, 1) + ' %'
-                    : '—'
-                  : fmt(a.values[i])}
-            </b>
-            <Diff now={a.values[i]} old={p.values[i]} pt={i === 3} year={year} />
-            {!i ? (
-              <Ink />
-            ) : i === 3 ? (
-              <svg viewBox="0 0 44 44" className="ring" aria-hidden="true">
-                <circle cx="22" cy="22" r="18" stroke="#ece4fc" strokeWidth="5" fill="none" />
-                <circle
-                  cx="22"
-                  cy="22"
-                  r="18"
-                  stroke="#8751e9"
-                  strokeWidth="5"
-                  strokeLinecap="round"
-                  fill="none"
-                  strokeDasharray={rate * 1.13097 + ' 114'}
-                  transform="rotate(-90 22 22)"
-                />
-              </svg>
-            ) : (
-              <Spark vs={months(sets[i], i === 1 ? 'a' : 'w')} color={i === 1 ? '#335fff' : '#00ae77'} />
-            )}
-          </button>
-        ))}
-      </div>
-    );
-  }
-  function CommonCard() {
-    const { go } = useApp();
-    return (
-      <section className="panel commoncard">
-        <BoxTitle
-          extra={
-            <button aria-label="Tous les comptes communs" className="ib" onClick={() => go('shared')}>
-              <I n="up" z={16} />
-            </button>
-          }
-        >
-          Comptes communs
-        </BoxTitle>
-        <button className="venn" onClick={() => go('shared')} aria-label="Voir les organisations partagées">
-          <Overprint />
-        </button>
-        <div className="sharedrows">
-          {shared.slice(0, 2).map((o) => (
-            <OrgRow key={o.id} o={o} />
-          ))}
-        </div>
-        <button onClick={() => go('shared')} className="more">
-          Voir les {shared.length} comptes <I n="arrow" z={15} />
-        </button>
-      </section>
-    );
-  }
-  function Dash() {
-    const { year, Y, b, go, open, c, C } = useApp(),
-      [mode, L] = useState(0);
-    const rows = dataFor(b),
-      a = measure(rows, year, c),
-      p = measure(rows, year - 1, c, year),
-      last = a.a.filter((d) => !mode || d.s === (mode === 1 ? 'open' : 'won'));
-    return (
-      <>
-        <div className="heading">
-          <h1>Vue d’ensemble</h1>
-          <div className="tools">
-            <Year v={year} set={Y} />
-            <Select
-              v={c}
-              set={C}
-              items={['EUR', 'USD', 'CAD', 'GBP'].map((k) => [k, k])}
-              label="Devise des ventes"
-            />
-            <button className="primary" onClick={() => go('pipeline')}>
-              Voir le pipeline <I n="arrow" z={16} />
-            </button>
-          </div>
-        </div>
-        <Metrics a={a} p={p} c={c} year={year} />
-        <div className={dual ? 'middle' : 'middle solo'}>
-          <Plot a={a} p={p} c={c} year={year} />
-          {dual && <CommonCard />}
-        </div>
-        <section className="panel recent">
-          <BoxTitle
-            extra={
-              <div className="tools">
-                <ViewSwitch active={mode} labels={['Toutes', 'Ouvertes', 'Gagnées']} onChange={L} />
-                <button
-                  className="ib"
-                  aria-label="Voir les affaires de la sélection"
-                  onClick={() =>
-                    open({
-                      collection: last,
-                      title: 'Affaires créées en ' + year,
-                      info: ['Tous les statuts', 'Affaires ouvertes', 'Affaires gagnées'][mode],
-                    })
-                  }
-                >
-                  <I n="up" z={16} />
-                </button>
-              </div>
-            }
-          >
-            Dernières affaires
-          </BoxTitle>
-          <DealTable arr={last.slice(0, 6)} />
-        </section>
-      </>
-    );
-  }
-
+  const {Year,DealTable,Board,OrgView} = views;
   function Machines({ val }) {
     const { b, open, brand } = useApp(),
       [q, Q] = useState(''),
@@ -1210,7 +1007,7 @@ function render(DATA) {
             </button>
           }>
             {page === 'home' ? (
-              <Dash />
+              <SalesOverview {...{ iso, views, year, Y, c, C }} rows={dataFor(b)} shared={dual ? shared : null} />
             ) : page === 'day' ? (
               <Day
                 brand={b}

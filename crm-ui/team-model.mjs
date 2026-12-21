@@ -6,14 +6,15 @@ export function available(me, brand) {
     (key) => (key !== 'technical' || brand === 'R') && me[brand].permissions.includes(key)
   );
 }
-export function navigation(areas) {
+export function navigation(areas, dualSales = false) {
   const has = (key) => areas.includes(key);
-  const links = ['home'];
+  const links = has('sales') ? ['day', 'home'] : ['home'];
   if (has('sales')) links.push('pipeline');
   if (has('sales') || has('contacts') || has('orders')) links.push('org');
   if (has('contacts')) links.push('contacts');
   if (has('orders')) links.push('orders');
   if (has('marketing')) links.push('marketing');
+  if (dualSales && has('sales')) links.push('shared');
   if (has('technical')) links.push('val', 'press', 'support');
   return links;
 }
@@ -37,10 +38,13 @@ export function companyData(b, source, { norm, fr, stages, status }) {
     org[type].push(record);
   }
   const dated = (field) => (a, b) => b[field].localeCompare(a[field]) || b.id - a.id;
+  const closed = new Map((source.overview?.closed || []).map((r) => [r.id, r]));
   const ds = (source.sales || [])
     .map((x) => ({
       ...x,
       b,
+      w: x.s === 'won' ? closed.get(x.id)?.w || '' : '',
+      l: x.s === 'lost' ? closed.get(x.id)?.l || '' : '',
       country: fr(x.country),
       t: x.name || 'Affaire #' + x.id,
       key: norm([x.name, x.id, x.country, fr(x.country), stages[x.g], status[x.s]].join(' ')),
@@ -70,6 +74,11 @@ export function companyData(b, source, { norm, fr, stages, status }) {
     .sort((a, b) => a.name.localeCompare(b.name, 'fr'));
   for (const row of contacts) link(row.orgId, row.orgName, row.country, 'contacts', row);
   const organizations = Object.values(orgs);
+  const sharedIds = new Set(source.overview?.shared || []);
+  const shared = organizations
+    .filter((o) => o.deals.length && sharedIds.has(o.id))
+    .sort((a, b) => b.deals[0].a.localeCompare(a.deals[0].a));
+  for (const o of shared) o.common = true;
   for (const o of organizations) o.key = norm([o.name, o.id, o.country].join(' '));
   const events = (source.technical || [])
     .map((x) => ({
@@ -84,6 +93,7 @@ export function companyData(b, source, { norm, fr, stages, status }) {
     ds,
     orgs,
     organizations,
+    shared,
     byId,
     orders,
     orderById,

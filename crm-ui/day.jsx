@@ -1,9 +1,9 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Icon } from '../components/reseller-print';
 import './day.css';
 
 const brands = { R: 'Rutherford', V: 'VEORIA' };
-const agents = { all: 'Tous', sales: 'Sales Manager', network: 'Réseau', campaigns: 'Campagnes' };
+const teamAgents = { all: 'Tous', sales: 'Sales Manager', network: 'Réseau' };
 const statuses = { open: 'À faire', later: 'Demain', done: 'Terminées' };
 const ranks = { 1: 'Priorité haute', 2: 'Priorité normale', 3: 'Priorité basse' };
 const resolved = { done: 'Action terminée.', later: 'Action reportée à demain.', reopen: 'Action rouverte.' };
@@ -25,7 +25,10 @@ const count = (n) => n.toLocaleString('fr-FR');
 const itemKey = (item) => [item.brand, item.deal, item.id].join('/');
 const denied = (error) => error === 401 || error === 403;
 
-async function request(payload, controller) {
+async function adminRequest(brand, controller, item, state) {
+  const payload = item
+    ? { brand, action: state, id: item.id, deal: item.deal }
+    : { brand, action: 'list' };
   const timeout = setTimeout(() => controller.abort(), 20000);
   try {
     const response = await fetch('/admin/crm/day', {
@@ -48,7 +51,7 @@ async function request(payload, controller) {
   }
 }
 
-function useDay(brand, version) {
+function useDay(brand, version, request, preview) {
   const [results, setResults] = useState([]);
   const [tick, setTick] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -71,7 +74,7 @@ function useDay(brand, version) {
         const controller = new AbortController();
         controllers.push(controller);
         try {
-          const data = await request({ brand: b, action: 'list' }, controller);
+          const data = await request(b, controller);
           return { brand: b, data };
         } catch (status) {
           return {
@@ -89,7 +92,7 @@ function useDay(brand, version) {
       active = false;
       controllers.forEach((controller) => controller.abort());
     };
-  }, [brand, version, tick]);
+  }, [brand, version, tick, request]);
   useEffect(
     () => () => {
       lock.current?.abort();
@@ -98,14 +101,14 @@ function useDay(brand, version) {
     [],
   );
   async function update(item, action) {
-    if (loading || lock.current) return;
+    if (preview || loading || lock.current) return;
     const controller = new AbortController();
     lock.current = controller;
     setSaving(itemKey(item));
     setMessage('');
     setError('');
     try {
-      await request({ brand: item.brand, action, id: item.id, deal: item.deal }, controller);
+      await request(item.brand, controller, item, action);
       if (lock.current !== controller) return;
       setMessage(brands[item.brand] + ' · ' + resolved[action]);
       refresh();
@@ -217,22 +220,9 @@ function Draft({ value, edit, prepare }) {
   );
 }
 
-function Action({
-  item,
-  expanded,
-  toggle,
-  draft,
-  edit,
-  openDeal,
-  openContacts,
-  openCampaign,
-  update,
-  busy,
-  saving,
-}) {
+function Action({ item, expanded, toggle, agents, extras, openDeal, update, busy, saving }) {
   const detail = useId();
-  const { agent, brand, deal, filters, status } = item;
-  const hasFilters = filters && Object.values(filters).some(Boolean);
+  const { agent, brand, deal, status } = item;
   const related = [...new Set(item.related || [])].filter((n) => n && n !== deal);
   return (
     <article className="day-item" data-agent={agent} data-priority={item.priority} data-expanded={expanded}>
@@ -271,7 +261,7 @@ function Action({
               aria-controls={expanded ? detail : undefined}
               onClick={toggle}
             >
-              {expanded ? 'Masquer le détail' : item.draft ? 'Détail et brouillon' : 'Voir le détail'}{' '}
+              {expanded ? 'Masquer le détail' : extras?.label || 'Voir le détail'}{' '}
               <Icon name="down" size={14} />
             </button>
             {deal > 0 && openDeal && (
@@ -279,11 +269,7 @@ function Action({
                 Affaire #{deal} <Icon name="arrow" size={13} />
               </button>
             )}
-            {hasFilters && openContacts && (
-              <button type="button" className="day-link" onClick={() => openContacts(brand, filters)}>
-                Contacts <Icon name="next" size={13} />
-              </button>
-            )}
+            {extras?.link}
           </div>
         </div>
         <div className="day-actions" aria-busy={saving}>
@@ -316,12 +302,7 @@ function Action({
           <div className="day-why">
             <h3>Pourquoi cette action ?</h3>
             <p>{item.reason || 'Consulte la fiche de l’affaire pour vérifier les éléments disponibles.'}</p>
-            {item.note && (
-              <div className="day-note">
-                <strong>Note à vérifier</strong>
-                <p>{item.note}</p>
-              </div>
-            )}
+            {extras?.note}
             {related.length > 0 && openDeal && (
               <div className="day-links">
                 <small>Affaires liées</small>
@@ -334,30 +315,20 @@ function Action({
               </div>
             )}
           </div>
-          {draft && (
-            <Draft
-              value={draft}
-              edit={edit}
-              prepare={
-                item.draft && hasFilters && openCampaign
-                  ? (value) => openCampaign(brand, filters, value)
-                  : null
-              }
-            />
-          )}
+          {extras?.editor}
         </div>
       )}
     </article>
   );
 }
 
-function DayView({ brand, version, openDeal, openContacts, openCampaign }) {
+function DayView({ brand, version, openDeal, agents, request, preview, intro, footer, extras }) {
   const [agent, setAgent] = useState('all');
   const [status, setStatus] = useState('open');
   const [expanded, setExpanded] = useState('');
   const [drafts, setDrafts] = useState({});
   const [limit, setLimit] = useState(5);
-  const { results, loading, saving, update, refresh, error, message } = useDay(brand, version);
+  const { results, loading, saving, update, refresh, error, message } = useDay(brand, version, request, preview);
   const busy = loading || !!saving;
   const items = results
     .flatMap(({ brand: b, data }) => (data?.items || []).map((item) => ({ ...item, brand: b })))
@@ -383,7 +354,7 @@ function DayView({ brand, version, openDeal, openContacts, openCampaign }) {
         <div className="day-intro">
           <div className="day-date">{Number.isFinite(date.getTime()) && dateFormat.format(date)}</div>
           <h1>Ma journée</h1>
-          <p>Tes priorités commerciales, les partenaires à vérifier et les brouillons à relire.</p>
+          <p>{intro}</p>
         </div>
         <div className="day-status" role="group" aria-label="Statut des actions">
           {Object.entries(statuses).map(([key, title]) => (
@@ -445,7 +416,7 @@ function DayView({ brand, version, openDeal, openContacts, openCampaign }) {
         </div>
       )}
       <div className="day-line day-nav">
-        <div className="day-tabs" role="group" aria-label="Filtrer par équipe">
+        <div className="day-tabs" role="group" aria-label="Filtrer par équipe" data-team={agents === teamAgents}>
           {Object.entries(agents).map(([key, title]) => (
             <button
               type="button"
@@ -474,13 +445,11 @@ function DayView({ brand, version, openDeal, openContacts, openCampaign }) {
               item={item}
               expanded={expanded === key}
               toggle={() => setExpanded(expanded === key ? '' : key)}
-              draft={item.draft && (drafts[key] || item.draft)}
-              edit={(draft) => setDrafts((prev) => ({ ...prev, [key]: draft }))}
+              agents={agents}
+              extras={extras?.(item, drafts[key], (draft) => setDrafts((prev) => ({ ...prev, [key]: draft })))}
               openDeal={openDeal}
-              openContacts={openContacts}
-              openCampaign={openCampaign}
               update={update}
-              busy={busy}
+              busy={busy || preview}
               saving={saving === key}
             />
           );
@@ -509,16 +478,90 @@ function DayView({ brand, version, openDeal, openContacts, openCampaign }) {
           </div>
         )}
       </section>
-      <div className="day-foot">
-        <small>Les statuts suivent tes actions dans le CRM. Aucune modification dans Pipedrive.</small>
-        <a href="/admin/mcp">
-          Connexion ChatGPT <Icon name="arrow" size={13} />
-        </a>
-      </div>
+      <div className="day-foot">{footer}</div>
     </div>
   );
 }
 
-export function Day(props) {
-  return <DayView key={props.brand} {...props} />;
+// These controller functions and admin-only elements are tree-shaken out of
+// the team bundle. Both entries share the same list, controls and cards.
+export function Day({ brand, version, openDeal, openContacts, openCampaign }) {
+  function extras(item, draft, edit) {
+    const { brand, filters } = item;
+    const hasFilters = filters && Object.values(filters).some(Boolean);
+    return {
+      label: item.draft && 'Détail et brouillon',
+      link: hasFilters && openContacts && (
+        <button type="button" className="day-link" onClick={() => openContacts(brand, filters)}>
+          Contacts <Icon name="next" size={13} />
+        </button>
+      ),
+      note: item.note && (
+        <div className="day-note">
+          <strong>Note à vérifier</strong>
+          <p>{item.note}</p>
+        </div>
+      ),
+      editor: item.draft && (
+        <Draft
+          value={draft || item.draft}
+          edit={edit}
+          prepare={hasFilters && openCampaign ? (value) => openCampaign(brand, filters, value) : null}
+        />
+      ),
+    };
+  }
+  return (
+    <DayView
+      key={brand}
+      {...{ brand, version, openDeal, extras }}
+      request={adminRequest}
+      agents={{ ...teamAgents, campaigns: 'Campagnes' }}
+      intro="Tes priorités commerciales, les partenaires à vérifier et les brouillons à relire."
+      footer={
+        <>
+          <small>Les statuts suivent tes actions dans le CRM. Aucune modification dans Pipedrive.</small>
+          <a href="/admin/mcp">
+            Connexion ChatGPT <Icon name="arrow" size={13} />
+          </a>
+        </>
+      }
+    />
+  );
+}
+
+export function TeamDay({ brand, openDeal, requestDay, preview = false }) {
+  const request = useCallback(
+    async (b, controller, item, state) => {
+      if (b !== brand || (b !== 'R' && b !== 'V')) throw 403;
+      if (item) {
+        if (preview || !['sales', 'network'].includes(item.agent)) throw 403;
+        const result = await requestDay(
+          { action: 'dayStatus', brand, agent: item.agent, deal: item.deal, state },
+          controller.signal,
+        );
+        if (result?.ok !== true) throw 500;
+        return result;
+      }
+      const data = await requestDay({ action: 'day', brand }, controller.signal);
+      if (!Array.isArray(data?.items) || data.items.some((i) => !['sales', 'network'].includes(i.agent))) throw 500;
+      return data;
+    },
+    [brand, requestDay, preview],
+  );
+  return (
+    <DayView
+      key={brand + (preview ? '-preview' : '')}
+      {...{ brand, request, openDeal, preview }}
+      agents={teamAgents}
+      intro="Les affaires à suivre et les partenaires à vérifier pour cette société."
+      footer={
+        <small>
+          {preview
+            ? 'Aperçu en lecture seule. Seul le collaborateur peut modifier ses statuts.'
+            : 'Tes statuts sont personnels. Ils ne modifient ni les affaires ni le suivi de tes collègues.'}
+        </small>
+      }
+    />
+  );
 }

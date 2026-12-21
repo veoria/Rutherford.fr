@@ -6,6 +6,16 @@
 
 Pour connecter ChatGPT, ouvrir [Rutherford CRM · Équipe](https://chatgpt.com/plugins/plugin_asdk_app_6b28d8a848c481919c469ff45440202b?account_id=7b015a3f-c140-477b-b563-82cc7e263656) dans l’espace professionnel. Installer le plugin si nécessaire, connecter son propre compte et vérifier les droits avant de cliquer sur **Autoriser ChatGPT**. La page **Mes accès ChatGPT** permet de vérifier les connexions et de les fermer.
 
+## Ma journée et Vue d’ensemble
+
+Le droit **Suivi commercial** active [Ma journée](https://rutherford.fr/account/crm#day) pour chaque société autorisée. Les suggestions commerciales et réseau utilisent les mêmes règles que dans l’administration. Une Console Validation ou une référence de commande ne contribue aux suggestions qu’avec le droit correspondant. Les actions de campagne, les notes et les brouillons de relance restent réservés à l’administration.
+
+**Demain**, **Terminer** et **Rouvrir** classent uniquement les actions de la personne connectée. Le report expire le lendemain, à l’heure de Paris. Une mise à jour de la date, de l’étape ou du statut de l’affaire réinitialise son classement. Dans l’aperçu administrateur, ces boutons restent désactivés.
+
+**Vue d’ensemble** compare les chiffres depuis le début de l’année jusqu’à la date de synchronisation avec la même période de l’année précédente. Pour une année passée, la comparaison porte sur les deux années entières. Le taux de gain correspond aux affaires gagnées divisées par les affaires gagnées et perdues selon leur date de clôture. L’équipe voit le nombre d’affaires encore ouvertes parmi celles créées sur la période et un graphique des gains en nombre d’affaires. Les montants restent réservés à l’administration.
+
+**Comptes communs** exige le droit **Suivi commercial** dans les deux sociétés. Le rapprochement se fait par identifiant d’organisation. Les dossiers affichés restent ceux de la société choisie. Le bloc **Activité technique** suit le droit **Technique** sur Rutherford.
+
 ## Vérifier la vue d’un collaborateur
 
 Dans [Utilisateurs et droits](https://rutherford.fr/admin/crm#permissions), sélectionne la personne puis **Voir en tant que**. Le bouton apparaît pour les comptes actifs avec double authentification et au moins un module autorisé. Si tu as des modifications en attente, enregistre-les ou annule-les avant d’ouvrir l’aperçu.

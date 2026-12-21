@@ -7,6 +7,13 @@ export type DayDeal = ReturnType<typeof enrich> & {
   partnerHint?: string;
   language?: string;
 };
+// The rule engine also accepts the minimal, company-filtered team projection.
+type PlanningDeal = Pick<DayDeal,
+  | 'id' | 'b' | 's' | 'g' | 'o' | 'a' | 'u' | 'w' | 'due' | 'todo' | 'po'
+  | 'orgName' | 'roles' | 'partnerHint' | 'val' | 'elig' | 'country' | 'src'
+  | 'language' | 'emailCount'
+> & { press?: DayDeal['press'] };
+
 export type DayItem = {
   id: string;
   agent: 'sales' | 'network' | 'campaigns';
@@ -33,16 +40,16 @@ function language(value = '') {
   if (/^(?:fr(?:[-_][a-z]{2})?|francais|french)$/.test(tag)) return 'fr';
   if (/^(?:en(?:[-_][a-z]{2})?|anglais|english)$/.test(tag)) return 'en';
 }
-function company(d: DayDeal) {
+function company(d: PlanningDeal) {
   const label = d.orgName?.replace(/[\x00-\x1f]/g, ' ').trim();
   return label && !/@|https?:|www\.|(?:\d[ .()-]*){7}/i.test(label)
     ? label.slice(0, 100)
     : 'Affaire #' + d.id;
 }
-function southAfrica(d: DayDeal) {
+function southAfrica(d: PlanningDeal) {
   return d.b === 'R' && /^(?:south africa|afrique du sud|za)$/i.test(d.country?.trim() || '');
 }
-function partner(d: DayDeal) {
+function partner(d: PlanningDeal) {
   return (
     !!d.partnerHint?.trim() ||
     southAfrica(d) ||
@@ -52,10 +59,10 @@ function partner(d: DayDeal) {
     )
   );
 }
-const finalRole = (d: DayDeal) => d.roles.includes('end') || d.roles.includes('direct');
+const finalRole = (d: PlanningDeal) => d.roles.includes('end') || d.roles.includes('direct');
 
 // Free text, purchase references, email addresses and serials stay out of proposed copy.
-function equipment(d: DayDeal, en: boolean) {
+function equipment(d: PlanningDeal, en: boolean) {
   const p = d.press;
   const model = p?.model
     ?.trim()
@@ -84,7 +91,7 @@ function equipment(d: DayDeal, en: boolean) {
   return en ? 'your press' : 'votre presse';
 }
 
-function message(d: DayDeal, en: boolean, coordinate: boolean): NonNullable<DayItem['draft']> {
+function message(d: PlanningDeal, en: boolean, coordinate: boolean): NonNullable<DayItem['draft']> {
   const v = d.b === 'V';
   const press = equipment(d, en);
   const technical = v
@@ -210,14 +217,15 @@ type Scored = { item: DayItem; rank: number };
 export function planDay(
   brand: Company,
   day: string,
-  deals: DayDeal[],
+  deals: PlanningDeal[],
   archived: Partial<Record<string, 'later' | 'done'>> = {},
+  mode: 'admin' | 'team' = 'admin',
 ): DayItem[] {
   const today = date(day);
   if (!Number.isFinite(today) || !['R', 'V'].includes(brand)) return [];
   const age = (value?: string) => today - date(value);
   const within = (n: number, limit: number) => n >= 0 && n <= limit;
-  const scoped = new Map<number, DayDeal>();
+  const scoped = new Map<number, PlanningDeal>();
   for (const d of deals) {
     if (d.b !== brand || !Number.isSafeInteger(d.id) || d.id < 1 || d.s === 'lost') continue;
     const updated = age(d.u);
@@ -230,7 +238,7 @@ export function planDay(
       continue;
     if (!scoped.has(d.id) || scoped.get(d.id)!.u < d.u) scoped.set(d.id, d);
   }
-  const groups = new Map<string, DayDeal[]>();
+  const groups = new Map<string, PlanningDeal[]>();
   for (const d of scoped.values()) {
     const k = d.o && d.o > 0 ? 'org' + d.o : 'deal' + d.id;
     if (!groups.has(k)) groups.set(k, []);
@@ -239,11 +247,11 @@ export function planDay(
   const picks: Scored[] = [];
   for (const group of groups.values()) {
     const open = group.filter((d) => d.s === 'open');
-    const order = (d: DayDeal) => !!d.po?.trim() || !!d.w || (brand === 'R' ? [13, 14] : [20]).includes(d.g);
-    const requested = (d: DayDeal) =>
+    const order = (d: PlanningDeal) => !!d.po?.trim() || !!d.w || (brand === 'R' ? [13, 14] : [20]).includes(d.g);
+    const requested = (d: PlanningDeal) =>
       brand === 'R' && d.elig === 'eligible' && within(age(d.val), 90) && age(d.val) >= 7;
-    const stage = (d: DayDeal) => ((brand === 'R' ? d.g <= 6 : d.g >= 15) ? stages[d.g] : undefined);
-    const score = (d: DayDeal) => (d.s === 'won' ? 0 : order(d) ? 5 : requested(d) ? 4 : stage(d) ? 3 : 1);
+    const stage = (d: PlanningDeal) => ((brand === 'R' ? d.g <= 6 : d.g >= 15) ? stages[d.g] : undefined);
+    const score = (d: PlanningDeal) => (d.s === 'won' ? 0 : order(d) ? 5 : requested(d) ? 4 : stage(d) ? 3 : 1);
     group.sort((a, b) => score(b) - score(a) || b.u.localeCompare(a.u) || a.id - b.id);
     const d = group[0];
     const related = group.slice(1).map((x) => x.id);
@@ -340,6 +348,7 @@ export function planDay(
       { days },
     );
 
+    if (mode === 'team') continue;
     const lang = language(d.language);
     const checks: string[] = [];
     if (coordinated) checks.push('la coordination avec le partenaire');

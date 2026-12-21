@@ -83,7 +83,7 @@ globalThis.fetch = () => {
 };
 globalThis.mockDB = {
   rpc(name, args) {
-    assert.ok(['admin_crm_team', 'team_crm_web', 'team_crm_workspace', 'admin_crm_scope', 'admin_crm_preview'].includes(name));
+    assert.ok(['admin_crm_team', 'team_crm_web', 'team_crm_workspace', 'admin_crm_scope', 'admin_crm_preview', 'team_crm_dashboard'].includes(name));
     const { userId, sessionId } = globalThis.identity;
     assert.equal(args.actor_id, userId);
     assert.equal(args.session_id, sessionId);
@@ -293,6 +293,54 @@ await check(staff, 'staff', workspace, 403);
 await check(staff, 'page', null, 403);
 assert.equal(sql(`select count(*)=2 and bool_and(actor='${owner.userId}') from rutherford_crm.access`), 't');
 assert.equal(sql(`select is_admin from public.profiles where id='${staff.userId}'`), 'f');
+
+// Personal actions must follow the employee, even in a read-only preview.
+const revision = (await check(admin, 'admin', list)).members.find(m => m.id === staff.userId).revision;
+await check(admin, 'admin', { ...save, revision, R: {permissions:['sales'],chatgpt:false} });
+const today = sql("select (now() at time zone 'Europe/Paris')::date");
+sql(`insert into rutherford_crm.snapshots(company,as_of,deals,orgs) values ('R',now(),
+  '[{"id":182501,"o":773,"b":"R","s":"open","g":5,"a":"${today}","u":"${today}","t":"PRIVATE","v":13499,"po":"PRIVATE"},
+    {"id":182502,"o":774,"b":"R","s":"lost","g":2,"l":"${today}","a":"${today}","u":"${today}"}]',
+  '[{"id":773,"name":"Imprimerie test","email":"PRIVATE"}]')
+  on conflict(company) do update set as_of=excluded.as_of,deals=excluded.deals,orgs=excluded.orgs`);
+const dayCmd = {action:'day',brand:'R',revision:revision+1};
+const overview = {...dayCmd,action:'overview'};
+const task = {...dayCmd,action:'dayStatus',deal:182501,agent:'sales',state:'later'};
+const asMember = (cmd) => ({...cmd,id:staff.userId});
+for (const cmd of [dayCmd,overview]) {
+  const person = await check(staff,'staff',cmd);
+  const viewed = await check(admin,'preview',asMember(cmd));
+  assert.deepEqual({...person,generatedAt:null},{...viewed,generatedAt:null});
+  assert.doesNotMatch(JSON.stringify(person),/PRIVATE|13499|campaigns|draft|roles|emailCount|partnerHint|notes|filters|orgName/);
+  await check(staff,'staff',asMember(cmd),400);
+  await check(admin,'preview',cmd,400);
+  await check(staff,'preview',asMember(cmd),403);
+  await check(staff,'staff',{...cmd,brand:'V'},403);
+  await check(admin,'preview',asMember({...cmd,revision}),403);
+  if (cmd===dayCmd) {
+    assert(person.items.some(i=>i.agent==='sales' && i.status==='open' && i.company==='Imprimerie test'));
+    assert(!person.deals);
+  } else {
+    assert.deepEqual(person.closed,[{id:182502,w:'',l:today}]);
+    assert.equal(person.orgCounts,null);
+    assert.deepEqual(person.shared,[]);
+  }
+}
+await check(admin,'preview',asMember(task),400);
+await check(admin,'preview',task,400);
+await check(admin,'staff',task,403);
+await check(staff,'staff',asMember(task),400);
+await check(staff,'staff',{...task,agent:'campaigns'},400);
+for (const [state,status] of [['later','later'],['done','done'],['reopen','open']]) {
+  await check(staff,'staff',{...task,state});
+  const viewed = await check(admin,'preview',asMember(dayCmd));
+  assert.equal(viewed.items.find(i=>i.agent==='sales').status,status);
+}
+await check(admin, 'admin', { action: 'revoke', id: staff.userId, revision:dayCmd.revision });
+await check(staff,'staff',dayCmd,403);
+await check(admin,'preview',asMember(overview),403);
+await check(staff,'staff',task,403);
+console.log('Shared overview, restricted day, personal states, preview parity and revocation OK');
 console.log(
   'Team routes · sole owner, opt-in access, AAL2, company boundaries, draft-only creation and revocation OK'
 );

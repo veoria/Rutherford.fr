@@ -49,19 +49,33 @@ const workspace = z.strictObject({
 // A preview is tied to one saved set of permissions. It never accepts a
 // caller-supplied identity for the administrator, or any staff write command.
 const previewSubject = { id: subject.id, revision: revision.min(1) };
+const selected = { brand: brands, revision: previewSubject.revision };
+const overview = z.strictObject({ action: z.literal('overview'), ...selected });
+const daily = z.strictObject({ action: z.literal('day'), ...selected });
 export const previewRequest = z.discriminatedUnion('action', [
   z.strictObject({ action: z.literal('me'), ...previewSubject }),
   workspace.extend(previewSubject),
+  overview.extend(previewSubject),
+  daily.extend(previewSubject),
 ]);
 export const previewRights = teamRights.extend({ email: z.string().min(1).max(320) });
 export const teamRequest = z.discriminatedUnion('action', [
   z.strictObject({ action: z.literal('me') }),
   teamSearch.extend({ action: z.literal('search') }),
   workspace,
+  overview,
+  daily,
+  z.strictObject({
+    action: z.literal('dayStatus'),
+    ...selected,
+    agent: z.enum(['sales', 'network']),
+    deal: z.number().int().positive(),
+    state: z.enum(['later', 'done', 'reopen']),
+  }),
   draftContent.extend({ action: z.literal('draft'), id: z.uuidv4() }),
 ]);
 const field = z.string().max(360);
-const day = z.union([z.literal(''), z.iso.date()]);
+export const day = z.union([z.literal(''), z.iso.date()]);
 const id = z.number().int().positive();
 const deal = { id, o: id.nullable(), name: field, country: field };
 const workspaceRows = {

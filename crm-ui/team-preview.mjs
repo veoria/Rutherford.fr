@@ -6,7 +6,7 @@ export function previewTarget(hash) {
 }
 
 export function previewCommand(target, command) {
-  if (!target || !['me', 'workspace'].includes(command.action)) throw 403;
-  if (command.action === 'workspace' && command.revision !== target.revision) throw 403;
+  if (!target || !['me', 'workspace', 'overview', 'day'].includes(command.action)) throw 403;
+  if (command.action !== 'me' && command.revision !== target.revision) throw 403;
   return { ...command, ...target };
 }
