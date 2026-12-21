@@ -113,7 +113,12 @@ function render(DATA) {
     else verify();
   });
   window.addEventListener('pageshow', (e) => {
-    if (e.persisted) lock();
+    if (e.persisted) {
+      // Recheck the session from scratch on Back, preserving only the
+      // non-authoritative selector of the member we were inspecting.
+      if (/^#permissions\/[a-f0-9-]{36}$/i.test(location.hash)) location.reload();
+      else lock();
+    }
   });
   window.addEventListener('pagehide', () => {
     document.body.style.visibility = 'hidden';
@@ -1031,6 +1036,7 @@ function render(DATA) {
       [b, Bs] = useState(scopes[0]),
       [contactOrg, setContactOrg] = useState(null),
       [contactStart, setContactStart] = useState(null),
+      [previewMember, setPreviewMember] = useState(null),
       [year, Y] = useState(String(current)),
       [c, C] = useState('EUR'),
       [menu, H] = useState(false),
@@ -1073,6 +1079,7 @@ function render(DATA) {
         return false;
       setContactStart(filters);
       setContactOrg(orgId);
+      if (k !== 'permissions') setPreviewMember(null);
       if (k === 'resellers') {
         pickReseller(0);
         history.replaceState(null, '', '#resellers');
@@ -1107,6 +1114,9 @@ function render(DATA) {
         if (/^revendeur-([1-9][0-9]{0,14}|h-[a-z0-9-]{1,60})$/.test(h) && archivesAllowed)
           showReseller(h.startsWith('revendeur-h-') ? h.slice(10) : Number(h.slice(10)));
         else if (h === 'resellers' && archivesAllowed) showReseller(0);
+        else if (/^permissions\/[a-f0-9-]{36}$/i.test(h) && archivesAllowed) {
+          if (go('permissions')) setPreviewMember(h.slice('permissions/'.length));
+        }
         else if (
           Object.hasOwn(titles, h) &&
           !(h === 'shared' && !dual) &&
@@ -1227,7 +1237,7 @@ function render(DATA) {
                 tools={{ Field, Select, Pager, Badge, B, I, hasOrg:(id) => orgs[id]?.bs.includes("R") }}
               />
             ) : page === 'permissions' && archivesAllowed ? (
-              <TeamPermissions dirtyRef={draftDirty} />
+              <TeamPermissions dirtyRef={draftDirty} initialMember={previewMember} />
             ) : page === 'marketing' && archivesAllowed ? (
               <Marketing brand={b} chooseBrand={brand} dirtyRef={draftDirty} />
             ) : page === 'campaigns' ? (

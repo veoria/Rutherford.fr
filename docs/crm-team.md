@@ -6,6 +6,14 @@
 
 Pour connecter ChatGPT, ouvrir [Rutherford CRM · Équipe](https://chatgpt.com/plugins/plugin_asdk_app_6b28d8a848c481919c469ff45440202b?account_id=7b015a3f-c140-477b-b563-82cc7e263656) dans l’espace professionnel. Installer le plugin si nécessaire, connecter son propre compte et vérifier les droits avant de cliquer sur **Autoriser ChatGPT**. La page **Mes accès ChatGPT** permet de vérifier les connexions et de les fermer.
 
+## Vérifier la vue d’un collaborateur
+
+Dans [Utilisateurs et droits](https://rutherford.fr/admin/crm#permissions), sélectionne la personne puis **Voir en tant que**. Le bouton apparaît pour les comptes actifs avec double authentification et au moins un module autorisé. Si tu as des modifications en attente, enregistre-les ou annule-les avant d’ouvrir l’aperçu.
+
+Le bandeau indique le compte consulté. Parcours les dossiers, les recherches et les sociétés autorisées. Les commandes de création et les connexions personnelles restent désactivées. **Retour à l’administration** rouvre la fiche du collaborateur.
+
+L’aperçu utilise ta session administrateur. Les consultations figurent dans **Journal** à ton nom. Le serveur vérifie les droits enregistrés à chaque lecture. Si les permissions changent, l’aperçu se ferme au prochain contrôle, également effectué au retour dans l’onglet et toutes les 45 secondes quand il est visible.
+
 ## Donner ou retirer un accès
 
 Dans [Utilisateurs et droits](https://rutherford.fr/admin/crm#permissions), l’administrateur unique commun à Rutherford et VEORIA choisit un compte individuel de l’équipe. L’inscription sur le site ne donne aucun droit au CRM. Le compte doit avoir une adresse interne confirmée et utiliser la double authentification. Le changement de l’adresse liée aux droits suspend l’accès. Retirer les anciens droits avant de valider la nouvelle identité.

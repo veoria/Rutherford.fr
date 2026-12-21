@@ -1,5 +1,19 @@
 import assert from 'node:assert/strict';
 import { available, companyData, collectPages, navigation } from '../crm-ui/team-model.mjs';
+import { previewTarget, previewCommand } from '../crm-ui/team-preview.mjs';
+const id = 'a032ca8c-e81b-46c7-b0a2-29b0604643db';
+const target = { id, revision: 7 };
+assert.deepEqual(previewTarget('#' + id + ':7'), target);
+assert.deepEqual(previewTarget('#' + id + ':7/orders'), target);
+for (const fragment of ['', '#bad', '#' + id, '#' + id + ':0', '#' + id + ':7?email=test']) {
+  assert.equal(previewTarget(fragment), null);
+}
+assert.deepEqual(previewCommand(target, { action: 'me' }), { ...target, action: 'me' });
+assert.throws(() => previewCommand(null, { action: 'me' }));
+assert.throws(() => previewCommand(target, { action: 'workspace', revision: 8 }));
+for (const action of ['draft', 'save', 'disconnect', 'revoke', 'search']) {
+  assert.throws(() => previewCommand(target, { action }));
+}
 const grants = {
   R: { permissions: ['sales', 'technical', 'drafts'] },
   V: { permissions: ['contacts', 'technical'] },

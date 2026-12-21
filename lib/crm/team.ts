@@ -46,6 +46,14 @@ const workspace = z.strictObject({
   revision,
   offset: z.number().int().min(0).max(100000).multipleOf(500),
 });
+// A preview is tied to one saved set of permissions. It never accepts a
+// caller-supplied identity for the administrator, or any staff write command.
+const previewSubject = { id: subject.id, revision: revision.min(1) };
+export const previewRequest = z.discriminatedUnion('action', [
+  z.strictObject({ action: z.literal('me'), ...previewSubject }),
+  workspace.extend(previewSubject),
+]);
+export const previewRights = teamRights.extend({ email: z.string().min(1).max(320) });
 export const teamRequest = z.discriminatedUnion('action', [
   z.strictObject({ action: z.literal('me') }),
   teamSearch.extend({ action: z.literal('search') }),
