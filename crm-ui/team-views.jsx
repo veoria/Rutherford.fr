@@ -618,7 +618,7 @@ function TechnicalDetail({ row }) {
 }
 
 function Details({ item, model: m }) {
-  const { b, me, chat, pages, update } = useApp();
+  const { b, me, chat, pages, update, preview } = useApp();
   const { o, d, order, event, contact, post, infoPage, collection, kind } = item;
   if (infoPage)
     return (
@@ -629,7 +629,7 @@ function Details({ item, model: m }) {
           items={[
             ['Société', brands[b]],
             [
-              'Accès',
+              preview ? 'Droits du collaborateur' : 'Accès',
               me[b].permissions.includes('drafts') ? 'Lecture et création de brouillons' : 'Lecture seule',
             ],
           ]}
@@ -640,7 +640,7 @@ function Details({ item, model: m }) {
           <button className="primary" onClick={update}>
             Actualiser les dossiers
           </button>
-          {chat && (
+          {chat && !preview && (
             <a href="/account/crm/chatgpt" className="secondary">
               Mes accès ChatGPT <I n="arrow" z={15} />
             </a>

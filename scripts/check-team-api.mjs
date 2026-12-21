@@ -50,6 +50,8 @@ const bundle = await build({
     resolveDir: process.cwd(),
     contents: `
     export {POST as admin} from './app/admin/crm/team/route.ts';
+    export {GET as previewPage} from './app/admin/crm/apercu/route.ts';
+    export {POST as preview} from './app/admin/crm/apercu/data/route.ts';
     export {POST as staff} from './app/account/crm/data/route.ts';
     export {GET as page} from './app/account/crm/route.ts';
     export {GET as privatePage} from './app/admin/crm/route.ts';`,
@@ -81,7 +83,7 @@ globalThis.fetch = () => {
 };
 globalThis.mockDB = {
   rpc(name, args) {
-    assert.ok(['admin_crm_team', 'team_crm_web', 'team_crm_workspace', 'admin_crm_scope'].includes(name));
+    assert.ok(['admin_crm_team', 'team_crm_web', 'team_crm_workspace', 'admin_crm_scope', 'admin_crm_preview'].includes(name));
     const { userId, sessionId } = globalThis.identity;
     assert.equal(args.actor_id, userId);
     assert.equal(args.session_id, sessionId);
@@ -98,6 +100,8 @@ const paths = {
   staff: '/account/crm/data',
   page: '/account/crm',
   privatePage: '/admin/crm',
+  previewPage: '/admin/crm/apercu',
+  preview: '/admin/crm/apercu/data',
 };
 async function check(user, endpoint, body, status = 200, extra = {}) {
   globalThis.identity = user;
@@ -123,9 +127,11 @@ async function check(user, endpoint, body, status = 200, extra = {}) {
 const guest = { ok: false, reason: 'unauthenticated' };
 const me = { action: 'me' },
   list = { action: 'list' };
+const view = { ...me, id: staff.userId, revision: 1 };
 for (const [endpoint, body, user] of [
   ['admin', list, admin],
   ['staff', me, staff],
+  ['preview', view, admin],
 ]) {
   await check(guest, endpoint, body, 401);
   await check(user, endpoint, body, 403, { origin: 'https://other.invalid' });
@@ -134,6 +140,15 @@ for (const [endpoint, body, user] of [
 }
 await check(guest, 'page', null, 303);
 await check(admin, 'privatePage', null);
+await check(guest, 'previewPage', null, 401);
+await check(staff, 'previewPage', null, 403);
+await check({ ...staff, canManage: true }, 'previewPage', null, 403);
+await check(admin, 'previewPage', null, 404, { host: 'another.invalid' });
+const shell = await (await check(admin, 'previewPage', null)).text();
+assert.match(shell, /internal-crm\/team\.js/);
+assert.match(shell, /data-crm-view="preview"/);
+assert(!shell.includes(staff.email) && !shell.includes('/main.js'));
+await check(admin, 'preview', view, 403);
 assert.equal((await check(admin, 'page', null, 303)).headers.get('location'), root + '/admin/crm');
 await check({ ...staff, canManage: true }, 'page', null, 403);
 await check(staff, 'page', null, 403);
@@ -164,7 +179,20 @@ await check(admin, 'admin', save);
 await check(admin, 'admin', save, 409);
 const rights = await check(staff, 'staff', me);
 assert.deepEqual(rights, { email: staff.email, revision: 1, R: save.R, V: none, mcpEnabled: true });
-assert.match(await (await check(staff, 'page', null)).text(), /internal-crm\/team\.js/);
+assert.deepEqual(await check(admin, 'preview', view), rights);
+await check(staff, 'preview', view, 403);
+await check({ ...staff, canManage: true }, 'preview', view, 403);
+await check(admin, 'preview', { ...view, id: admin.userId }, 403);
+await check(admin, 'preview', { ...view, id: randomUUID() }, 403);
+await check(staff, 'staff', view, 400);
+await check(admin, 'admin', view, 400);
+for (const invalid of [me, list, save, { ...view, revision: 0 }, { ...view, actor_id: admin.userId },
+  { ...view, session_id: admin.sessionId }, { ...view, email: staff.email }, { ...view, R: save.R },
+  { ...view, action: 'revoke' }, { ...view, action: 'disconnect' }])
+  await check(admin, 'preview', invalid, 400);
+const teamHtml = await (await check(staff, 'page', null)).text();
+assert.match(teamHtml, /internal-crm\/team\.js/);
+assert.match(teamHtml, /data-crm-view="staff"/);
 await check(staff, 'privatePage', null, 403);
 await check(staff, 'admin', save, 403);
 await check(staff, 'staff', save, 400);
@@ -184,6 +212,9 @@ const draft = {
 };
 await check(staff, 'staff', draft, 403);
 await check(admin, 'admin', { ...save, revision: 1, R: { permissions: ['marketing', 'drafts'], chatgpt: true } });
+await check(admin, 'preview', view, 403);
+await check(admin, 'preview', draft, 400);
+await check(admin, 'preview', { ...draft, id: staff.userId, revision: 2 }, 400);
 await check(staff, 'staff', { ...draft, status: 'approved' }, 400);
 await check(staff, 'staff', { ...draft, brand: 'V' }, 403);
 await check(staff, 'staff', draft);
@@ -197,6 +228,20 @@ assert.equal((await check(staff, 'staff', { ...search, query: draft.text })).tot
 await check(staff, 'staff', { action: 'approve', id: draft.id }, 400);
 const workspace = { action: 'workspace', brand: 'R', module: 'marketing', revision: 2, offset: 0 };
 const calendar = await check(staff, 'staff', workspace);
+const preview = { ...workspace, id: staff.userId };
+assert.deepEqual(await check(admin, 'preview', preview), calendar);
+await check(admin, 'preview', { ...preview, revision: 1 }, 403);
+await check(admin, 'preview', { ...preview, brand: 'V' }, 403);
+await check(admin, 'preview', { ...preview, module: 'orders' }, 403);
+await check(staff, 'staff', preview, 400);
+await check(staff, 'preview', preview, 403);
+await check({ ...admin, sessionId: staff.sessionId }, 'preview', preview, 403);
+sql(`update auth.sessions set aal='aal1' where id='${admin.sessionId}'`);
+await check(admin, 'previewPage', null, 403);
+await check(admin, 'preview', preview, 403);
+sql(`update auth.sessions set aal='aal2' where id='${admin.sessionId}'`);
+const events = (await check(admin, 'admin', list)).events;
+assert(events.some((e) => e.action === 'crm.team.preview' && e.email === admin.email && e.subject === staff.email));
 assert.deepEqual(Object.keys(calendar).sort(), ['rows', 'total']);
 assert.deepEqual(calendar.rows.find((row) => row.title === draft.title), {
   title: draft.title,
@@ -216,7 +261,10 @@ await check(admin, 'admin', workspace, 400);
 for (const invalid of [
   { brand: 'A' }, { module: 'drafts' }, { offset: 100500 }, { offset: 1 }, { revision: undefined },
   { revision: '2' }, { actor_id: admin.userId }, { fields: ['email'] }, { query: '' },
-]) await check(staff, 'staff', { ...workspace, ...invalid }, 400);
+]) {
+  await check(staff, 'staff', { ...workspace, ...invalid }, 400);
+  await check(admin, 'preview', { ...preview, ...invalid }, 400);
+}
 const realDB = globalThis.mockDB;
 const enveloped = { ...calendar, brand: 'R', module: 'marketing', revision: 2 };
 for (const invalid of [
@@ -225,13 +273,20 @@ for (const invalid of [
 ]) {
   globalThis.mockDB = { rpc: () => ({ data: { ...enveloped, ...invalid }, error: null }) };
   await check(staff, 'staff', workspace, 503);
+  await check(admin, 'preview', preview, 503);
 }
+globalThis.mockDB = { rpc: () => ({ data: { ...rights, unexpected: 'extra' }, error: null }) };
+await check(admin, 'preview', view, 503);
+globalThis.mockDB = { rpc: () => ({ data: { email: staff.email, revision: 2, R: save.R, V: none }, error: null }) };
+await check(admin, 'preview', view, 403);
 globalThis.mockDB = realDB;
 sql(`update auth.sessions set aal='aal1' where id='${staff.sessionId}'`);
 await check(staff, 'staff', me, 403);
 await check(staff, 'staff', workspace, 403);
 sql(`update auth.sessions set aal='aal2' where id='${staff.sessionId}'`);
 await check(admin, 'admin', { action: 'revoke', id: staff.userId, revision: 2 });
+await check(admin, 'preview', preview, 403);
+await check(admin, 'preview', { ...view, revision: 2 }, 403);
 await check(staff, 'staff', me, 403);
 await check(staff, 'staff', search, 403);
 await check(staff, 'staff', workspace, 403);

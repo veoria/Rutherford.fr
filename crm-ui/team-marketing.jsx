@@ -8,7 +8,7 @@ import './marketing.css';
 const dateLabel = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', dateStyle: 'medium' });
 const empty = { channel: 'linkedin', language: 'fr', title: '', text: '' };
 
-export function TeamMarketing({ brand, rows, canDraft, dirtyRef, onDraft, open }) {
+export function TeamMarketing({ brand, rows, canDraft, dirtyRef, onDraft, open, readOnly = false }) {
   const [tab, go] = useState(0);
   const [channel, filter] = useState('');
   const [status, pick] = useState('');
@@ -31,7 +31,7 @@ export function TeamMarketing({ brand, rows, canDraft, dirtyRef, onDraft, open }
   }, [notice]);
 
   function start() {
-    if (!canDraft) return;
+    if (!canDraft || readOnly) return;
     scroll.current = window.scrollY;
     notify(false);
     edit({ id: crypto.randomUUID(), brand });
@@ -69,7 +69,7 @@ export function TeamMarketing({ brand, rows, canDraft, dirtyRef, onDraft, open }
           </button>
         ) : (
           canDraft && (
-            <button type="button" className="primary" onClick={start}>
+            <button type="button" className="primary" disabled={readOnly} onClick={start}>
               <Icon name="plus" /> Nouveau brouillon
             </button>
           )

@@ -76,6 +76,7 @@ const paths = {
   up: 'M5 19 19 5M5 5h14v14',
   arrow: 'M3 12h17M14 5l7 7-7 7',
   lock: 'M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2M7 10V7a5 5 0 0 1 10 0v3M12 14v3',
+  eye: 'M2 12s3.7-7 10-7 10 7 10 7-3.7 7-10 7S2 12 2 12Zm13 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
   cal: 'M3 7q0-2 2-2h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2ZM7 3v4m10-4v4M3 10h18',
   x: 'M5 5l14 14M19 5 5 19',
   check: 'M4 13l5 5L21 6',
@@ -527,6 +528,7 @@ function Pairs({ items }) {
   );
 }
 function SheetFrame({ stack, close, back, label, children }) {
+  const { previewBanner } = useApp();
   const item = stack.at(-1),
     ref = useRef(null);
   useLayoutEffect(() => {
@@ -556,6 +558,7 @@ function SheetFrame({ stack, close, back, label, children }) {
         if (e.target === ref.current && e.clientX < ref.current.getBoundingClientRect().left) close();
       }}
     >
+      {previewBanner}
       <div className="sheetbar">
         {stack.length > 1 && (
           <button className="ib" aria-label="Retour" onClick={back}>
@@ -674,7 +677,7 @@ function CrmFrame({
             <I n="lock" z={15} />
             <span>Accès privé</span>
           </button>
-          <a className="user" href={accountHref}>
+          <a className="user" href={accountHref} aria-disabled={!accountHref || undefined}>
             <I n="back" z={15} />
             {accountLabel}
           </a>

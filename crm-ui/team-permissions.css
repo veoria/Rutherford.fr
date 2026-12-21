@@ -270,6 +270,22 @@
   font-size: 18px;
   overflow-wrap: anywhere;
 }
+.tp-editor .tp-subtitle h2 {
+  margin-right: auto;
+}
+.tp-editor .tp-subtitle .tp-row {
+  max-width: 100%;
+}
+.tp-root .secondary.tp-preview {
+  color: #2341c4;
+  background: #eff3ff;
+  border-color: #dce5ff;
+  gap: 7px;
+}
+.tp-root .secondary.tp-preview:hover:not(:disabled) {
+  background: #e2eaff;
+  border-color: #adbeff;
+}
 .tp-empty {
   padding: 32px var(--tp-inset);
   text-align: center;

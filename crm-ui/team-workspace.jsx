@@ -3,24 +3,31 @@ import { createRoot } from 'react-dom/client';
 import './styles.css';
 import { ctx, CrmFrame, createViews, brands, stages, status, I, fr, norm } from './workspace';
 import { available, companyData, collectPages, navigation } from './team-model.mjs';
+import { previewTarget, previewCommand } from './team-preview.mjs';
 import { TeamMarketing } from './team-marketing';
 import { Dashboard, TeamRecords, TeamSheet } from './team-views';
 import './team-workspace.css';
 
+const preview = document.body.dataset.crmView === 'preview';
+const target = preview ? previewTarget(location.hash) : null;
+const adminHref = '/admin/crm#permissions' + (target ? '/' + target.id : '');
+const prefix = target ? '#' + target.id + ':' + target.revision + '/' : '#';
+
 async function call(body, signal) {
+  const command = preview ? previewCommand(target, body) : body;
   const request = new AbortController();
   const cancel = () => request.abort();
   const timer = setTimeout(cancel, 25000);
   signal?.addEventListener('abort', cancel);
   try {
-    const response = await fetch('/account/crm/data', {
+    const response = await fetch(preview ? '/admin/crm/apercu/data' : '/account/crm/data', {
       method: 'POST',
       credentials: 'same-origin',
       mode: 'same-origin',
       redirect: 'error',
       cache: 'no-store',
       headers: { 'X-CRM-Request': '1', 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
+      body: JSON.stringify(command),
       signal: request.signal,
     });
     if (!response.ok) throw response.status;
@@ -30,7 +37,38 @@ async function call(body, signal) {
     signal?.removeEventListener('abort', cancel);
   }
 }
+function PreviewBanner({ email }) {
+  return (
+    <div className="tw-preview" role="region" aria-label="Aperçu administrateur">
+      <I n="eye" z={21} />
+      <span>
+        <small>Aperçu · Lecture seule</small>
+        <b className="cut" title={email}>
+          {email}
+        </b>
+      </span>
+      <a href={adminHref}>
+        <I n="back" z={16} />
+        Retour à l’administration
+      </a>
+    </div>
+  );
+}
 function End({ denied }) {
+  if (preview)
+    return (
+      <section className="tw-end panel">
+        <h1>Aperçu indisponible</h1>
+        <p role="alert">
+          {denied
+            ? 'La session, le profil ou les droits ont changé. Rouvre la fiche du collaborateur pour vérifier ses accès.'
+            : 'La connexion au CRM a été interrompue.'}
+        </p>
+        <a href={adminHref} className="primary">
+          Retour à l’administration
+        </a>
+      </section>
+    );
   return (
     <section className="tw-end panel">
       <h1>Espace équipe</h1>
@@ -51,7 +89,7 @@ function Session() {
   const closed = useRef(false);
   function lock(code) {
     closed.current = true;
-    set({ denied: code === 401 || code === 403 });
+    set({ denied: code === 401 || code === 403 || code === 409 });
   }
   useEffect(() => {
     // Hide the previous screen before rechecking a tab or a page restored from the back-forward cache.
@@ -75,6 +113,7 @@ function Session() {
           me &&
           typeof me.email === 'string' &&
           Number.isInteger(me.revision) &&
+          (!preview || me.revision === target?.revision) &&
           ['R', 'V'].every((k) => Array.isArray(me[k]?.permissions));
         if (!valid || !['R', 'V'].some((k) => available(me, k).length)) return lock(403);
         const key = JSON.stringify([me.email, me.revision, me.R, me.V, me.mcpEnabled]);
@@ -149,16 +188,22 @@ function Workspace({ me, lock }) {
     if (!options.includes(company)) return;
     const next = navigation(available(me, company)).includes(k) ? k : 'home';
     if ((next !== page || company !== b) && !leave()) {
-      history.replaceState(null, '', '#' + page);
+      history.replaceState(null, '', prefix + page);
       return;
     }
     reset();
     setBrand(company);
     setPage(next);
-    history.replaceState(null, '', '#' + next);
+    history.replaceState(null, '', prefix + next);
   }
   useEffect(() => {
-    const route = () => go(location.hash.slice(1));
+    const route = () => {
+      if (preview) {
+        const current = previewTarget(location.hash);
+        if (current?.id !== target.id || current.revision !== target.revision) return lock(403);
+      }
+      go(location.hash.slice(prefix.length) || 'home');
+    };
     const key = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -172,7 +217,7 @@ function Workspace({ me, lock }) {
         T(false);
       }
     };
-    if (location.hash && location.hash.slice(1) !== page) route();
+    if (location.hash && location.hash.slice(prefix.length) !== page) route();
     window.addEventListener('hashchange', route);
     window.addEventListener('keydown', key);
     return () => {
@@ -182,6 +227,8 @@ function Workspace({ me, lock }) {
   }, [b, page]);
   const account = {
     me,
+    preview,
+    previewBanner: preview && <PreviewBanner email={me.email} />,
     b,
     page,
     go,
@@ -200,11 +247,12 @@ function Workspace({ me, lock }) {
   };
   return (
     <ctx.Provider value={account}>
+      {account.previewBanner}
       <CrmFrame
         keepCompany
         {...{ menu, H, switcher, T, options }}
         accountLabel="Mon compte"
-        accountHref="/account"
+        accountHref={preview ? undefined : '/account'}
         infoLabel="Mes accès et actualisation"
         searchHint="Rechercher dans le CRM…"
         navigation={(nav) => (
@@ -220,11 +268,21 @@ function Workspace({ me, lock }) {
             {chat && (
               <>
                 <h4>Connexions</h4>
-                <a className="navitem team-chat" href="/account/crm/chatgpt">
-                  <I n="chat" />
-                  ChatGPT
-                  <I n="up" z={14} />
-                </a>
+                {preview ? (
+                  <button
+                    disabled
+                    className="navitem"
+                    title="Connexion personnelle indisponible dans l’aperçu"
+                  >
+                    <I n="chat" /> ChatGPT <I n="lock" z={14} />
+                  </button>
+                ) : (
+                  <a className="navitem team-chat" href="/account/crm/chatgpt">
+                    <I n="chat" />
+                    ChatGPT
+                    <I n="up" z={14} />
+                  </a>
+                )}
               </>
             )}
           </>
@@ -279,7 +337,7 @@ function Company({ account, lock, stack, close, back }) {
       .catch((code) => {
         if (request.signal.aborted) return;
         request.abort();
-        if ([401, 403].includes(code)) lock(code);
+        if ([401, 403, 409].includes(code)) lock(code);
         else fail(true);
       });
     return () => request.abort();
@@ -302,7 +360,13 @@ function Company({ account, lock, stack, close, back }) {
     return { ...data, ...views, current, areas };
   }, [source, b]);
   async function onDraft(cmd) {
-    if (pending.current || cmd.brand !== b || cmd.action !== 'draft' || !me[b].permissions.includes('drafts'))
+    if (
+      preview ||
+      pending.current ||
+      cmd.brand !== b ||
+      cmd.action !== 'draft' ||
+      !me[b].permissions.includes('drafts')
+    )
       throw 403;
     const signal = controller.current.signal;
     pending.current = true;
@@ -359,6 +423,7 @@ function Company({ account, lock, stack, close, back }) {
           )}
           <TeamMarketing
             brand={b}
+            readOnly={preview}
             rows={model.marketing}
             canDraft={me[b].permissions.includes('drafts')}
             {...{ dirtyRef, onDraft, open }}

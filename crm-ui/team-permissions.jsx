@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Icon, ViewSwitch } from '../components/reseller-print';
 import { teamPlugin } from '../lib/crm/chatgpt-link';
+import { I } from './workspace';
 import './team-permissions.css';
 
 const companies = { R: 'Rutherford', V: 'VEORIA' };
@@ -30,6 +31,7 @@ const activities = {
   code: 'Connexion ChatGPT',
   replay_blocked: 'Connexion ChatGPT bloquée',
   web: 'Consultation du CRM',
+  preview: 'Aperçu par l’administrateur',
   mcp: 'Consultation depuis ChatGPT',
   list: 'Consultation des accès',
   draft: 'Création d’un brouillon',
@@ -407,9 +409,26 @@ function MemberEditor({ member, grants, dirty, busy, stale, onSubmit, reset, upd
           Retour à l’équipe
         </button>
         <h2>{member.email}</h2>
-        <span className="tp-tag" data-tone={mfa ? 'green' : 'amber'}>
-          {mfa ? '2FA activée' : '2FA à activer'}
-        </span>
+        <div className="tp-row">
+          <span className="tp-tag" data-tone={mfa ? 'green' : 'amber'}>
+            {mfa ? '2FA activée' : '2FA à activer'}
+          </span>
+          {active(member) && member.revision > 0 && (
+            <button
+              type="button"
+              className="secondary tp-preview"
+              disabled={readOnly || dirty}
+              title={dirty ? 'Enregistre ou annule les modifications pour ouvrir l’aperçu.' : 'Afficher le CRM de ' + member.email + ' en lecture seule'}
+              onClick={() => {
+                history.replaceState(null, '', '#permissions/' + member.id);
+                location.assign('/admin/crm/apercu#' + member.id + ':' + member.revision);
+              }}
+            >
+              <I n="eye" />
+              Voir en tant que
+            </button>
+          )}
+        </div>
       </div>
       {!eligible ? (
         <p className="tp-caution">
@@ -625,15 +644,15 @@ function failure(e, command) {
   return 'Impossible de charger les comptes. Vérifie ta connexion et réessaie.';
 }
 
-export function TeamPermissions({ dirtyRef }) {
+export function TeamPermissions({ dirtyRef, initialMember }) {
   const [data, setData] = useState(null),
     [busy, setBusy] = useState(true);
   const [error, setError] = useState(''),
     [notice, setNotice] = useState('');
   const [tab, setTab] = useState(0),
-    [selected, select] = useState(null);
+    [selected, select] = useState(initialMember);
   const [draft, setDraft] = useState(null),
-    [expanded, expand] = useState(false);
+    [expanded, expand] = useState(!!initialMember);
   const token = useRef(null),
     previous = useRef(null),
     detail = useRef(null),
@@ -684,9 +703,10 @@ export function TeamPermissions({ dirtyRef }) {
       const next = result.members.find((m) => m.id === selected);
       setData(result);
       setDraft(null);
-      select(next?.id ?? result.members[0]?.id ?? null);
+      select(next?.id ?? (selected ? null : result.members[0]?.id ?? null));
       if (!next) expand(false);
-      if (command) setNotice(messages[command.action] + ' · ' + member.email);
+      if (selected && !next) setNotice('Ce compte ne figure plus dans l’équipe. Sélectionne un autre collaborateur.');
+      else if (command) setNotice(messages[command.action] + ' · ' + member.email);
     } catch (e) {
       if (token.current !== run) return;
       if (e.status === 401 || e.status === 403) {
