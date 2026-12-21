@@ -28,6 +28,7 @@ const configuration = panel({ configured: false }, { brand: 'V' });
 assert.match(configuration, /configurer pour VEORIA/);
 assert.doesNotMatch(configuration, /Activer les agents|Confirmer/);
 const consent = panel({}, { confirm: true });
+assert.match(panel({ gateway:true }, { confirm:true }), /Vercel AI Gateway.*GPT-4.1 mini.*Confirmer l’activation payante/);
 assert.match(consent, /Pilote.*Rutherford.*30 tentatives.*OpenAI.*variables.*Aucun message.*Confirmer l’activation payante/);
 assert.match(panel({ enabled: true, ready: 2 }), /Activée.*Désactiver les agents.*2 brouillons prêts/);
 assert.match(panel({ enabled: true, configured: false }), /Désactiver les agents/);

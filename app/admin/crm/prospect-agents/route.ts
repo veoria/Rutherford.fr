@@ -26,13 +26,14 @@ export async function POST(req: Request) {
     let cmd;
     try { cmd = command.parse(JSON.parse(text)); } catch { return deny(400); }
     if (!(await crmScopes(user)).includes(cmd.brand)) return deny();
-    const configured = Boolean(agentSettings(cmd.brand));
+    const settings = agentSettings(cmd.brand);
+    const configured = Boolean(settings);
     if (cmd.enabled && !configured) return deny(409);
     const { data, error } = await createSupabaseAdminClient().rpc('crm_prospect_agents', {
       request: { action: 'settings', actor: user.userId, session: user.sessionId, ...cmd },
     });
     if (error) return deny(503);
     if (!data || data.conflict) return deny(409);
-    return Response.json({ ...reply.parse(data), configured }, { headers: privateHeaders });
+    return Response.json({ ...reply.parse(data), configured, gateway:settings?.gateway === true }, { headers: privateHeaders });
   } catch { return deny(503); }
 }

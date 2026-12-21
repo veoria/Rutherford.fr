@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { getVercelOidcToken } from '@vercel/oidc';
 import type { Company } from './model';
 
 // Server only. No fallback to a personal key, another project or another brand.
@@ -7,11 +8,20 @@ export function agentSettings(brand: Company, env: Partial<NodeJS.ProcessEnv> = 
   const model = env.CRM_PROSPECT_MODEL?.trim();
   const brands = env.CRM_PROSPECT_BRANDS?.split(',').map(s => s.trim()) ?? [];
   if ((env.VERCEL_ENV && env.VERCEL_ENV !== 'production') ||
-      !brands.includes(brand) || brands.some(b => b !== 'R' && b !== 'V') ||
-      !key || !/^[!-~]{1,512}$/.test(key) ||
+      !brands.includes(brand) || brands.some(b => b !== 'R' && b !== 'V')) return null;
+  // The explicitly qualified model selects the Vercel deployment identity.
+  // Never send a direct OpenAI key to the gateway, or fall back on its failure.
+  if (model === 'openai/gpt-4.1-mini') {
+    if (env.VERCEL_ENV !== 'production' || key) return null;
+    return { brand, model, gateway:true, authorization: () => getVercelOidcToken().then(token => {
+      if (!token) throw Error();
+      return 'Bearer ' + token;
+    }) };
+  }
+  if (!key || !/^[!-~]{1,512}$/.test(key) ||
       !model || !/^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,119}$/.test(model)) return null;
   // A settings object accidentally serialized to JSON must not include the key.
-  return { brand, model, authorization: () => 'Bearer ' + key };
+  return { brand, model, gateway:false, authorization: () => 'Bearer ' + key };
 }
 
 type Settings = NonNullable<ReturnType<typeof agentSettings>>;
@@ -167,9 +177,10 @@ export async function runProspectAgents(settings: Settings, item: Task, signal: 
     const brief = qualify(settings, task.parse(item));
     const deadline = AbortSignal.any([signal, AbortSignal.timeout(20000)]);
     deadline.throwIfAborted();
-    const response = await fetch('https://api.openai.com/v1/responses', {
+    const url = settings.gateway ? 'https://ai-gateway.vercel.sh/v1/responses' : 'https://api.openai.com/v1/responses';
+    const response = await fetch(url, {
       method: 'POST', signal: deadline, cache: 'no-store', redirect: 'error',
-      headers: { Authorization: settings.authorization(), 'Content-Type': 'application/json' },
+      headers: { Authorization: await settings.authorization(), 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model: settings.model, store: false, max_output_tokens: 1800, tools: [],
         instructions, input: JSON.stringify(brief), text: { format },

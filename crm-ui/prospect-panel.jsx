@@ -46,7 +46,7 @@ export function AgentOption({ brand, name, state, settings, confirm, ask, save, 
           ) : (
             <>
               <p>La préparation est payante, avec un plafond de 30 tentatives par jour pour toutes les campagnes de {brands[brand]} réunies.</p>
-              <p>OpenAI reçoit la société, le canal, l’étape, les noms de variables et des catégories générales de langue, région, métier et sujet. Le CRM garde les noms des prospects, les coordonnées et le texte libre.</p>
+              <p>{settings.gateway ? 'Vercel AI Gateway transmet au modèle GPT-4.1 mini d’OpenAI' : 'OpenAI reçoit'} la société, le canal, l’étape, les noms de variables et des catégories générales de langue, région, métier et sujet. Le CRM garde les noms des prospects, les coordonnées et le texte libre.</p>
               <p>Vérifie les modèles avant l’activation. Utilise des variables pour les données personnelles. Aucun message ne sera envoyé automatiquement.</p>
               {brand === 'R' && <p>L’envoi automatique d’e-mails reste indisponible tant que ces agents sont activés.</p>}
             </>

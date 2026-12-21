@@ -55,6 +55,23 @@ async function blocked(result: unknown, item = task, count = 1, signal?: AbortSi
   assert.equal(attempt.error.cause, undefined);
 }
 
+test('gateway needs an explicit production model and company, with no credential fallback', async () => {
+  const config = { VERCEL_ENV:'production', CRM_PROSPECT_MODEL:'openai/gpt-4.1-mini', CRM_PROSPECT_BRANDS:'R' };
+  const gateway = agentSettings('R',config);
+  assert.ok(gateway?.gateway);
+  assert.equal(agentSettings('V',config),null);
+  assert.equal(agentSettings('R',{...config, VERCEL_ENV:'preview'}),null);
+  assert.equal(agentSettings('R',{...config, CRM_PROSPECT_OPENAI_KEY:'wrong'}),null);
+  const ok = await run(completed(draft),task,undefined,{...gateway,authorization:async ()=>'Bearer fixture'});
+  assert.deepEqual(ok.value,draft);
+  assert.equal(ok.calls.length,1);
+  assert.equal(ok.calls[0].url,'https://ai-gateway.vercel.sh/v1/responses');
+  assert.equal(JSON.parse(String(ok.calls[0].init?.body)).model,config.CRM_PROSPECT_MODEL);
+  const noToken = await run(completed(draft),task,undefined,{...gateway,authorization:async ()=>{ throw Error(); }});
+  assert.equal(noToken.calls.length,0);
+  assert.ok(noToken.error);
+});
+
 test('explicit company and model opt-in, no fallback key or Vercel preview', () => {
   assert.ok(settings);
   assert.ok(agentSettings('V', env));
