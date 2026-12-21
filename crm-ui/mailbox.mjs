@@ -1,22 +1,21 @@
 // The return URL is a navigation hint only. The session endpoint verifies both
 // the mailbox and the rights for the selected company before we show a status.
 export function mailboxReturn(scopes, preview, current = location) {
-  if (preview || current.hash !== '#day') return null;
+  if (preview || !scopes.includes('R') || current.hash !== '#day') return null;
   const search = new URLSearchParams(current.search);
+  if (search.getAll('company').length !== 1 || search.get('company') !== 'R' ||
+      search.getAll('outlook').length !== 1) return null;
   const result = search.get('outlook');
   if (!['connected', 'denied', 'failed', 'mismatch'].includes(result)) return null;
-  const company = search.get('company');
-  if (company && (!scopes.includes(company) || !['R', 'V'].includes(company))) return null;
-  const brand = company || scopes[0];
-  return { brand, result };
+  return { brand: 'R', result };
 }
 
 export function mailboxScope(brand, preview) {
-  return !preview && ['R', 'V'].includes(brand) ? brand : null;
+  return !preview && brand === 'R' ? 'R' : null;
 }
 
 export async function mailboxRequest(brand, action, signal) {
-  if (!['R', 'V'].includes(brand) || !['status', 'start', 'disconnect'].includes(action)) throw 403;
+  if (brand !== 'R' || !['status', 'start', 'disconnect'].includes(action)) throw 403;
   const response = await fetch('/account/crm/microsoft', {
     method: 'POST',
     headers: { 'X-CRM-Request': '1', 'Content-Type': 'application/json' },

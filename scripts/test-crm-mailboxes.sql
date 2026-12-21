@@ -62,10 +62,9 @@ begin
   assert public.team_crm_mailbox(who,owner_sid,connect_req) is null;
   assert public.team_crm_mailbox(owner_id,owner_sid,check_req||jsonb_build_object('id',who)) is null;
   assert public.team_crm_mailbox(who,sid,connect_req||'{"brand":"V"}') is null;
-  assert public.team_crm_mailbox(who,sid,(connect_req-'token')||'{"brand":"V"}')=
-    disconnected||'{"connected":true,"profileOnly":true}';
+  assert public.team_crm_mailbox(who,sid,(connect_req-'token')||'{"brand":"V"}') is null;
   assert public.crm_mail_sync(collect)='[]'::jsonb;
-  assert public.team_crm_mailbox(who,sid,'{"brand":"V","action":"disconnect"}')=disconnected||'{"profileOnly":true}';
+  assert public.team_crm_mailbox(who,sid,'{"brand":"V","action":"disconnect"}') is null;
   assert public.team_crm_mailbox(who,sid,connect_req-'token') is null;
   assert public.team_crm_mailbox(who,sid,owner_req) is null;
   assert public.team_crm_mailbox(who,sid,connect_req||'{"token":"plaintext"}') is null;
@@ -107,15 +106,14 @@ begin
   assert public.crm_mail_sync(collect)='[]'::jsonb;
   update auth.users set email='member@veoria.fr' where id=who;
 
-  -- Same mailbox and address on a second company: avoid matching a reply
-  -- to the wrong CRM identity or leaking the foreign membership.
+  -- Same operator and address on a second Rutherford campaign. Avoid
+  -- attributing a reply to the wrong membership in either campaign.
   assert public.admin_crm_team(owner_id,owner_sid,save||jsonb_build_object('V',access_grant,'revision',1))='{"ok":true}'::jsonb;
-  assert public.team_crm_mailbox(who,sid,connect_req||'{"brand":"V"}')->>'connected'='true';
+  assert public.team_crm_mailbox(who,sid,connect_req||'{"brand":"V"}') is null;
   insert into rutherford_crm.campaigns(company,name,filters,steps,state)
-    select 'V','Other','{}',steps,'active' from rutherford_crm.campaigns where id=campaign_id returning id into other_id;
+    select 'R','Other','{}',steps,'active' from rutherford_crm.campaigns where id=campaign_id returning id into other_id;
   insert into rutherford_crm.campaign_members(company,campaign,person,destination,step,history)
-    select 'V',other_id,person,destination,step,history from rutherford_crm.campaign_members where campaign=campaign_id;
-  update rutherford_crm.mailboxes set consented_at=initial_consent where company='V';
+    select 'R',other_id,person,destination,step,history from rutherford_crm.campaign_members where campaign=campaign_id;
   assert public.crm_mail_sync(collect)='[]'::jsonb;
   update rutherford_crm.campaign_members set history='[{"action":"skip","step":0}]' where campaign=other_id;
 
@@ -167,7 +165,7 @@ begin
     'V',access_grant,'revision',3))='{"ok":true}'::jsonb;
   assert public.crm_mail_sync(finish) is null;
   assert public.team_crm_mailbox(who,sid,check_req)=disconnected;
-  assert public.team_crm_mailbox(who,sid,check_req||'{"brand":"V"}')->>'connected'='true';
+  assert public.team_crm_mailbox(who,sid,check_req||'{"brand":"V"}') is null;
   assert public.team_crm_mailbox(who,sid,connect_req)->>'connected'='true';
   update rutherford_crm.mailboxes set consented_at=initial_consent where actor=who and company='R';
   batch:=public.crm_mail_sync(collect);

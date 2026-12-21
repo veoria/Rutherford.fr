@@ -2,27 +2,26 @@
 // and one company. Never use the site's application-wide sending credentials.
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
 import { z } from 'zod';
-import type { Company } from './model';
+import { getVercelOidcToken } from '@vercel/oidc';
 
 export const callback = 'https://rutherford.fr/account/crm/microsoft/callback';
 export const stateCookie = '__Host-crm-outlook';
 const profileScope = 'https://graph.microsoft.com/User.Read';
 const scopes = 'offline_access https://graph.microsoft.com/User.Read https://graph.microsoft.com/Mail.ReadBasic';
 const uuid = z.uuid();
-export type Settings = { tenant: string; client: string; secret: string; key: Buffer };
+export type Settings = { tenant: string; client: string; key: Buffer };
 
 export function microsoftSettings(env: NodeJS.ProcessEnv = process.env): Settings | null {
-  const tenant = env.CRM_M365_TENANT_ID?.trim() || env.MSGRAPH_TENANT_ID?.trim();
+  const tenant = env.CRM_M365_TENANT_ID?.trim();
   const client = env.CRM_M365_CLIENT_ID?.trim();
-  const secret = env.CRM_M365_CLIENT_SECRET?.trim();
   const key = env.CRM_M365_KEY?.trim();
   if (!tenant || !client || !z.guid().safeParse(tenant).success || !z.guid().safeParse(client).success ||
       client.toLowerCase() === env.MSGRAPH_CLIENT_ID?.trim().toLowerCase() ||
-      !secret || !key || !/^[0-9a-f]{64}$/i.test(key)) return null;
-  return { tenant, client, secret, key: Buffer.from(key, 'hex') };
+      env.VERCEL_ENV !== 'production' || !key || !/^[0-9a-f]{64}$/i.test(key)) return null;
+  return { tenant, client, key: Buffer.from(key, 'hex') };
 }
 
-export type Binding = { user: string; brand: Company; account: string; email: string };
+export type Binding = { user: string; brand: 'R'; account: string; email: string };
 function associated(s: Settings, owner?: Binding) {
   return Buffer.from(JSON.stringify(owner
     ? ['refresh', s.tenant, s.client, owner.user, owner.brand, owner.account, owner.email.toLowerCase()]
@@ -44,13 +43,13 @@ export function unseal(s: Settings, blob: string, owner?: Binding) {
   return Buffer.concat([d.update(body), d.final()]).toString('utf8');
 }
 const state = z.strictObject({
-  user: uuid, session: uuid, brand: z.enum(['R','V']), at: z.number().int(),
+  user: uuid, session: uuid, brand: z.literal('R'), at: z.number().int(),
   profileOnly: z.boolean(), nonce: z.string().regex(/^[\w-]{43}$/), verifier: z.string().regex(/^[\w-]{64}$/),
 });
 function oauth(s: Settings) {
   return 'https://login.microsoftonline.com/' + s.tenant + '/oauth2/v2.0/';
 }
-export function beginMicrosoft(s: Settings, user: string, session: string, brand: Company, profileOnly = false) {
+export function beginMicrosoft(s: Settings, user: string, session: string, brand: 'R', profileOnly = false) {
   const nonce = randomBytes(32).toString('base64url');
   const verifier = randomBytes(48).toString('base64url');
   const payload = state.parse({ user, session, brand, profileOnly, nonce, verifier, at: Date.now() });
@@ -78,7 +77,16 @@ const grant = z.object({
 });
 type Exchange = { code: string; verifier: string } | { refresh: string };
 export async function exchangeMicrosoft(s: Settings, input: Exchange, signal: AbortSignal, profileOnly = false) {
-  const form = new URLSearchParams({ client_id: s.client, client_secret: s.secret, scope: profileOnly ? profileScope : scopes });
+  // Entra trusts only the production workload of rutherford-fr. The federated
+  // assertion proves app identity, never user consent or permission to send.
+  const assertion = await getVercelOidcToken({ audience: 'api://AzureADTokenExchange', signal });
+  if (!assertion) throw Error('Microsoft app identity unavailable');
+  const form = new URLSearchParams({
+    client_id: s.client,
+    client_assertion_type: 'urn:ietf:params:oauth:client-assertion-type:jwt-bearer',
+    client_assertion: assertion,
+    scope: profileOnly ? profileScope : scopes,
+  });
   if ('code' in input) {
     form.set('grant_type', 'authorization_code');
     form.set('redirect_uri', callback);
@@ -95,6 +103,10 @@ export async function exchangeMicrosoft(s: Settings, input: Exchange, signal: Ab
   if (!res.ok) {
     if (['invalid_grant', 'interaction_required', 'consent_required'].includes(raw?.error))
       throw new Reconnect();
+    // Record only the numerical Entra diagnostic. Descriptions may contain
+    // account identifiers and must not go into function logs.
+    const diagnostic = raw?.error_codes?.[0];
+    console.error('CRM Microsoft OAuth', res.status, Number.isSafeInteger(diagnostic) ? diagnostic : 0);
     throw Error('Microsoft authentication unavailable');
   }
   const token = grant.parse(raw);
