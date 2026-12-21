@@ -1,4 +1,5 @@
 import { socialReader } from './organisation-social';
+import { expectedCloseDate } from './expected-close-date';
 import { type Snapshot, type Deal, type Company, type Org, clean } from './model';
 
 // Incoming parameters never select a remote host, endpoint or pipeline.
@@ -128,7 +129,7 @@ export async function refresh(parts: (Snapshot | Baseline)[], token: string, cal
         u: day(x.update_time) || a,
         w,
         l,
-        due: day(x.expected_close_date),
+        due: expectedCloseDate(day(x.expected_close_date) ?? '') || undefined,
         pr: field('Press'),
         n: field('Number of units'),
         k: field('Number of Keys'),
