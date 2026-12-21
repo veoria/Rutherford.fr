@@ -83,7 +83,7 @@ globalThis.fetch = () => {
 };
 globalThis.mockDB = {
   rpc(name, args) {
-    assert.ok(['admin_crm_team', 'team_crm_web', 'team_crm_workspace', 'admin_crm_scope', 'admin_crm_preview', 'team_crm_dashboard'].includes(name));
+    assert.ok(['admin_crm_team', 'team_crm_web', 'team_crm_workspace', 'admin_crm_scope', 'admin_crm_preview', 'team_crm_dashboard', 'team_crm_acquisition', 'team_crm_ideas'].includes(name));
     const { userId, sessionId } = globalThis.identity;
     assert.equal(args.actor_id, userId);
     assert.equal(args.session_id, sessionId);
@@ -341,7 +341,56 @@ for (const [state,status] of [['later','later'],['done','done'],['reopen','open'
   const viewed = await check(admin,'preview',asMember(dayCmd));
   assert.equal(viewed.items.find(i=>i.agent==='sales' && i.deal===task.deal).status,status);
 }
-await check(admin, 'admin', { action: 'revoke', id: staff.userId, revision:dayCmd.revision });
+const ideas = { ...dayCmd, action:'ideas', offset:0, filter:'all' };
+const ownerView = (cmd) => ({...cmd,revision:0});
+const proposal = { ...dayCmd, action:'suggest', idea:randomUUID(), title:'Idée test',description:'Tester la navigation' };
+await check(staff,'staff',proposal);
+await check(staff,'staff',proposal);
+const board = await check(staff,'staff',ideas);
+assert.equal(board.total,1);
+assert.equal(board.items[0].mine,true);
+assert.deepEqual(await check(admin,'preview',asMember(ideas)),board);
+assert.equal((await check(admin,'admin',ownerView(ideas))).items[0].mine,false);
+assert.equal((await check(admin,'admin',{...ownerView(ideas),brand:'V'})).total,0);
+await check(admin,'preview',asMember(proposal),400);
+await check(staff,'staff',{...ideas,brand:'V'},403);
+const decision = { ...dayCmd, action:'decide', idea:proposal.idea, version:1, status:'declined',response:'Déjà disponible' };
+await check(staff,'staff',decision,400);
+await check(admin,'admin',{...ownerView(decision),response:'  '},400);
+await check(admin,'admin',ownerView(decision));
+await check(admin,'admin',ownerView(decision),409);
+assert.equal((await check(staff,'staff',ideas)).items[0].response,decision.response);
+const queue = { ...dayCmd, action:'acquisition',offset:0 };
+assert.deepEqual(await check(staff,'staff',queue),{total:0,items:[]});
+await check(staff,'staff',ownerView(queue),400);
+await check(admin,'admin',queue,400);
+await check(admin, 'admin', { ...save, revision:dayCmd.revision, R: {permissions:['sales','contacts'],chatgpt:false} });
+queue.revision++;
+const campaign = randomUUID();
+sql(`update rutherford_crm.jobs set succeeded_at=now() where source='contacts';
+  insert into rutherford_crm.contacts(company,person,data) values ('R',546789,
+  '{"id":546789,"name":"Jeanne Test","firstName":"Jeanne","orgName":"Atelier","marketing":"Abonné","eligible":true,
+    "linkedin":"https://www.linkedin.com/in/jeanne-test","email":"private@example.org","phone":"123456789"}');
+  insert into rutherford_crm.campaigns(company,id,name,filters,steps,state)
+  values('R','${campaign}','Découverte','{}','[{"assignee":"${staff.userId}","channel":"invite","delay":0,"body":"Bonjour {{prenom}}"}]','active');
+  insert into rutherford_crm.campaign_members(company,campaign,person,destination)
+    select 'R','${campaign}',person,rutherford_crm.destination(data) from rutherford_crm.contacts where person=546789 and company='R';`);
+const assigned = await check(staff,'staff',queue);
+assert.equal(assigned.total,1);
+assert.equal(assigned.items[0].body,'Bonjour Jeanne');
+assert.equal(assigned.items[0].destination,'https://www.linkedin.com/in/jeanne-test');
+assert.doesNotMatch(JSON.stringify(assigned),/private@|123456789|firstName|vars|assignee/);
+assert.deepEqual(await check(admin,'preview',asMember(queue)),assigned);
+assert.equal((await check(admin,'admin',ownerView(queue))).total,0);
+const confirmStep = {action:'acquisitionStatus',brand:'R',revision:queue.revision,campaign,step:0,version:1,person:546789,state:'done'};
+await check(admin,'preview',asMember(confirmStep),400);
+await check(staff,'staff',confirmStep,409);
+await check(staff,'staff',{...confirmStep,state:'approve',text:'Bonjour',connected:false});
+await check(staff,'staff',{...confirmStep,version:2});
+assert.equal((await check(staff,'staff',queue)).total,0);
+await check(admin, 'admin', { action: 'revoke', id: staff.userId, revision:queue.revision });
+await check(staff,'staff',queue,403);
+await check(staff,'staff',{...ideas,revision:queue.revision},403);
 await check(staff,'staff',dayCmd,403);
 await check(admin,'preview',asMember(overview),403);
 await check(staff,'staff',task,403);

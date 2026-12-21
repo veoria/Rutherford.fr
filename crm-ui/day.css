@@ -19,6 +19,26 @@
   justify-content: space-between;
   gap: 20px;
 }
+.day-cover .rr-switch {
+  background: #e9ecf3;
+  flex: none;
+  max-width: 100%;
+}
+.day-cover .rr-switch button { flex: 1; min-height: 39px }
+.day-suggestions, .acq-list { margin-top: 20px }
+.day-suggestions .day-status { background: #e9ecf3; width: min(460px, 100%) }
+.day-suggestions .day-status button:not([aria-pressed='true']) { color: #515a70 }
+.day-suggestions .day-status button:hover { background-color: #ffffff9e }
+.acq-heading { margin: 16px 0 10px; gap: 12px }
+.acq-heading h2 { font-size: 17px; letter-spacing: -.03em }
+.acq-heading .day-link { color: var(--blue) }
+.acq-list .day-empty strong { display: block; font-size: 17px; color: var(--ink) }
+.acq-list .day-empty p { max-width: 460px; margin: 8px auto 16px; line-height: 1.55 }
+.acq-notice { color: #096142; font-weight: 530; margin: 12px 0 }
+@container day (max-width:680px) {
+  .day-cover .rr-switch { display:flex; width:100% }
+  .day-cover .rr-switch button { padding:7px 4px; font-size:12px }
+}
 .day-cover::after {
   content: '';
   position: absolute;

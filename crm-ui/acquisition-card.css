@@ -1,0 +1,121 @@
+.acq-card {
+  --day-tone: var(--ecg-C);
+  overflow-wrap: anywhere;
+}
+.acq-card[data-channel='email'] {
+  --day-tone: var(--ecg-V);
+}
+.acq-card[data-channel='call'] {
+  --day-tone: var(--ecg-G);
+}
+.acq-card .day-actions {
+  min-width: 0;
+}
+.acq-card .day-detail[hidden] {
+  display: none;
+}
+.acq-card .day-btn[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.acq-card a.day-link {
+  text-decoration: none;
+}
+.acq-card a.day-link:hover {
+  text-decoration: underline;
+}
+.acq-card a.day-link:focus-visible {
+  outline: 3px solid #90abff;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.acq-card .acq-warning {
+  color: #92410e;
+  background: #fff1db;
+  padding: 6px 9px;
+  border-radius: 7px;
+  margin-top: 8px;
+  width: fit-content;
+}
+.acq-card .acq-ready {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #066142;
+  font-size: 12px;
+  font-weight: 580;
+}
+.acq-address {
+  display: block;
+  margin-top: 8px;
+  font-weight: 620;
+  user-select: all;
+}
+.acq-card .acq-stop {
+  color: #9c3842;
+}
+.acq-card .day-draft {
+  min-width: 0;
+}
+.acq-card .day-field {
+  margin-top: 0;
+}
+.acq-card .day-draft small:not(.acq-warning) {
+  color: #535d72;
+}
+.acq-card .day-field + small {
+  margin-top: 6px;
+}
+.acq-card .acq-connection {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 8px;
+  min-height: 36px;
+  font-size: 12.5px;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.acq-connection input {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  accent-color: var(--blue);
+}
+.acq-card .day-detail .acq-text {
+  white-space: pre-wrap;
+  color: #38425b;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.acq-card .day-copy {
+  margin-bottom: 0;
+}
+.acq-finish {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px 16px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.acq-finish small,
+.acq-card .day-copy small {
+  flex: 1 1 165px;
+}
+@container day (max-width:680px) {
+  .acq-card .day-actions .day-btn {
+    flex: 1 1 auto;
+  }
+  .acq-card .day-actions [aria-expanded] {
+    flex-grow: 2;
+  }
+  .acq-card .day-copy .day-btn {
+    flex: 1 1 115px;
+  }
+  .acq-card .day-copy small,
+  .acq-finish .day-btn {
+    flex-basis: 100%;
+  }
+}

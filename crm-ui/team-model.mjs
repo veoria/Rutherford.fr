@@ -16,6 +16,7 @@ export function navigation(areas, dualSales = false) {
   if (has('marketing')) links.push('marketing');
   if (dualSales && has('sales')) links.push('shared');
   if (has('technical')) links.push('val', 'press', 'support');
+  if (areas.length) links.push('ideas');
   return links;
 }
 

@@ -230,6 +230,57 @@
   resize: vertical;
   min-height: 120px;
 }
+.sq-owner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  background: #f7f9fc;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin-top: 12px;
+  padding: 12px;
+}
+.sq-owner .sq-field,
+.sq-owner .sq-prompt {
+  margin-top: 0;
+}
+.sq-owner .sq-field > span {
+  justify-content: start;
+}
+.sq-owner .sq-field > span::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sq-accent);
+  box-shadow: 0 0 0 3px var(--sq-tint);
+}
+.sq-owner select {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  min-height: 40px;
+  border: 1px solid #dfe3ed;
+  border-radius: 9px;
+  background: white;
+  padding: 7px 10px;
+  font-weight: 560;
+  text-overflow: ellipsis;
+}
+.sq-owner select:focus-visible {
+  outline: 2px solid #90abff;
+  outline-offset: 2px;
+}
+.sq-owner small button {
+  font-weight: 600;
+  color: var(--blue);
+  padding: 4px 6px;
+}
+.sq-rail .sq-responsible {
+  font-weight: 500;
+  font-size: 11px;
+}
 .sq-variables {
   gap: 6px;
   margin-top: 12px;
@@ -359,6 +410,7 @@
     width: 38px;
     min-height: 38px;
   }
+  .sq-owner select,
   .sq-delay input,
   .sq-field input,
   .sq-field textarea {

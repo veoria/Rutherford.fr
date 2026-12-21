@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import { socialContent } from './marketing';
+import { ownerTasks, previewTasks, teamTasks } from './acquisition';
+import { ownerIdeas, previewIdeas, teamIdeas } from './ideas';
 
 export const areas = z.enum(['sales', 'contacts', 'orders', 'technical', 'marketing']);
 export const brands = z.enum(['R', 'V']);
@@ -19,6 +21,8 @@ const companySettings = { R: grant, V: grant.refine((g) => !g.permissions.includ
 const revision = z.number().int().min(0).max(999999999);
 const subject = { id: z.uuid(), revision };
 export const adminRequest = z.discriminatedUnion('action', [
+  ...ownerTasks,
+  ...ownerIdeas,
   z.strictObject({ action: z.literal('list') }),
   z.strictObject({ action: z.literal('save'), ...subject, email: z.string().max(320), ...companySettings }),
   z.strictObject({ action: z.literal('revoke'), ...subject }),
@@ -53,6 +57,8 @@ const selected = { brand: brands, revision: previewSubject.revision };
 const overview = z.strictObject({ action: z.literal('overview'), ...selected });
 const daily = z.strictObject({ action: z.literal('day'), ...selected });
 export const previewRequest = z.discriminatedUnion('action', [
+  previewTasks,
+  previewIdeas,
   z.strictObject({ action: z.literal('me'), ...previewSubject }),
   workspace.extend(previewSubject),
   overview.extend(previewSubject),
@@ -60,6 +66,8 @@ export const previewRequest = z.discriminatedUnion('action', [
 ]);
 export const previewRights = teamRights.extend({ email: z.string().min(1).max(320) });
 export const teamRequest = z.discriminatedUnion('action', [
+  ...teamTasks,
+  ...teamIdeas,
   z.strictObject({ action: z.literal('me') }),
   teamSearch.extend({ action: z.literal('search') }),
   workspace,

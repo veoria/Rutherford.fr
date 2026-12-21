@@ -312,6 +312,48 @@
 .cp-note .cp-actions {
   margin-top: 10px;
 }
+.cp-owners {
+  margin: 12px 0;
+  padding: 0;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: white;
+  color: var(--ink);
+  overflow: hidden;
+}
+.cp-owners li {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 24px minmax(150px, 23%) minmax(0, 1fr);
+  gap: 4px 12px;
+  padding: 12px;
+  overflow-wrap: anywhere;
+}
+.cp-owners li + li {
+  border-top: 1px solid var(--line);
+}
+.cp-owners li > span:first-child {
+  border-radius: 7px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 630;
+  text-align: center;
+  line-height: 24px;
+  background: var(--bg);
+}
+.cp-owners .cp-chip {
+  justify-self: start;
+}
+.cp-owner {
+  background: #f1f5ff;
+  color: #2343ae;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+}
+.cp-owners small,
+.cp-owner small {
+  display: block;
+}
 .cp-queue {
   display: grid;
   grid-template-columns: minmax(190px, 32%) minmax(0, 1fr);
@@ -379,6 +421,13 @@
   }
 }
 @media (max-width: 720px) {
+  .cp-owners li {
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 4px 8px;
+  }
+  .cp-owners li > div {
+    grid-column: 2;
+  }
   .cp-queue,
   .cp-name {
     grid-template-columns: minmax(0, 1fr);

@@ -6,6 +6,7 @@ import { available, companyData, collectPages, navigation } from './team-model.m
 import { previewTarget, previewCommand } from './team-preview.mjs';
 import { TeamMarketing } from './team-marketing';
 import { TeamDay } from './day';
+import { Ideas } from './ideas';
 import { Dashboard, TeamRecords, TeamSheet } from './team-views';
 import './team-workspace.css';
 
@@ -260,13 +261,15 @@ function Workspace({ me, lock }) {
         navigation={(nav) => (
           <>
             <h4>Commercial</h4>
-            {pages.filter((k) => !['val', 'press', 'support'].includes(k)).map(nav)}
+            {pages.filter((k) => !['val', 'press', 'support', 'ideas'].includes(k)).map(nav)}
             {pages.includes('val') && (
               <>
                 <h4>Technique</h4>
                 {['val', 'press', 'support'].map(nav)}
               </>
             )}
+            <h4>Équipe</h4>
+            {nav('ideas')}
             {chat && (
               <>
                 <h4>Connexions</h4>
@@ -314,13 +317,22 @@ function Company({ account, lock, stack, close, back }) {
   const [syncError, warn] = useState(false);
   const controller = useRef(null);
   const areas = available(me, b);
+  const requestIdeas = useCallback(async (payload, signal) => {
+    if (!['ideas', 'suggest'].includes(payload.action)) throw 403;
+    try {
+      return await call({ ...payload, brand: b, revision: me.revision }, signal);
+    } catch (code) {
+      if (!signal?.aborted && [401, 403].includes(code)) lock(code);
+      throw code;
+    }
+  }, [b, me.revision]);
   const requestDay = useCallback(
     async (payload, signal) => {
-      if (payload.brand !== b || !['day', 'dayStatus'].includes(payload.action)) throw 403;
+      if (payload.brand !== b || !['day', 'dayStatus', 'acquisition', 'acquisitionStatus'].includes(payload.action)) throw 403;
       try {
         return await call({ ...payload, revision: me.revision }, signal);
       } catch (code) {
-        if (!signal.aborted && [401, 403, 409].includes(code)) lock(code);
+        if (!signal.aborted && ([401, 403].includes(code) || (code === 409 && payload.action !== 'acquisitionStatus'))) lock(code);
         throw code;
       }
     },
@@ -437,9 +449,12 @@ function Company({ account, lock, stack, close, back }) {
   const { Board, OrgView } = model;
   return (
     <>
-      {page === 'day' ? (
+      {page === 'ideas' ? (
+        <Ideas brand={b} {...{ preview, dirtyRef }} request={requestIdeas} />
+      ) : page === 'day' ? (
         <TeamDay
           brand={b}
+          canProspect={areas.includes('contacts')}
           {...{ requestDay, preview }}
           openDeal={(id) => {
             const d = model.byId.get(id);
