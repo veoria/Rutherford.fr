@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ViewSwitch } from '../components/reseller-print';
 import { PressSketch } from '../components/reseller-press';
@@ -19,10 +19,16 @@ import { Networks, OrgRoles } from './networks';
 import { Campaigns } from './campaigns';
 import { Marketing } from './marketing';
 import { TeamPermissions } from './team-permissions';
+import { Ideas } from './ideas';
+import { ownerRequest } from './owner-request';
 import { Contacts, OrgContacts } from './contacts';
 import { ctx, useApp, brands, stages, status, qual, titles, I, fmt, money, sum, date, norm, hit, fr, newest, Avatar, B, Select, Empty, Badge, Field, Pager, Head, Pairs, SheetFrame, CrmFrame, createViews } from './workspace';
 const node = document.getElementById('root');
 const root = createRoot(node);
+function OwnerIdeas({ brand, dirtyRef }) {
+  const request = useCallback((payload, signal) => ownerRequest({ ...payload, brand }, signal), [brand]);
+  return <Ideas admin {...{ brand, request, dirtyRef }} />;
+}
 const socialPlatforms = [
   ['linkedin', 'LinkedIn', 'https://www.linkedin.com'],
   ['instagram', 'Instagram', 'https://www.instagram.com'],
@@ -867,7 +873,7 @@ function render(DATA) {
       }
     }
     function go(k, orgId = null, filters = null) {
-      if (['archives','sales','resellers','traces','marketing','permissions'].includes(k) && !archivesAllowed) return false;
+      if (['archives','sales','resellers','traces','marketing','permissions','ideas'].includes(k) && !archivesAllowed) return false;
       if (
         draftDirty.current &&
         currentPage.current !== k &&
@@ -883,7 +889,7 @@ function render(DATA) {
       } else if (k === 'traces') {
         history.replaceState(null, '', '#traces');
         Bs('R');
-      } else if (k === 'marketing' || k === 'permissions' || /^#(revendeur-|resellers$|traces$|marketing$|permissions$)/.test(location.hash)) {
+      } else if (['marketing','permissions','ideas','day','campaigns'].includes(k) || /^#(revendeur-|resellers$|traces$|marketing$|permissions$|ideas$|day$|campaigns$)/.test(location.hash)) {
         history.replaceState(null, '', '#' + k);
       }
       if (['sales','networks'].includes(k)) enterNetwork((n) => n + 1);
@@ -994,7 +1000,7 @@ function render(DATA) {
             <h4>Qualité des données</h4>
             {archivesAllowed && b !== 'V' && nav('traces')}
             {nav('audit')}
-            {archivesAllowed && <><h4>Administration</h4>{nav('permissions')}</>}
+            {archivesAllowed && <><h4>Équipe</h4>{nav('ideas')}{nav('permissions')}</>}
           </>}
           sideFooter={
             <button onClick={() => open({ infoPage: true })}>
@@ -1011,6 +1017,7 @@ function render(DATA) {
             ) : page === 'day' ? (
               <Day
                 brand={b}
+                showCampaigns={() => go('campaigns')}
                 openDeal={openDeal}
                 version={networkVersion}
                 openContacts={(scope, filters) => showContacts(scope, null, filters)}
@@ -1033,6 +1040,18 @@ function render(DATA) {
                 showContacts={(brand, filters) => showContacts(brand, null, filters)}
                 tools={{ Field, Select, Pager, Badge, B, I, hasOrg:(id) => orgs[id]?.bs.includes("R") }}
               />
+            ) : page === 'ideas' && archivesAllowed ? (
+              b === 'A' ? (
+                <section className="panel cp-box">
+                  <h1>Boîte à idées</h1>
+                  <p>Choisis la société dont tu veux consulter les demandes.</p>
+                  <div className="cp-actions">
+                    {scopes.map((k) => <button key={k} className="secondary" onClick={() => brand(k)}>{brands[k]}</button>)}
+                  </div>
+                </section>
+              ) : (
+                <OwnerIdeas key={b} brand={b} dirtyRef={draftDirty} />
+              )
             ) : page === 'permissions' && archivesAllowed ? (
               <TeamPermissions dirtyRef={draftDirty} initialMember={previewMember} />
             ) : page === 'marketing' && archivesAllowed ? (

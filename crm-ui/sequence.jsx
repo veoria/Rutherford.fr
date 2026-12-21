@@ -1,6 +1,9 @@
 import { useRef, useState } from 'react';
 import { Icon } from '../components/reseller-print';
+import { personalize } from '../lib/crm/personalize';
 import './sequence.css';
+
+export { personalize };
 
 const channels = {
   email: ['E-mail', 'E-mail', 'M3 5h18v14H3z M3 6l9 7 9-7'],
@@ -43,23 +46,9 @@ const subjectLimit = 160;
 const bodyLimit = (channel) => (channel === 'invite' ? 200 : 3000);
 const days = (value) => Math.min(90, Math.max(0, Math.trunc(Number(value) || 0)));
 const dayLabel = (value) => value + (value > 1 ? ' jours' : ' jour');
-
-// Always use the actual first name, never a guess based on a display name.
-export function personalize(text, person, brand) {
-  const values = {
-    prenom: person?.firstName,
-    nom: person?.name,
-    organisation: person?.orgName,
-    pays: person?.country,
-    revendeur: person?.reseller,
-    distributeur: person?.distributor,
-    societe: brands[brand],
-  };
-  return String(text ?? '').replace(/\{\{(\w+)\}\}/g, (token, key) => {
-    const value = Object.hasOwn(values, key) ? values[key] : undefined;
-    return typeof value === 'string' && value.trim() ? value.trim() : token;
-  });
-}
+export const linkedInStep = (step) => ['invite', 'linkedin'].includes(step.channel);
+export const sharedField = (step) =>
+  linkedInStep(step) ? 'le profil LinkedIn' : step.channel === 'email' ? 'l’adresse e-mail' : 'le numéro de téléphone';
 
 function SymbolIcon({ name }) {
   const path = name === 'remove' ? 'M3 6h18M9 6V3h6v3m4 0-1 15H6L5 6m5 4v7m4-7v7' : channels[name][2];
@@ -144,7 +133,59 @@ function Preview({ step, sample, brand }) {
   );
 }
 
-function Editor({ step, index, update, readOnly }) {
+function Owner({ step, team, update, readOnly, applyLinkedIn }) {
+  const { assignee } = step;
+  const unavailable = assignee && !team.canAssign(assignee);
+  return (
+    <div className="sq-owner">
+      {readOnly ? (
+        <strong>Responsable · {team.label(assignee)}</strong>
+      ) : (
+        <>
+          <label className="sq-field">
+            <span>Responsable</span>
+            <select
+              aria-label="Responsable"
+              value={assignee || ''}
+              onChange={(e) => update({ assignee: e.target.value || undefined })}
+            >
+              <option value="">Moi (admin)</option>
+              {unavailable && <option disabled value={assignee}>{team.label(assignee)}</option>}
+              {team.members.map(({ id, email }) => (
+                <option key={id} value={id}>{email}</option>
+              ))}
+            </select>
+          </label>
+          <small>
+            {team.loading
+              ? 'Vérification des droits…'
+              : team.failed
+                ? 'Liste des responsables indisponible.'
+                : unavailable
+                  ? 'Les droits ont changé. Choisis un autre responsable pour cette étape.'
+                  : assignee
+                    ? 'À l’échéance, le responsable verra le texte et ' + sharedField(step) + ' dans « Ma journée ».'
+                    : 'À l’échéance, cette action apparaîtra dans ta journée.'}
+            {!team.loading && !team.failed && !team.members.length && (
+              <> Pour déléguer, active « Suivi commercial » et « Contacts » pour cette société sur un compte avec double authentification.</>
+            )}
+            {!team.loading && (team.failed || unavailable || !team.members.length) && (
+              <button type="button" onClick={team.reload}>Actualiser les droits</button>
+            )}
+          </small>
+          {applyLinkedIn && !unavailable && (
+            <div className="sq-prompt">
+              Garde le même compte pour l’invitation et les messages LinkedIn.
+              <button type="button" onClick={applyLinkedIn}>Appliquer aux étapes LinkedIn</button>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+function Editor({ step, index, update, readOnly, team, applyLinkedIn }) {
   const subject = useRef(null);
   const body = useRef(null);
   const last = useRef('body');
@@ -161,7 +202,7 @@ function Editor({ step, index, update, readOnly }) {
     setNotice('');
     if (step.body.length > bodyLimit(channel)) {
       setNotice('Réduis le texte à 200 caractères pour en faire une invitation LinkedIn.');
-    } else if (email && step.subject.trim()) {
+    } else if ((email && step.subject.trim()) || step.assignee) {
       setPending(channel);
     } else edit({ channel, subject: '' });
   }
@@ -239,8 +280,10 @@ function Editor({ step, index, update, readOnly }) {
       </div>
       {pending && (
         <div className="sq-prompt">
-          Passer au canal « {channels[pending][0]} » supprimera l’objet de cet e-mail.
-          <button type="button" onClick={() => edit({ channel: pending, subject: '' })}>
+          Passer au canal « {channels[pending][0]} » ?
+          {email && step.subject.trim() && ' L’objet de l’e-mail sera supprimé.'}
+          {step.assignee && ' Tu redeviendras responsable de cette étape.'}
+          <button type="button" onClick={() => edit({ channel: pending, subject: '', assignee: undefined })}>
             Changer de canal
           </button>
           <button type="button" onClick={() => setPending(null)}>
@@ -248,6 +291,7 @@ function Editor({ step, index, update, readOnly }) {
           </button>
         </div>
       )}
+      <Owner {...{ step, team, readOnly, applyLinkedIn }} update={edit} />
       {email && (
         <label className="sq-field">
           <span>
@@ -295,7 +339,7 @@ function Editor({ step, index, update, readOnly }) {
   );
 }
 
-export function Sequence({ steps, onChange, sample, brand, readOnly = false }) {
+export function Sequence({ steps, onChange, sample, brand, team, readOnly = false }) {
   const [selected, setSelected] = useState(0);
   const [deleting, setDeleting] = useState(false);
   const index = Math.min(selected, Math.max(steps.length - 1, 0));
@@ -309,7 +353,11 @@ export function Sequence({ steps, onChange, sample, brand, readOnly = false }) {
   function commit(next, i) {
     if (readOnly || !next.length || next.length > maxSteps) return;
     select(i);
-    onChange(next.map((item, j) => ({ ...item, delay: j ? days(item.delay) : 0 })));
+    onChange(next.map(({ assignee, ...item }, j) => ({
+      ...item,
+      delay: j ? days(item.delay) : 0,
+      ...(assignee ? { assignee } : {}),
+    })));
   }
   function add() {
     commit([...steps, { channel: 'email', delay: 0, subject: '', body: '' }], steps.length);
@@ -328,6 +376,9 @@ export function Sequence({ steps, onChange, sample, brand, readOnly = false }) {
       steps.map((item, i) => (i === index ? { ...item, ...changes } : item)),
       index,
     );
+  }
+  function applyLinkedIn() {
+    commit(steps.map((s) => linkedInStep(s) ? { ...s, assignee: step.assignee } : s), index);
   }
   function remove() {
     if (!deleting && (step.subject.trim() || step.body.trim())) {
@@ -353,7 +404,7 @@ export function Sequence({ steps, onChange, sample, brand, readOnly = false }) {
         )}
       </div>
       <div className="sq-rail" role="group" aria-label="Étapes de la séquence">
-        {steps.map(({ channel }, i) => (
+        {steps.map(({ channel, assignee }, i) => (
           <button
             type="button"
             key={i}
@@ -370,6 +421,7 @@ export function Sequence({ steps, onChange, sample, brand, readOnly = false }) {
                 {i + 1} · J{schedule[i] || 0}
               </small>
               {channels[channel][1]}
+              {assignee && <small className="sq-responsible">{team.label(assignee).split('@')[0]}</small>}
             </span>
           </button>
         ))}
@@ -430,6 +482,8 @@ export function Sequence({ steps, onChange, sample, brand, readOnly = false }) {
               update={update}
               index={index}
               readOnly={readOnly}
+              team={team}
+              applyLinkedIn={team.mixedLinkedIn && linkedInStep(step) ? applyLinkedIn : null}
             />
             <Preview step={step} sample={sample} brand={brand} />
           </div>

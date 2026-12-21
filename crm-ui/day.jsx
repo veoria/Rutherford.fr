@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { Icon } from '../components/reseller-print';
+import { Icon, ViewSwitch } from '../components/reseller-print';
+import { PersonalTasks } from './personal-tasks';
+import { ownerRequest } from './owner-request';
 import './day.css';
 
 const brands = { R: 'Rutherford', V: 'VEORIA' };
@@ -322,7 +324,27 @@ function Action({ item, expanded, toggle, agents, extras, openDeal, update, busy
   );
 }
 
-function DayView({ brand, version, openDeal, agents, request, preview, intro, footer, extras }) {
+function DayView({ tasks, brand, preview, showCampaigns, canProspect = true, ...props }) {
+  const [tab, select] = useState(0);
+  return (
+    <div className="day-root">
+      <section className="day-cover" aria-label="Résumé du jour">
+        <div className="day-inks" aria-hidden="true"><i /><i /><i /></div>
+        <div className="day-intro">
+          <div className="day-date">{dateFormat.format(new Date())}</div>
+          <h1>Ma journée</h1>
+          <p>{tab ? props.intro : 'Les étapes de campagne qui attendent ton intervention.'}</p>
+        </div>
+        <ViewSwitch labels={['Mes actions', 'Suggestions']} active={tab} onChange={select} />
+      </section>
+      {tab ? <Suggestions {...{ brand, preview, ...props }} /> : (
+        <PersonalTasks {...{ brand, preview, showCampaigns, canProspect }} request={tasks} />
+      )}
+    </div>
+  );
+}
+
+function Suggestions({ brand, version, openDeal, agents, request, preview, footer, extras }) {
   const [agent, setAgent] = useState('all');
   const [status, setStatus] = useState('open');
   const [expanded, setExpanded] = useState('');
@@ -335,8 +357,6 @@ function DayView({ brand, version, openDeal, agents, request, preview, intro, fo
     .sort((a, b) => a.priority - b.priority);
   const subset = items.filter((item) => item.status === status);
   const filtered = agent === 'all' ? subset : subset.filter((item) => item.agent === agent);
-  const today = results.find((r) => r.data?.day)?.data.day;
-  const date = today ? new Date(today + 'T12:00:00Z') : new Date();
   const available = results.some((r) => r.data);
   function filter(set, value) {
     set(value);
@@ -344,18 +364,8 @@ function DayView({ brand, version, openDeal, agents, request, preview, intro, fo
     setExpanded('');
   }
   return (
-    <div className="day-root">
-      <section className="day-cover" aria-label="Résumé du jour">
-        <div className="day-inks" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </div>
-        <div className="day-intro">
-          <div className="day-date">{Number.isFinite(date.getTime()) && dateFormat.format(date)}</div>
-          <h1>Ma journée</h1>
-          <p>{intro}</p>
-        </div>
+    <div className="day-suggestions">
+      <section aria-label="Suggestions de suivi">
         <div className="day-status" role="group" aria-label="Statut des actions">
           {Object.entries(statuses).map(([key, title]) => (
             <button
@@ -485,7 +495,7 @@ function DayView({ brand, version, openDeal, agents, request, preview, intro, fo
 
 // These controller functions and admin-only elements are tree-shaken out of
 // the team bundle. Both entries share the same list, controls and cards.
-export function Day({ brand, version, openDeal, openContacts, openCampaign }) {
+export function Day({ brand, version, openDeal, openContacts, openCampaign, showCampaigns }) {
   function extras(item, draft, edit) {
     const { brand, filters } = item;
     const hasFilters = filters && Object.values(filters).some(Boolean);
@@ -516,8 +526,10 @@ export function Day({ brand, version, openDeal, openContacts, openCampaign }) {
       key={brand}
       {...{ brand, version, openDeal, extras }}
       request={adminRequest}
+      tasks={ownerRequest}
+      showCampaigns={showCampaigns}
       agents={{ ...teamAgents, campaigns: 'Campagnes' }}
-      intro="Tes priorités commerciales, les partenaires à vérifier et les brouillons à relire."
+      intro="Pistes commerciales, partenaires à vérifier et brouillons proposés par le CRM."
       footer={
         <>
           <small>Les statuts suivent tes actions dans le CRM. Aucune modification dans Pipedrive.</small>
@@ -530,7 +542,7 @@ export function Day({ brand, version, openDeal, openContacts, openCampaign }) {
   );
 }
 
-export function TeamDay({ brand, openDeal, requestDay, preview = false }) {
+export function TeamDay({ brand, openDeal, requestDay, canProspect, preview = false }) {
   const request = useCallback(
     async (b, controller, item, state) => {
       if (b !== brand || (b !== 'R' && b !== 'V')) throw 403;
@@ -554,7 +566,9 @@ export function TeamDay({ brand, openDeal, requestDay, preview = false }) {
       key={brand + (preview ? '-preview' : '')}
       {...{ brand, request, openDeal, preview }}
       agents={teamAgents}
-      intro="Les affaires à suivre et les partenaires à vérifier pour cette société."
+      tasks={requestDay}
+      canProspect={canProspect}
+      intro="Pistes de suivi proposées pour cette société. Le classement reste personnel."
       footer={
         <small>
           {preview

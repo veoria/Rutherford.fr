@@ -86,6 +86,7 @@ export function campaignRequest(raw: unknown) {
     )
       return null;
     const steps = [];
+    const linkedinOwners = new Set<string>();
     for (const step of raw.steps) {
       if (!record(step)) return null;
       const { channel, delay, body, subject } = step;
@@ -102,7 +103,16 @@ export function campaignRequest(raw: unknown) {
         /[\r\n]/.test(subject)
       )
         return null;
-      steps.push({ channel, delay, subject: channel === 'email' ? subject.trim() : '', body: body.trim() });
+      if (step.assignee !== undefined && (typeof step.assignee !== 'string' || !uuid.test(step.assignee))) return null;
+      const assignee = step.assignee?.toLowerCase();
+      if (channel === 'invite' || channel === 'linkedin') {
+        linkedinOwners.add(assignee ?? 'admin');
+        if (linkedinOwners.size > 1) return null;
+      }
+      steps.push({
+        channel, delay, subject: channel === 'email' ? subject.trim() : '', body: body.trim(),
+        ...(assignee ? { assignee } : {}),
+      });
     }
     out.steps = steps;
     out.name = raw.name.trim();

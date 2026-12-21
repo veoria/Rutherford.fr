@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Sequence, personalize } from './sequence';
+import { Sequence, personalize, linkedInStep, sharedField } from './sequence';
 import { DealNumber, dealRoleChoices, partyOptions } from './contacts';
 import './campaigns.css';
 
@@ -14,7 +14,8 @@ const states = { active: 'En suivi', paused: 'En pause', draft: 'Brouillon', arc
 const statuses = { pending: 'À faire', completed: 'Terminée', replied: 'Réponse reçue', stopped: 'Arrêtée' };
 const errors = {
   conflict: 'La campagne a changé. Recharge-la avant de continuer.',
-  invalid: 'Vérifie le nom, les étapes et les délais.',
+  assignee: 'Les droits d’un responsable ont changé. Vérifie les étapes concernées avant de continuer.',
+  invalid: 'Vérifie le nom, les étapes, les responsables et les délais.',
   empty: 'Aucun contact éligible dans cette sélection.',
   refresh: 'La liste a changé. Vérifie le nouvel aperçu.',
   incomplete: 'Complète les textes et les objets des e-mails.',
@@ -173,6 +174,47 @@ function useQuery(args, path, version = 0) {
   }, [key, path, version]);
   return result?.key === key && result.version === version ? result : {};
 }
+function useStepTeam(brand, steps, version, editing = false) {
+  const [tick, reload] = useState(0);
+  const needed = editing || steps.some((s) => s.assignee);
+  const { data, error } = useQuery(needed ? { action: 'list' } : null, 'team', [brand, version, tick].join('/'));
+  const loading = needed && !error && !data;
+  const failed = needed && !loading && !Array.isArray(data?.members);
+  const members = (needed && !loading && !failed ? data.members : []).filter((m) => {
+    const rights = m?.[brand]?.permissions;
+    return (
+      m?.eligible && m.confirmed && m.mfa && m.revision > 0 &&
+      Array.isArray(rights) && rights.includes('sales') && rights.includes('contacts')
+    );
+  });
+  const canAssign = (id) => !id || members.some((m) => m.id === id);
+  const label = (id) => {
+    if (!id) return 'Moi (admin)';
+    if (loading) return 'Vérification en cours…';
+    return members.find((m) => m.id === id)?.email || 'Responsable indisponible';
+  };
+  const unavailable = steps.flatMap((s, i) => (canAssign(s.assignee) ? [] : [i + 1]));
+  const mixedLinkedIn = new Set(steps.filter(linkedInStep).map((s) => s.assignee)).size > 1;
+  return { members, loading, failed, canAssign, label, unavailable, mixedLinkedIn, reload: () => reload((n) => n + 1) };
+}
+
+function Responsibilities({ steps, team }) {
+  return (
+    <ol className="cp-owners" aria-label="Responsables des étapes">
+      {steps.map((step, index) => (
+        <li key={index}>
+          <span>{index + 1}</span>
+          <Chip channel={step.channel} />
+          <div>
+            <strong>{team.label(step.assignee)}</strong>
+            {step.assignee && <small>Voit le texte et {sharedField(step)} à l’échéance.</small>}
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 function Chip({ channel }) {
   return (
     <span className="cp-chip" data-channel={channel}>
@@ -329,6 +371,7 @@ function Target({ brand, filters, update, preview, page, setPage, index, setInde
 }
 function Plan({ model, brand, save, prepare, busy, version, dirty, mark }) {
   const { steps, filters, name } = model;
+  const team = useStepTeam(brand, steps, version, true);
   const [page, P] = useState(1),
     [index, S] = useState(0),
     [confirm, C] = useState(false);
@@ -340,12 +383,13 @@ function Plan({ model, brand, save, prepare, busy, version, dirty, mark }) {
     S(0);
   };
   const incomplete = steps.some((s) => !s.body.trim() || (s.channel === 'email' && !s.subject.trim()));
-  const withLI = steps.some((s) => s.channel === 'linkedin' || s.channel === 'invite');
+  const withLI = steps.some(linkedInStep);
   function edit(patch) {
     mark({ ...model, ...patch });
     C(false);
   }
-  const ready = model.id && !dirty && p?.fresh && p.eligible > 0 && !incomplete;
+  const canSave = !team.mixedLinkedIn && !team.unavailable.length && name.trim();
+  const ready = canSave && model.id && !dirty && p?.fresh && p.eligible > 0 && !incomplete;
   return (
     <>
       <section className="panel cp-box cp-name">
@@ -359,7 +403,7 @@ function Plan({ model, brand, save, prepare, busy, version, dirty, mark }) {
             autoComplete="off"
           />
         </label>
-        <button className="primary" disabled={busy || !name.trim()} onClick={save}>
+        <button className="primary" disabled={busy || !canSave} onClick={save}>
           Enregistrer le brouillon
         </button>
       </section>
@@ -382,9 +426,21 @@ function Plan({ model, brand, save, prepare, busy, version, dirty, mark }) {
         <Sequence
           brand={brand}
           steps={steps}
+          team={team}
           onChange={(steps) => edit({ steps })}
           sample={p?.rows[index] || null}
         />
+        {team.mixedLinkedIn && (
+          <p role="alert" className="cp-note">
+            Sélectionne le même responsable pour toutes les étapes LinkedIn afin de poursuivre la conversation avec le même compte.
+          </p>
+        )}
+        {!team.loading && team.unavailable.length > 0 && (
+          <p role="alert" className="cp-note">
+            Vérifie le responsable de chaque étape signalée avant d’enregistrer le brouillon.
+            {' '}Étapes concernées · {team.unavailable.join(', ')}
+          </p>
+        )}
         {withLI && p && p.linkedin < p.eligible && (
           <p className="cp-note">
             {quantity(p.eligible - p.linkedin, 'contact')} sans profil LinkedIn. Tu peux filtrer sur « Avec
@@ -397,12 +453,12 @@ function Plan({ model, brand, save, prepare, busy, version, dirty, mark }) {
           <div>
             <h2>Suivi manuel</h2>
             <p className="cp-muted">
-              Aucun envoi automatique. Les délais démarrent lorsque tu valides chaque action. Une réponse
-              enregistrée arrête les relances de cette personne.
+              Chaque action apparaît à son échéance dans « Ma journée » du responsable. Chaque envoi reste manuel.
+              Le délai suivant démarre une fois l’étape terminée. Une réponse enregistrée arrête les relances.
             </p>
           </div>
           <div className="cp-actions">
-            <button className="secondary" disabled={busy || !name.trim()} onClick={save}>
+            <button className="secondary" disabled={busy || !canSave} onClick={save}>
               Enregistrer
             </button>
             <button className="primary" disabled={!ready || busy} onClick={() => C(previewKey)}>
@@ -423,9 +479,16 @@ function Plan({ model, brand, save, prepare, busy, version, dirty, mark }) {
               Créer le suivi de {quantity(p.eligible, 'contact')} chez {brands[brand]} ?
             </b>
             <p>
-              La sélection et la séquence seront figées. Tu pourras mettre le suivi en pause ou dupliquer la
-              campagne.
+              La sélection, les étapes et les responsables seront figés. Tu pourras mettre le suivi en pause
+              ou dupliquer la campagne.
             </p>
+            <Responsibilities steps={steps} team={team} />
+            {steps.some((s) => s.assignee) && (
+              <p>
+                Tu autorises chaque responsable à voir le nom et l’organisation du contact, le texte et la
+                coordonnée indiquée pour son étape. Aucun envoi automatique.
+              </p>
+            )}
             <div className="cp-actions">
               <button className="secondary" onClick={() => C(false)}>
                 Annuler
@@ -473,7 +536,7 @@ function Review({ body, channel, busy, validate }) {
     </div>
   );
 }
-function Task({ row, model, operate, busy, live }) {
+function Task({ row, model, operate, busy, live, team }) {
   const [notice, setNotice] = useState('');
   const p = row.contact,
     step = model.steps[row.step],
@@ -495,7 +558,7 @@ function Task({ row, model, operate, busy, live }) {
       : null;
   const missing = channel === 'email' ? !p?.email : channel === 'call' ? !p?.phone : !profile(p);
   const invalid = /[{}]{2}/.test(subject + body) || (channel === 'invite' && body.length > 200);
-  const ready = active && live && row.valid && pending && due;
+  const ready = active && live && row.valid && pending && due && !step?.assignee;
   const copy = async (s) => {
     try {
       await navigator.clipboard.writeText(s);
@@ -517,6 +580,15 @@ function Task({ row, model, operate, busy, live }) {
               Étape {row.step + 1} · {stamp(row.due)}
             </small>
           </div>
+          <div className="cp-owner">
+            <strong>Responsable · {team.label(step.assignee)}</strong>
+            {step.assignee && model.state !== 'archived' && (
+              <small>
+                Seul le responsable valide et réalise cette action dans « Ma journée ». Tu peux enregistrer une
+                réponse, arrêter le suivi ou passer l’étape à son échéance.
+              </small>
+            )}
+          </div>
           {!live || !row.valid ? (
             <p className="cp-note">
               Contact à vérifier. Les coordonnées, les critères ou le statut ont changé, ou la synchronisation
@@ -536,11 +608,13 @@ function Task({ row, model, operate, busy, live }) {
                     <strong>{p.phone}</strong>
                   ) : (
                     <>
-                      <span>
-                        {channel === 'linkedin'
-                          ? 'Vérifie que l’invitation a été acceptée.'
-                          : 'Vérifie le profil avant de l’inviter.'}
-                      </span>
+                      {!step.assignee && (
+                        <span>
+                          {channel === 'linkedin'
+                            ? 'Vérifie que l’invitation a été acceptée.'
+                            : 'Vérifie le profil avant de l’inviter.'}
+                        </span>
+                      )}
                       {ready && (
                         <a
                           href={profile(p)}
@@ -566,7 +640,9 @@ function Task({ row, model, operate, busy, live }) {
                     <>
                       {linked && row.approved && (
                         <span className="cp-ok">
-                          Texte validé. Copie-le dans LinkedIn, puis confirme l’envoi effectué.
+                          {step.assignee
+                            ? 'Texte validé par le responsable. En attente de confirmation de l’envoi.'
+                            : 'Texte validé. Copie-le dans LinkedIn, puis confirme l’envoi effectué.'}
                         </span>
                       )}
                       {subject && <b>{subject}</b>}
@@ -639,6 +715,7 @@ function Task({ row, model, operate, busy, live }) {
               {
                 {
                   approve: 'Texte validé',
+                  later: 'Reportée à demain',
                   done: 'Réalisée',
                   replied: 'Réponse reçue',
                   stop: 'Arrêt du suivi',
@@ -654,6 +731,7 @@ function Task({ row, model, operate, busy, live }) {
 }
 function Follow({ detail: d, page, setPage, operate, busy }) {
   const { company, filters } = d.campaign;
+  const team = useStepTeam(company, d.campaign.steps, d.campaign.id);
   const { data: source } = useQuery(filters.viaParty ? { brand: company } : null, 'contacts');
   const partners = partyOptions(source?.facets?.viaParty, company === 'A', filters.viaParty);
   const [chosen, select] = useState(null);
@@ -672,6 +750,12 @@ function Follow({ detail: d, page, setPage, operate, busy }) {
           ]}
         />
         <p className="cp-muted">Suivi manuel · Heures de Paris. Vérifie les réponses avant toute relance.</p>
+        {!team.loading && team.unavailable.length > 0 && (
+          <div className="cp-note" role="alert">
+            Vérifie les droits des responsables pour les étapes {team.unavailable.join(', ')}.
+            <button className="all" type="button" onClick={team.reload}>Actualiser les droits</button>
+          </div>
+        )}
       </section>
       <section className="panel cp-box">
         <div className="cp-between">
@@ -699,6 +783,7 @@ function Follow({ detail: d, page, setPage, operate, busy }) {
               row={row}
               busy={busy}
               model={d.campaign}
+              team={team}
               live={live}
               operate={operate}
             />
@@ -711,6 +796,7 @@ function Follow({ detail: d, page, setPage, operate, busy }) {
           <Sequence
             brand={d.campaign.company}
             steps={d.campaign.steps}
+            team={team}
             sample={row?.valid ? row.contact : null}
             readOnly
           />
@@ -752,8 +838,10 @@ export function Campaigns({ b, seed, chooseBrand, dirtyRef }) {
       filters:
         filters ||
         (base?.steps?.every((s) => ['invite', 'linkedin'].includes(s.channel)) ? { hasLinkedin: '1' } : {}),
-      steps: base?.steps || [{ ...emptyStep }],
+      steps: base?.steps?.map(({ assignee, ...step }) => step) || [{ ...emptyStep }],
     });
+    if (copy && base.steps.some((s) => s.assignee))
+      N('Tu es responsable de toutes les étapes de cette copie. Tu peux les déléguer dans la séquence.');
     E('');
     D(null);
     P(1);
@@ -828,7 +916,7 @@ export function Campaigns({ b, seed, chooseBrand, dirtyRef }) {
       if ((action === 'get' && !quiet) || action === 'prepare') window.scrollTo(0, 0);
     } catch (e) {
       E(errors[e.message] || errors.service);
-      if (e.message === 'refresh') V((v) => v + 1);
+      if (['refresh', 'assignee'].includes(e.message)) V((v) => v + 1);
     } finally {
       B(false);
       lock.current = false;

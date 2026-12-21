@@ -33,7 +33,14 @@ const draft = {
   steps: [step],
 };
 assert.deepEqual(parse(draft), draft);
+const invite = { ...step, assignee: id };
+const chain = { ...draft, steps: [invite, { ...invite, channel: 'linkedin', delay: 2 }] };
+assert.deepEqual(parse(chain), chain);
 for (const patch of [
+  { steps: [invite, { ...step, channel: 'linkedin' }] },
+  { steps: [invite, { ...step, channel: 'linkedin', assignee: '11111111-2222-4333-8444-555555555555' }] },
+  { steps: [{ ...step, assignee: 'unknown' }] },
+  { steps: [{ ...step, assignee: null }] },
   { filters: { brand: 'V' } },
   { filters: { assignment: 'unassigned' } },
   { filters: { hasLinkedin: 'x' } },

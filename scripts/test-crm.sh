@@ -49,6 +49,10 @@ alter table public.console_validations add column company text, add column count
 \i supabase/migrations/20261221010000_crm_workspace.sql
 \i supabase/migrations/20261221011000_crm_team_preview.sql
 \i supabase/migrations/20261221012000_crm_team_dashboard.sql
+\i supabase/migrations/20261221013000_crm_acquisition_tasks.sql
+\i supabase/migrations/20261221014000_crm_ideas.sql
+\i scripts/check-acquisition.sql
+\i scripts/check-ideas.sql
 \i scripts/check-team.sql
 \i scripts/check-team-data.sql
 \i scripts/check-workspace.sql

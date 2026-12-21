@@ -12,10 +12,10 @@ for (const fragment of ['', '#bad', '#' + id, '#' + id + ':0', '#' + id + ':7?em
 assert.deepEqual(previewCommand(target, { action: 'me' }), { ...target, action: 'me' });
 assert.throws(() => previewCommand(null, { action: 'me' }));
 assert.throws(() => previewCommand(target, { action: 'workspace', revision: 8 }));
-for (const action of ['draft', 'save', 'disconnect', 'revoke', 'search', 'dayStatus']) {
+for (const action of ['draft', 'save', 'disconnect', 'revoke', 'search', 'dayStatus', 'acquisitionStatus', 'suggest', 'decide']) {
   assert.throws(() => previewCommand(target, { action }));
 }
-for (const action of ['day', 'overview']) {
+for (const action of ['day', 'overview', 'acquisition', 'ideas']) {
   const cmd = { action, revision: 7, brand: 'R' };
   assert.deepEqual(previewCommand(target, cmd), { ...cmd, id });
   assert.throws(() => previewCommand(target, { ...cmd, revision: 6 }));
@@ -24,7 +24,7 @@ const grants = {
   R: { permissions: ['sales', 'technical', 'drafts'] },
   V: { permissions: ['contacts', 'technical'] },
 };
-assert.deepEqual(navigation(available(grants, 'V')), ['home', 'org', 'contacts']);
+assert.deepEqual(navigation(available(grants, 'V')), ['home', 'org', 'contacts', 'ideas']);
 assert.deepEqual(navigation(available(grants, 'R')), [
   'day',
   'home',
@@ -33,10 +33,11 @@ assert.deepEqual(navigation(available(grants, 'R')), [
   'val',
   'press',
   'support',
+  'ideas',
 ]);
-assert.deepEqual(navigation(['sales'], true), ['day', 'home', 'pipeline', 'org', 'shared']);
-assert.deepEqual(navigation(['marketing', 'drafts']), ['home', 'marketing']);
-assert.deepEqual(navigation(['orders']), ['home', 'org', 'orders']);
+assert.deepEqual(navigation(['sales'], true), ['day', 'home', 'pipeline', 'org', 'shared', 'ideas']);
+assert.deepEqual(navigation(['marketing', 'drafts']), ['home', 'marketing', 'ideas']);
+assert.deepEqual(navigation(['orders']), ['home', 'org', 'orders', 'ideas']);
 const helpers = {
   fr: (v) => v,
   norm: (v) => v.toLowerCase(),

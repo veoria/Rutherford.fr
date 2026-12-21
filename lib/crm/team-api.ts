@@ -4,6 +4,8 @@ import { enabled } from '../mcp/config';
 import { createSupabaseAdminClient } from '../supabase/server';
 import { crmArgs, deny, hosted, privateHeaders } from './access';
 import { dashboardResponse } from './team-dashboard';
+import { acquisitionPage } from './acquisition';
+import { ideasPage } from './ideas';
 import {
   adminRequest,
   previewRequest,
@@ -36,13 +38,16 @@ export async function teamApi(req: Request, kind: 'admin' | 'staff' | 'preview')
     if (!parsed.success) return deny(400);
     const cmd = parsed.data;
     const dashboard = cmd.action === 'day' || cmd.action === 'overview' || cmd.action === 'dayStatus';
-    const rpc = dashboard
-      ? 'team_crm_dashboard'
-      : {
-          preview: 'admin_crm_preview',
-          admin: 'admin_crm_team',
-          staff: cmd.action === 'workspace' ? 'team_crm_workspace' : 'team_crm_web',
-        }[kind];
+    const acquisition = cmd.action === 'acquisition' || cmd.action === 'acquisitionStatus';
+    const ideas = cmd.action === 'ideas' || cmd.action === 'suggest' || cmd.action === 'decide';
+    let rpc = {
+      preview: 'admin_crm_preview',
+      admin: 'admin_crm_team',
+      staff: cmd.action === 'workspace' ? 'team_crm_workspace' : 'team_crm_web',
+    }[kind];
+    if (ideas) rpc = 'team_crm_ideas';
+    else if (acquisition) rpc = 'team_crm_acquisition';
+    else if (dashboard) rpc = 'team_crm_dashboard';
     const { data, error } = await createSupabaseAdminClient().rpc(rpc, {
       ...crmArgs(user),
       request: cmd,
@@ -51,7 +56,11 @@ export async function teamApi(req: Request, kind: 'admin' | 'staff' | 'preview')
     if (!data) return deny();
     if (data.conflict) return deny(409);
     let reply;
-    if (cmd.action === 'day' || cmd.action === 'overview') {
+    if (cmd.action === 'ideas') {
+      reply = ideasPage(cmd, data);
+    } else if (cmd.action === 'acquisition') {
+      reply = acquisitionPage(cmd, data);
+    } else if (cmd.action === 'day' || cmd.action === 'overview') {
       reply = dashboardResponse(cmd, data);
     } else if (kind === 'preview' && cmd.action === 'me' && 'revision' in cmd) {
       const member = previewRights.parse(data);

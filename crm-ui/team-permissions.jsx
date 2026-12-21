@@ -8,7 +8,7 @@ const companies = { R: 'Rutherford', V: 'VEORIA' };
 const brands = Object.keys(companies);
 const features = {
   sales: ['Suivi commercial', 'Ma journée, vue d’ensemble, pipeline et fiches des affaires et organisations, sans montants.'],
-  contacts: ['Contacts', 'Noms et organisations, sans coordonnées.'],
+  contacts: ['Contacts', 'Noms et organisations. Avec le suivi commercial, une étape attribuée donne accès à la coordonnée du canal concerné à son échéance.'],
   technical: ['Technique', 'Console Validations, parc machines et support Rutherford.'],
   orders: ['Commandes', 'Références de commandes, sans montants.'],
   marketing: ['Calendrier marketing', 'Titres, dates et état des publications.'],
@@ -33,6 +33,11 @@ const activities = {
   web: 'Consultation du CRM',
   preview: 'Aperçu par l’administrateur',
   dayStatus: 'Classement d’une action personnelle',
+  acquisition: 'Consultation des étapes attribuées',
+  acquisitionStatus: 'Suivi d’une étape de campagne',
+  ideas: 'Consultation de la boîte à idées',
+  suggest: 'Proposition déposée',
+  decide: 'Décision sur une proposition',
   mcp: 'Consultation depuis ChatGPT',
   list: 'Consultation des accès',
   draft: 'Création d’un brouillon',

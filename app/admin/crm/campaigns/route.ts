@@ -31,6 +31,8 @@ export async function POST(request: Request) {
       ...crmArgs(admin),
       request: command,
     });
+    if (error?.code === '23514' && error.message === 'Invalid campaign assignee')
+      return Response.json({ error: 'assignee' }, { headers: privateHeaders });
     if (error) return deny(503);
     if (!data) return deny(403);
     if ((await crmScopes(admin)).join('') !== scopes.join('')) return deny();
