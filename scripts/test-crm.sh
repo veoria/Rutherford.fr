@@ -35,12 +35,19 @@ create table public.console_validations(id uuid primary key,pipedrive_deal_id bi
 \i supabase/migrations/20261220011500_crm_campaigns.sql
 \i supabase/migrations/20261220013500_crm_deal_roles.sql
 \i supabase/migrations/20261220020000_crm_day.sql
+\i supabase/migrations/20261220021000_crm_agents_mcp.sql
 \i supabase/migrations/20261220110500_crm_order_notes.sql
 \i supabase/migrations/20261220173500_crm_circuit_review.sql
 \i supabase/migrations/20261220185500_crm_sales_history.sql
 \i supabase/migrations/20261220204500_crm_contact_org_exclusions.sql
 \i supabase/migrations/20261220220000_crm_press_traces.sql
 \i supabase/migrations/20261220231500_crm_marketing.sql
+alter table public.console_validations add column company text, add column country text, add column machine text,
+  add column status text, add column created_at timestamptz;
+\i supabase/migrations/20261221001000_crm_team.sql
+\i supabase/migrations/20261221002000_crm_team_tools.sql
+\i scripts/check-team.sql
+\i scripts/check-team-data.sql
 \i scripts/check-marketing.sql
 \i scripts/check-press-traces.sql
 \i scripts/check-contact-org-exclusions.sql
@@ -72,3 +79,5 @@ node --import tsx scripts/check-marketing.mjs
 node --import tsx scripts/check-buffer.mjs
 node scripts/check-marketing-results.mjs
 node scripts/check-marketing-route.mjs
+node --import tsx scripts/check-team-mcp.mjs
+node scripts/check-team-api.mjs

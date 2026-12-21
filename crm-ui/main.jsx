@@ -17,6 +17,7 @@ import './press-history-detail.css';
 import { Networks, OrgRoles } from './networks';
 import { Campaigns } from './campaigns';
 import { Marketing } from './marketing';
+import { TeamPermissions } from './team-permissions';
 import { Contacts, OrgContacts } from './contacts';
 const node = document.getElementById('root');
 const root = createRoot(node);
@@ -165,6 +166,7 @@ function render(DATA) {
     resellers: 'Revendeurs',
     campaigns: 'Campagnes',
     marketing: 'Marketing',
+    permissions: 'Utilisateurs et droits',
     products: 'Produits',
     shared: 'Comptes communs',
     val: 'Console Validations',
@@ -174,6 +176,7 @@ function render(DATA) {
     archives: 'Archives',
   };
   const paths = {
+    permissions: 'M12 3 3 6v5c0 5 4 8 9 10 5-2 9-5 9-10V6ZM8 12l3 3 5-6',
     traces: 'M8 5h12l-3-3m3 3-3 3M16 19H4l3 3m-3-3 3-3M5 8a3 3 0 1 1 0-6 3 3 0 0 1 0 6ZM19 22a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z',
     day: 'M6 3v4M18 3v4M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M3 10h18M8 15l3 3 5-5',
     resellers: 'M3 11v9h18v-9M9 20v-6h6v6M2 8l2-5h16l2 5c0 4-5 4-5 0 0 4-5 4-5 0 0 4-5 4-5 0 0 4-5 4-5 0Z',
@@ -1920,11 +1923,11 @@ function render(DATA) {
       }
     }
     function go(k, orgId = null, filters = null) {
-      if (['archives','sales','resellers','traces','marketing'].includes(k) && !archivesAllowed) return false;
+      if (['archives','sales','resellers','traces','marketing','permissions'].includes(k) && !archivesAllowed) return false;
       if (
         draftDirty.current &&
         currentPage.current !== k &&
-        !window.confirm('Quitter sans enregistrer le brouillon ?')
+        !window.confirm('Quitter sans enregistrer les modifications ?')
       )
         return false;
       setContactStart(filters);
@@ -1935,7 +1938,7 @@ function render(DATA) {
       } else if (k === 'traces') {
         history.replaceState(null, '', '#traces');
         Bs('R');
-      } else if (k === 'marketing' || /^#(revendeur-|resellers$|traces$|marketing$)/.test(location.hash)) {
+      } else if (k === 'marketing' || k === 'permissions' || /^#(revendeur-|resellers$|traces$|marketing$|permissions$)/.test(location.hash)) {
         history.replaceState(null, '', '#' + k);
       }
       if (['sales','networks'].includes(k)) enterNetwork((n) => n + 1);
@@ -1950,7 +1953,7 @@ function render(DATA) {
       if (
         draftDirty.current &&
         k !== b &&
-        !window.confirm('Changer de société sans enregistrer le brouillon ?')
+        !window.confirm('Changer de société sans enregistrer les modifications ?')
       )
         return;
       Bs(k);
@@ -2085,6 +2088,7 @@ function render(DATA) {
             <h4>Qualité des données</h4>
             {archivesAllowed && b !== 'V' && nav('traces')}
             {nav('audit')}
+            {archivesAllowed && <><h4>Administration</h4>{nav('permissions')}</>}
           </nav>
           <div className="asidefoot">
             <button onClick={() => open({ infoPage: true })}>
@@ -2163,6 +2167,8 @@ function render(DATA) {
                 showContacts={(brand, filters) => showContacts(brand, null, filters)}
                 tools={{ Field, Select, Pager, Badge, B, I, hasOrg:(id) => orgs[id]?.bs.includes("R") }}
               />
+            ) : page === 'permissions' && archivesAllowed ? (
+              <TeamPermissions dirtyRef={draftDirty} />
             ) : page === 'marketing' && archivesAllowed ? (
               <Marketing brand={b} chooseBrand={brand} dirtyRef={draftDirty} />
             ) : page === 'campaigns' ? (

@@ -32,7 +32,7 @@ begin
   assert public.admin_crm_marketing(a,sid,make) is null;
   update auth.sessions set oauth_client_id=null;
   assert public.admin_crm_marketing(a,gen_random_uuid(),make) is null;
-  insert into public.console_validations values(cv,77,null);
+  insert into public.console_validations(id,pipedrive_deal_id,deleted_at) values(cv,77,null);
   set local role service_role;
   assert public.admin_crm_marketing(a,sid,read_r)='[]'::jsonb;
   assert public.admin_crm_marketing(a,sid,make)->>'revision'='1';

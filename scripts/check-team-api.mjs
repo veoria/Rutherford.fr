@@ -1,0 +1,207 @@
+// Run last in test-crm.sh on its disposable socket-only database. Mock the
+// session lookup and Supabase transport only. Authorization still runs in SQL.
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
+import { createRequire } from 'node:module';
+import { build } from 'esbuild';
+
+const socket = process.env.PGHOST || '';
+assert.match(socket, /^\/tmp\/rutherford-crm-test\.[a-zA-Z0-9]{8}$/);
+assert.equal(process.env.PGPORT, '55357');
+function sql(input) {
+  return execFileSync(
+    'psql',
+    ['-XAtq', '-h', socket, '-p', '55357', '-U', 'postgres', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1'],
+    {
+      env: { PATH: process.env.PATH },
+      input,
+      encoding: 'utf8',
+    }
+  ).trim();
+}
+assert.equal(sql('select count(*) from public.marketing_test_fixture'), '0');
+assert.equal(sql('select inet_server_addr() is null'), 't');
+const owner = JSON.parse(
+  sql(`select json_build_object('userId',actor,'email',email)
+    from rutherford_crm.access group by actor,email having count(*)=2`)
+);
+assert.equal(sql('select count(distinct actor) from rutherford_crm.access'), '1');
+assert.match(owner.userId, /^[0-9a-f-]{36}$/);
+const admin = { ...owner, ok: true, sessionId: randomUUID(), canManage: true };
+const staff = {
+  ok: true,
+  userId: randomUUID(),
+  email: 'web-fixture@veoria.fr',
+  sessionId: randomUUID(),
+  canManage: false,
+};
+sql(`insert into auth.users(id,email,email_confirmed_at) values ('${staff.userId}','${staff.email}',now());
+  insert into public.profiles values ('${staff.userId}','team',false);`);
+for (const person of [admin, staff]) {
+  const factor = randomUUID();
+  sql(`insert into auth.mfa_factors values ('${factor}','${person.userId}','verified');
+    insert into auth.sessions values ('${person.sessionId}','${person.userId}','${factor}','aal2',null,null);`);
+}
+
+// Use an in-memory bundle so no handlers or test records are written to disk.
+const bundle = await build({
+  stdin: {
+    resolveDir: process.cwd(),
+    contents: `
+    export {POST as admin} from './app/admin/crm/team/route.ts';
+    export {POST as staff} from './app/account/crm/data/route.ts';
+    export {GET as page} from './app/account/crm/route.ts';
+    export {GET as privatePage} from './app/admin/crm/route.ts';`,
+  },
+  platform: 'node',
+  bundle: true,
+  format: 'cjs',
+  write: false,
+  plugins: [
+    {
+      name: 'fixture',
+      setup(b) {
+        b.onResolve({ filter: /\/(?:admin-access|supabase\/server)$/ }, (args) => ({
+          path: args.path,
+          namespace: 'mock',
+        }));
+        b.onLoad({ filter: /.*/, namespace: 'mock' }, () => ({
+          contents:
+            'export const getAdminAccess=()=>globalThis.identity;export const createSupabaseAdminClient=()=>globalThis.mockDB;',
+        }));
+      },
+    },
+  ],
+});
+process.env.VERCEL_ENV = 'production';
+process.env.RUTHERFORD_MCP_ENABLED = 'true';
+globalThis.fetch = () => {
+  throw Error('Network disabled');
+};
+globalThis.mockDB = {
+  rpc(name, args) {
+    assert.ok(['admin_crm_team', 'team_crm_web', 'admin_crm_scope'].includes(name));
+    const { userId, sessionId } = globalThis.identity;
+    assert.equal(args.actor_id, userId);
+    assert.equal(args.session_id, sessionId);
+    const cmd = args.request ? ",'" + JSON.stringify(args.request).replaceAll("'", "''") + "'::jsonb" : '';
+    const raw = sql(`set role service_role;select to_json(public.${name}('${userId}','${sessionId}'${cmd}));`);
+    return { data: raw ? JSON.parse(raw) : null, error: null };
+  },
+};
+const mod = {};
+new Function('module', 'require', bundle.outputFiles[0].text)(mod, createRequire(import.meta.url));
+const root = 'https://rutherford.fr';
+const paths = {
+  admin: '/admin/crm/team',
+  staff: '/account/crm/data',
+  page: '/account/crm',
+  privatePage: '/admin/crm',
+};
+async function check(user, endpoint, body, status = 200, extra = {}) {
+  globalThis.identity = user;
+  const req = new Request(root + paths[endpoint], {
+    method: body ? 'POST' : 'GET',
+    headers: {
+      host: 'rutherford.fr',
+      'x-forwarded-proto': 'https',
+      origin: root,
+      'content-type': 'application/json',
+      'x-crm-request': '1',
+      ...extra,
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const result = await mod.exports[endpoint](req);
+  assert.equal(result.status, status, endpoint + ' ' + (body?.action || 'GET') + ' returned ' + result.status);
+  assert.match(result.headers.get('cache-control'), /no-store/);
+  if (!body) return result;
+  if (status === 200) return result.json();
+  assert.equal(await result.text(), '');
+}
+const guest = { ok: false, reason: 'unauthenticated' };
+const me = { action: 'me' },
+  list = { action: 'list' };
+for (const [endpoint, body, user] of [
+  ['admin', list, admin],
+  ['staff', me, staff],
+]) {
+  await check(guest, endpoint, body, 401);
+  await check(user, endpoint, body, 403, { origin: 'https://other.invalid' });
+  await check(user, endpoint, body, 403, { 'x-crm-request': '' });
+  await check(user, endpoint, body, 415, { 'content-type': 'text/plain' });
+}
+await check(guest, 'page', null, 303);
+await check(admin, 'privatePage', null);
+await check(staff, 'page', null, 403);
+await check(staff, 'staff', me, 403);
+await check(staff, 'admin', list, 403);
+await check({ ...staff, canManage: true }, 'admin', list, 403);
+const directory = await check(admin, 'admin', list);
+assert.equal(directory.admin.email, admin.email);
+assert(!directory.members.some((m) => m.id === admin.userId));
+const member = directory.members.find((m) => m.id === staff.userId);
+assert(member.eligible && member.mfa);
+const none = { permissions: [], chatgpt: false };
+assert.deepEqual(member.R, none);
+assert.deepEqual(member.V, none);
+const save = {
+  action: 'save',
+  revision: 0,
+  id: staff.userId,
+  email: staff.email,
+  R: { permissions: ['marketing'], chatgpt: false },
+  V: none,
+};
+await check(admin, 'admin', { ...save, id: admin.userId, email: admin.email }, 409);
+await check(admin, 'admin', { ...save, R: { permissions: ['admin'], chatgpt: true } }, 400);
+await check(admin, 'admin', { ...save, V: { permissions: ['drafts'], chatgpt: false } }, 400);
+await check(admin, 'admin', { ...save, V: { permissions: ['technical'], chatgpt: false } }, 400);
+await check(admin, 'admin', save);
+await check(admin, 'admin', save, 409);
+const rights = await check(staff, 'staff', me);
+assert.deepEqual(rights, { email: staff.email, revision: 1, R: save.R, V: none, mcpEnabled: true });
+assert.match(await (await check(staff, 'page', null)).text(), /internal-crm\/team\.js/);
+await check(staff, 'privatePage', null, 403);
+await check(staff, 'admin', save, 403);
+await check(staff, 'staff', save, 400);
+const search = { action: 'search', brand: 'R', module: 'marketing', query: '', offset: 0 };
+await check(staff, 'staff', { ...search, brand: 'V' }, 403);
+await check(staff, 'staff', { ...search, module: 'contacts' }, 403);
+await check(staff, 'staff', { ...search, offset: 1 }, 400);
+await check(staff, 'staff', { ...search, actor_id: admin.userId }, 400);
+const draft = {
+  action: 'draft',
+  id: randomUUID(),
+  brand: 'R',
+  title: "L'atelier test web",
+  text: 'Private draft body',
+  channel: 'linkedin',
+  language: 'fr',
+};
+await check(staff, 'staff', draft, 403);
+await check(admin, 'admin', { ...save, revision: 1, R: { permissions: ['marketing', 'drafts'], chatgpt: true } });
+await check(staff, 'staff', { ...draft, status: 'approved' }, 400);
+await check(staff, 'staff', { ...draft, brand: 'V' }, 403);
+await check(staff, 'staff', draft);
+await check(staff, 'staff', draft, 409);
+const results = await check(staff, 'staff', { ...search, query: draft.title });
+assert.equal(results.total, 1);
+assert.equal(results.rows[0].title, draft.title);
+assert.equal(results.rows[0].state, 'Brouillon');
+assert(!JSON.stringify(results).includes(draft.text));
+assert.equal((await check(staff, 'staff', { ...search, query: draft.text })).total, 0);
+await check(staff, 'staff', { action: 'approve', id: draft.id }, 400);
+sql(`update auth.sessions set aal='aal1' where id='${staff.sessionId}'`);
+await check(staff, 'staff', me, 403);
+sql(`update auth.sessions set aal='aal2' where id='${staff.sessionId}'`);
+await check(admin, 'admin', { action: 'revoke', id: staff.userId, revision: 2 });
+await check(staff, 'staff', me, 403);
+await check(staff, 'staff', search, 403);
+await check(staff, 'page', null, 403);
+assert.equal(sql(`select count(*)=2 and bool_and(actor='${owner.userId}') from rutherford_crm.access`), 't');
+assert.equal(sql(`select is_admin from public.profiles where id='${staff.userId}'`), 'f');
+console.log(
+  'Team routes · sole owner, opt-in access, AAL2, company boundaries, draft-only creation and revocation OK'
+);

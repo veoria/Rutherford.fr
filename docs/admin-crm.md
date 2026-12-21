@@ -1,5 +1,7 @@
 # CRM interne
 
+Pour donner un accès limité à un collaborateur, voir [Gestion de l’équipe et connexion à ChatGPT](crm-team.md).
+
 Le CRM s’ouvre sur le domaine de production de Rutherford, au chemin `/admin/crm`. Une URL est accessible depuis Internet. L’utilisateur doit avoir une session Supabase AAL2 active, une adresse interne confirmée, un profil d’équipe administrateur et une habilitation nominative par entreprise. Le domaine de messagerie ne confère aucun droit à lui seul.
 
 Les autorisations sont dans `rutherford_crm.access`, hors des schémas de l’API publique. Une ligne associe un UUID Supabase, une adresse confirmée en minuscules et un code d’entreprise. R désigne Rutherford et V désigne VEORIA. Les deux autorisations sont nécessaires pour croiser les historiques. Le lien repose exclusivement sur l’identifiant d’organisation Pipedrive. L’organisation peut être un intermédiaire.
