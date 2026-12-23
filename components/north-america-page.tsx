@@ -224,8 +224,8 @@ const STEPS = [
 ];
 
 const NUMBERS: { prefix: string; value: number; suffix: string; label: string }[] = [
-  { prefix: '− ', value: 50, suffix: ' %', label: 'Makeready waste' },
-  { prefix: '− ', value: 30, suffix: ' %', label: 'Makeready time' },
+  { prefix: '− ', value: 65, suffix: ' %', label: 'Makeready waste, up to' },
+  { prefix: '− ', value: 45, suffix: ' %', label: 'Makeready time, up to' },
   { prefix: 'ΔE < ', value: 2, suffix: '', label: 'Color stability in the run' },
   { prefix: '', value: 100, suffix: ' %', label: 'Sheets traceable' },
 ];

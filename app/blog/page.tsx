@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { SEO_COPY, localizedMetadata } from '@/lib/seo';
 import { BlogIndexPage } from '@/components/blog-index-page';
-import { getAllArticles } from '@/lib/blog';
+import { getArticleCards } from '@/lib/blog';
 
 export async function generateMetadata(): Promise<Metadata> {
   return localizedMetadata({
@@ -12,6 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function BlogPage() {
-  const articles = getAllArticles();
-  return <BlogIndexPage articles={articles} />;
+  // Card fields only (title, excerpt, image, category, date, per-locale title and
+  // excerpt): the full bodies stay on the server, the page used to ship ~1.25 MB of them.
+  return <BlogIndexPage articles={getArticleCards()} />;
 }

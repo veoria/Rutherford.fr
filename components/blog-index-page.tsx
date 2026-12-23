@@ -6,9 +6,9 @@ import { categoryLabel } from '@/lib/blog-categories';
 import { SiteFooter } from '@/components/site-footer';
 import { useLanguage, type SiteLocale } from '@/components/language-provider';
 import { SiteNav } from '@/components/site-nav';
-import type { BlogArticle } from '@/lib/blog';
+import type { BlogCard } from '@/lib/blog';
 
-export function BlogIndexPage({ articles }: { articles: BlogArticle[] }) {
+export function BlogIndexPage({ articles }: { articles: BlogCard[] }) {
   const { locale, siteLocale } = useLanguage();
   const copy: Record<SiteLocale, { kicker: string; title: string; subtitle: string; indexed: string; search: string; all: string; noResults: string; dateLocale: string }> = {
     zh: { kicker: 'Rutherford 博客', title: '全部文章', subtitle: '了解行业动态、客户案例、新品发布和印刷车间的实践经验。文章正文为英文。', indexed: '篇文章', search: '搜索文章', all: '全部', noResults: '未找到匹配的文章。', dateLocale: 'zh-CN' },
@@ -23,7 +23,7 @@ export function BlogIndexPage({ articles }: { articles: BlogArticle[] }) {
   const t = copy[siteLocale];
   const localized: {
     categories: Record<string, string>;
-    previews: Record<string, Pick<BlogArticle, 'title' | 'excerpt'>>;
+    previews: Record<string, Pick<BlogCard, 'title' | 'excerpt'>>;
     inEnglish: string;
   } | null = siteLocale === 'zh' || siteLocale === 'th' ? BLOG_COPY[siteLocale] : null;
   const [query, setQuery] = useState('');
@@ -99,13 +99,13 @@ export function BlogIndexPage({ articles }: { articles: BlogArticle[] }) {
                 const excerpt = tr?.excerpt ?? article.excerpt;
                 const base = article.href ?? `/blog/${article.slug}`;
                 const href = localizeHref(base, siteLocale);
-                const english = localized && !article.i18n?.[siteLocale]?.body?.length
+                const english = localized && !article.i18n?.[siteLocale]?.translated
                   ? article.href ? (siteLocale === 'zh' ? '英文页面' : 'หน้าภาษาอังกฤษ') : localized.inEnglish
                   : null;
                 return (
                   <a className="blog-row" key={article.slug} href={href} aria-label={english ? `${title} · ${english}` : title}>
                     <span className="blog-row-media">
-                      {article.image ? <img src={article.image} alt="" loading="lazy" /> : null}
+                      {article.image ? <img src={article.image} alt={title} loading="lazy" /> : null}
                     </span>
                     <span className="blog-row-body">
                       <span className="blog-row-meta" style={localized ? { flexWrap: 'wrap' } : undefined}>

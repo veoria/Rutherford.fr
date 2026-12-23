@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { BlogArticlePage } from '@/components/blog-article-page';
 import { articleLocales, getAllArticles, getArticleBySlug } from '@/lib/blog';
-import { localizedMetadata, type Localized } from '@/lib/seo';
+import { ARTICLE_SEARCH_COPY } from '@/data/article-search-copy';
+import { clampDescription, localizedMetadata, type Localized } from '@/lib/seo';
 
 type ArticlePageProps = {
   params: Promise<{ slug: string }>;
@@ -26,8 +27,9 @@ export async function generateMetadata({ params: paramsPromise }: ArticlePagePro
   const description: Record<string, string> = {};
   for (const locale of locales) {
     const t = locale === 'en' ? undefined : article.i18n?.[locale];
-    title[locale] = `${t?.title ?? article.title} | Rutherford Blog`;
-    description[locale] = t?.lead ?? t?.excerpt ?? article.lead;
+    const search = ARTICLE_SEARCH_COPY[article.slug]?.[locale];
+    title[locale] = search ? `${search.title} | Rutherford` : `${t?.title ?? article.title} | Rutherford Blog`;
+    description[locale] = search?.description ?? (t ? clampDescription([t.lead, t.excerpt]) || clampDescription([article.lead, article.excerpt]) : clampDescription([article.lead, article.excerpt]));
   }
 
   return localizedMetadata({
@@ -52,7 +54,7 @@ export default async function ArticlePage({ params: paramsPromise }: ArticlePage
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
     headline: article.title,
-    description: article.lead,
+    description: clampDescription([article.lead, article.excerpt]),
     image: article.image ? `https://rutherford.fr${article.image}` : undefined,
     ...(article.publishedAt ? { datePublished: article.publishedAt } : {}),
     inLanguage: articleLocales(article),

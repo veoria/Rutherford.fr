@@ -70,10 +70,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   );
 
   // Region conversion hubs (English-only for now → no hreflang language alternates).
-  // /usa and /canada canonicalize to go.colorloop.ai (US market builds SEO on the
-  // international domain), so they are left out of this rutherford.fr sitemap:
-  // a sitemap should only list canonical URLs of its own host.
-  const COLORLOOP_CANONICAL_REGIONS = new Set(['usa', 'canada']);
+  // /usa canonicalizes to colorloop.ai/united-states, so it is left out of this
+  // rutherford.fr sitemap: a sitemap only lists canonical URLs of its own host.
+  const COLORLOOP_CANONICAL_REGIONS = new Set(['usa']);
   const regionRoutes: MetadataRoute.Sitemap = ALL_REGIONS.filter(
     (region) => !COLORLOOP_CANONICAL_REGIONS.has(region.slug),
   ).map((region) => ({

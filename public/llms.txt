@@ -4,7 +4,7 @@
 
 ## What Rutherford does
 
-Rutherford connects offset press consoles to automated color control. Its software, **ColorLoop**, converts spectral measurements into ink-key corrections and pushes them directly to the press console: the operator validates, the loop closes. Typical documented results: up to 50% less makeready waste, roughly 30% shorter setup times, in-run color stability below ΔE 2, and full sheet-level traceability.
+Rutherford connects offset press consoles to automated color control. Its software, **ColorLoop** (also ColorLoop Connect), converts spectral measurements into ink-key corrections and pushes them directly to the press console: the operator validates, the loop closes. Published figures (https://colorloop.ai): up to 65% less waste and up to 45% less makeready time, with in-run color stability below ΔE 2 and full sheet-level traceability.
 
 ColorLoop is press-agnostic. Compatible console families include Heidelberg (Prinect Press Center, CP2000, CP Tronic), Komori (KHS-AI, PQC-S), Koenig & Bauer (ErgoTronic, ColorTronic), Manroland (Pecom, ColorPilot), Mitsubishi, Ryobi, Goss and Presstek.
 
@@ -20,7 +20,7 @@ The interactive examples use simulated production data. Néroli reaches the colo
 
 ## Offset360
 
-**Offset360** combines press-side scanning (IntelliTrax2), process control and reporting (MeasureColor) and Rutherford ColorLoop closed-loop ink-key correction into one sheetfed offset workflow, deployed by Rutherford.
+**Offset360** is a sheetfed offset workflow deployed by Rutherford: press-side scanning (IntelliTrax2), process control and reporting (MeasureColor) and Rutherford ColorLoop closed-loop ink-key correction.
 
 ## Console validation (eligibility check)
 
@@ -34,7 +34,7 @@ The entry point for any printer is the free **console validation**: submit a few
 - [Closed-loop color control guide](https://rutherford.fr/closed-loop-color-control): the complete pillar guide (how the loop works, waste and makeready numbers, ISO 12647-2 / G7, retrofit)
 - [Blog](https://rutherford.fr/blog): industry articles and case studies
 - [Glossary](https://rutherford.fr/glossary): 30+ definitions of offset color management terms (makeready, DeltaE, ink keys, G7, ISO 12647-2, closed loop)
-- [ColorLoop](https://colorloop.ai/): ink presets and closed-loop corrections for sheetfed offset.
+- [ColorLoop](https://colorloop.ai/): official ColorLoop product site, color control software for sheetfed offset (30-second setup, up to 65% less waste, up to 45% less makeready time)
 - [ColorConnect](https://rutherford.fr/colorconnect): prepress, press scheduling, live production and color history.
 - [ColorConnect en français](https://rutherford.fr/fr/colorconnect): préparation des dossiers CIP3, suivi des presses et analyse de la gâche.
 - [ColorConnect 中文](https://rutherford.fr/zh/colorconnect)
@@ -54,4 +54,4 @@ The entry point for any printer is the free **console validation**: submit a few
 
 ## Contact
 
-contact@rutherford.fr — clients include Avery Dennison, DS Smith, Huhtamaki, MM Packaging, WestRock, Wauters B'Pack, Viappiani, Autajon, LEFRANCQ, Moderna Printing.
+contact@rutherford.fr. Clients include Avery Dennison, DS Smith, Huhtamaki, MM Packaging, WestRock, Wauters B'Pack, Viappiani, Autajon, LEFRANCQ, Moderna Printing.

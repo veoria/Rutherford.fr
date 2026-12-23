@@ -5,7 +5,6 @@
 // colorloop.ai (live since 23/10/2026) is the ColorLoop product site. It has French,
 // German, Spanish, Italian and Portuguese versions under a locale prefix.
 export const COLORLOOP_URL = 'https://colorloop.ai/';
-export const COLORLOOP_LOCALIZED_ORIGIN = 'https://go.colorloop.ai';
 export const VEORIA_URL = 'https://veoria.com/';
 
 const COLORLOOP_LOCALES = ['fr', 'de', 'es', 'it', 'pt', 'zh'];

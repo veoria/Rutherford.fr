@@ -10,7 +10,6 @@ import { OFFSET360_FAQ_BY_LOCALE } from '@/data/offset360-faq';
 import { localizeHref } from '@/lib/home-links';
 import { DEMO_URL } from '@/lib/links';
 
-const XRITE_OFFSET360_URL = 'https://www.xrite.com/page/offset360';
 const VIDEO_ID = '7X0fOMXK72Y';
 
 const prefersReducedMotion = () =>
@@ -229,11 +228,7 @@ export function Offset360Page({ colorloopFocus = false }: { colorloopFocus?: boo
             <span className="o360-hero-logo o360-hero-logo-cl">
               <img src="/images/colorloop-logo-black.png" alt="ColorLoop" />
             </span>
-          ) : (
-            <a className="o360-hero-logo" href={XRITE_OFFSET360_URL} target="_blank" rel="noreferrer" aria-label="X-Rite">
-              <img src="/images/xrite-logo-black.png" alt="X-Rite" />
-            </a>
-          )}
+          ) : null}
           <h1 className="o360-h1">
             {colorloopFocus ? <TypeOn key={locale} text="ColorLoop.ai" /> : 'Offset360'}
           </h1>
@@ -481,11 +476,7 @@ export function Offset360Page({ colorloopFocus = false }: { colorloopFocus?: boo
               <a className="o360-btn o360-btn-ghost" href={localizeHref('/#colorloop', locale)}>
                 {t.colorloop.ctaSecondary}
               </a>
-            ) : (
-              <a className="o360-btn o360-btn-ghost" href={XRITE_OFFSET360_URL} target="_blank" rel="noreferrer">
-                {t.ctaSecondary}
-              </a>
-            )}
+            ) : null}
           </div>
         </div>
       </section>

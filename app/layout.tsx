@@ -45,19 +45,29 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-// Group entity graph (shared strategy across rutherford.fr / colorloop.ai /
-// veoria.fr / ppwrconnect.com): sameAs links the group's properties together
-// and parentOrganization anchors them under VEORIA, so search engines and AI
-// models learn the sites belong to one family.
+// Organization graph. sameAs lists only Rutherford's own profiles; the sister
+// properties (ColorLoop, Veoria) are related through brand and parentOrganization
+// rather than sameAs, which would claim they are the same entity.
 const ORG_JSON_LD = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   '@id': 'https://rutherford.fr/#organization',
   name: 'Rutherford.fr',
   url: 'https://rutherford.fr',
-  logo: 'https://rutherford.fr/images/rutherford-logo-black.png',
+  logo: {
+    '@type': 'ImageObject',
+    url: 'https://rutherford.fr/images/rutherford-logo-black.png',
+  },
   description:
-    'European specialist in closed-loop color management for offset and flexo printing. ColorLoop software, console validation and press retrofits.',
+    'European specialist in closed-loop color management for offset and flexo printing: ColorLoop software, console validation and press retrofits. 25+ years of operation, customers in 30+ countries, 1,000+ systems deployed.',
+  email: 'contact@rutherford.fr',
+  areaServed: 'Worldwide',
+  knowsAbout: ['closed-loop color control', 'color management', 'offset printing', 'flexo printing', 'makeready', 'CIP3 ink presetting'],
+  brand: {
+    '@type': 'Brand',
+    name: 'ColorLoop',
+    url: 'https://colorloop.ai/',
+  },
   parentOrganization: {
     '@type': 'Organization',
     name: 'VEORIA',
@@ -68,10 +78,6 @@ const ORG_JSON_LD = {
     'https://www.instagram.com/rutherfordgraphic/',
     'https://www.youtube.com/channel/UChiClIodg9rbuTDnInE4GmQ',
     'https://www.tiktok.com/@rutherfordgraphic',
-    'https://go.colorloop.ai',
-    'https://colorloop.ai',
-    'https://veoria.com',
-    'https://ppwrconnect.com',
   ],
 };
 
