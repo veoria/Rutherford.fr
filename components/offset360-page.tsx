@@ -8,6 +8,7 @@ import { useLanguage } from '@/components/language-provider';
 import { OFFSET360_COPY } from '@/data/offset360-copy';
 import { OFFSET360_FAQ_BY_LOCALE } from '@/data/offset360-faq';
 import { localizeHref } from '@/lib/home-links';
+import { DEMO_URL } from '@/lib/links';
 
 const XRITE_OFFSET360_URL = 'https://www.xrite.com/page/offset360';
 const VIDEO_ID = '7X0fOMXK72Y';
@@ -239,7 +240,7 @@ export function Offset360Page({ colorloopFocus = false }: { colorloopFocus?: boo
           <p className="o360-lede">{colorloopFocus ? t.colorloop.heroLede : t.heroLede}</p>
           <div className="o360-cta-row">
             <a className="o360-btn o360-btn-primary" href="#film">{t.watchFilm}</a>
-            <a className="o360-btn o360-btn-ghost" href="https://form.typeform.com/to/LZtPUH" target="_blank" rel="noreferrer">
+            <a className="o360-btn o360-btn-ghost" href={DEMO_URL} target="_blank" rel="noreferrer">
               {t.talkToExpert}
             </a>
           </div>

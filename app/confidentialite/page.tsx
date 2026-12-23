@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   title: 'Politique de confidentialité | Rutherford',
 };
 
-// Scaffold — the legal wording in [brackets] must be completed by Rutherford.
+// Controller and retention periods: same as colorloop.ai/fr/privacy.
 export default function ConfidentialitePage() {
   return (
     <main className="page-shell" id="top">
@@ -15,12 +15,13 @@ export default function ConfidentialitePage() {
         <div className="container legal-prose">
           <p className="section-kicker">Rutherford.fr</p>
           <h1>Politique de confidentialité</h1>
-          <p className="legal-updated">Dernière mise à jour : [à compléter]</p>
+          <p className="legal-updated">Dernière mise à jour : 23 décembre 2026</p>
 
           <h2>1. Responsable du traitement</h2>
           <p>
-            [Raison sociale], [forme juridique au capital de …], [adresse du siège]. Contact :{' '}
-            <a href="mailto:contact@rutherford.fr">contact@rutherford.fr</a>. [DPO / référent RGPD : à compléter.]
+            RUTHERFORD SASU, 45 Grande Rue, 72450 Montfort-le-Gesnois, France, RCS Le Mans 938 980 877 (voir les{' '}
+            <a href="/mentions-legales">mentions légales</a>). Contact :{' '}
+            <a href="mailto:contact@rutherford.fr">contact@rutherford.fr</a>.
           </p>
 
           <h2>2. Données que nous collectons</h2>
@@ -41,12 +42,17 @@ export default function ConfidentialitePage() {
           <h2>4. Destinataires et sous-traitants</h2>
           <p>
             Prestataires techniques : Supabase (base de données et fichiers ColorMix, hébergés à Londres, au Royaume-Uni, pays dont la Commission européenne reconnaît le niveau de protection adéquat), Microsoft 365 (envoi d’e-mails),
-            Pipedrive (CRM et envoi de la newsletter via Pipedrive Campaigns), Asana (suivi des demandes), Discord (notification interne des demandes), Google Analytics, PostHog et LinkedIn Insight Tag (mesure d’audience, avec votre consentement). [Compléter la liste et les
-            localisations exactes.]
+            Pipedrive (CRM et envoi de la newsletter via Pipedrive Campaigns), Asana (suivi des demandes), Discord (notification interne des demandes), Google Analytics, PostHog et LinkedIn Insight Tag (mesure d’audience, avec votre consentement). Le site est hébergé par Vercel Inc., aux États-Unis.
           </p>
 
           <h2>5. Durées de conservation</h2>
-          <p>[À compléter — par finalité.]</p>
+          <ul>
+            <li>Compte et données associées : jusqu’à la suppression de votre compte.</li>
+            <li>Demandes de contact, de démonstration et de validation console, photos comprises : 3 ans après votre dernier contact, sauf si elles aboutissent à un contrat.</li>
+            <li>Newsletter : jusqu’à votre désinscription, ou 3 ans sans aucun contact de votre part.</li>
+            <li>Fiche client : tant que vous êtes client, puis 3 ans après la fin de la relation commerciale.</li>
+            <li>Commandes et factures : 10 ans, comme l’exigent les règles comptables françaises.</li>
+          </ul>
 
           <h2>6. Vos droits</h2>
           <p>

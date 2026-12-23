@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteNav } from '@/components/site-nav';
 import { ColorLoopROI } from '@/components/colorloop-roi';
+import { DEMO_URL } from '@/lib/links';
 
 // North America market landing (/usa, /canada). Same design system as the
 // ColorLoop landing on go.colorloop.ai (offset360.css), English-only,
@@ -366,7 +367,7 @@ export function NorthAmericaPage({ country }: { country: Country }) {
           <p className="o360-lede">{c.lede}</p>
           <div className="o360-cta-row">
             <a className="o360-btn o360-btn-primary" href="#film">Watch the film</a>
-            <a className="o360-btn o360-btn-ghost" href="https://form.typeform.com/to/LZtPUH" target="_blank" rel="noreferrer">
+            <a className="o360-btn o360-btn-ghost" href={DEMO_URL} target="_blank" rel="noreferrer">
               Talk to an expert
             </a>
           </div>

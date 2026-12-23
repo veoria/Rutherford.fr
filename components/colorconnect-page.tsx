@@ -12,6 +12,7 @@ import { MS } from './colorconnect-symbols';
 import { createElement, useEffect, useRef, useState, type RefObject } from 'react';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteNav } from '@/components/site-nav';
+import { DEMO_URL } from '@/lib/links';
 
 // The two FX films. Put each video id from the Rutherford YouTube channel here: the page then plays it
 // through YouTube (privacy-enhanced embed, chapters included). While an id is empty, that film plays
@@ -21,7 +22,6 @@ const MEDIA = 'https://pub-715a909e95e0404594d92f720b5cc4dc.r2.dev/preview/color
 const YT_ORIGIN = 'https://www.youtube-nocookie.com';
 type Seek = { t: number; n: number };
 const IMG = '/images/colorconnect';
-const DEMO_URL = 'https://form.typeform.com/to/LZtPUH';
 
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;

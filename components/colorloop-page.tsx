@@ -6,6 +6,7 @@ import { SiteFooter } from '@/components/site-footer';
 import { SiteNav } from '@/components/site-nav';
 import { ColorLoopROI } from '@/components/colorloop-roi';
 import { COLORLOOP_FAQ } from '@/data/colorloop-faq';
+import { DEMO_URL } from '@/lib/links';
 
 // ColorLoop product page (/colorloop). Content migrated from the WordPress
 // site that used to live at colorloop.ai (the domain itself becomes the user
@@ -13,7 +14,6 @@ import { COLORLOOP_FAQ } from '@/data/colorloop-faq';
 // NA landings, English-only.
 
 const FILM_ID = '7X0fOMXK72Y';
-const DEMO_URL = 'https://form.typeform.com/to/LZtPUH';
 
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;

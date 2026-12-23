@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   title: 'Mentions légales | Rutherford',
 };
 
-// Scaffold — the legal wording in [brackets] must be completed by Rutherford.
+// Same company details as colorloop.ai/legal-notice.
 export default function MentionsLegalesPage() {
   return (
     <main className="page-shell" id="top">
@@ -18,20 +18,22 @@ export default function MentionsLegalesPage() {
 
           <h2>Éditeur du site</h2>
           <p>
-            [Raison sociale], [forme juridique] au capital de [montant] €. Siège : [adresse]. RCS [ville] [n°] · SIRET
-            [n°] · TVA intracommunautaire [n°]. Directeur de la publication : [nom]. Contact :{' '}
-            <a href="mailto:contact@rutherford.fr">contact@rutherford.fr</a>.
+            RUTHERFORD SASU (société par actions simplifiée unipersonnelle), au capital de 31 338 €. Siège social : 45 Grande
+            Rue, 72450 Montfort-le-Gesnois, France. RCS Le Mans 938 980 877. TVA intracommunautaire : FR78938980877.
+            Directeur de la publication : François-Xavier David. Contact :{' '}
+            <a href="mailto:contact@rutherford.fr">contact@rutherford.fr</a>, +33 6 07 04 84 38.
           </p>
 
           <h2>Hébergement</h2>
           <p>
-            Site hébergé par Vercel Inc., [adresse]. Base de données et stockage : Supabase, [région UE]. [Compléter les
-            coordonnées exactes des hébergeurs.]
+            Site hébergé par Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis, +1 559 288 7060,{' '}
+            <a href="https://vercel.com/contact" target="_blank" rel="noreferrer">vercel.com/contact</a>. Comptes et fichiers : Supabase, Inc., données
+            conservées à Londres, au Royaume-Uni.
           </p>
 
           <h2>Propriété intellectuelle</h2>
           <p>
-            L’ensemble des contenus de ce site (marques, logos, textes, visuels) est la propriété de [Raison sociale] ou
+            L’ensemble des contenus de ce site (marques, logos, textes, visuels) est la propriété de RUTHERFORD SASU ou
             de ses partenaires, et est protégé par le droit de la propriété intellectuelle. Toute reproduction sans
             autorisation est interdite.
           </p>

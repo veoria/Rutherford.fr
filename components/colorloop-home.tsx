@@ -12,6 +12,7 @@ import { HERO_BOOT, HERO_DOTS } from '@/components/colorloop-hero-markup';
 import { ROI_MARKUP } from '@/components/colorloop-roi-markup';
 import BLOG_COPY from '@/data/home/blog-preview-section.json';
 import ARTICLES from '@/data/blog-articles.json';
+import { DEMO_URL } from '@/lib/links';
 import './colorloop-home.css';
 
 // The current homepage's blocks, in the order of data/home/layout.json, so the
@@ -26,7 +27,7 @@ const SECTIONS = {
 const SiteFooter = dynamic(() => import('@/components/site-footer').then((m) => m.SiteFooter), { ssr: true });
 
 const IMG = '/images/colorloop-ai';
-const MEET_URL = 'https://rutherfordindustriesgraphiques-2bd706.pipedrive.com/scheduler/3KG0yJSy/meeting';
+const MEET_URL = DEMO_URL;
 const CRA_URL = 'https://eur-lex.europa.eu/eli/reg/2024/2847/oj';
 
 // colorloop.ai has en / fr / de / es / it / pt.
