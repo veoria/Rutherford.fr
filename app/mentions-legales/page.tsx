@@ -18,15 +18,14 @@ export default function MentionsLegalesPage() {
 
           <h2>Éditeur du site</h2>
           <p>
-            RUTHERFORD SASU (société par actions simplifiée unipersonnelle), au capital de 31 338 €. Siège social : 45 Grande
-            Rue, 72450 Montfort-le-Gesnois, France. RCS Le Mans 938 980 877. TVA intracommunautaire : FR78938980877.
+            RUTHERFORD SASU (société par actions simplifiée unipersonnelle), au capital de 31 338 €. Siège social : 45 Grande Rue, 72450 Montfort-le-Gesnois, France. RCS Le Mans 938 980 877. TVA intracommunautaire : FR78938980877.
             Directeur de la publication : François-Xavier David. Contact :{' '}
-            <a href="mailto:contact@rutherford.fr">contact@rutherford.fr</a>, +33 6 07 04 84 38.
+            <a href="mailto:contact@rutherford.fr">contact@rutherford.fr</a>, +33 6 07 04 84 38.
           </p>
 
           <h2>Hébergement</h2>
           <p>
-            Site hébergé par Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis, +1 559 288 7060,{' '}
+            Site hébergé par Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis, +1 559 288 7060,{' '}
             <a href="https://vercel.com/contact" target="_blank" rel="noreferrer">vercel.com/contact</a>. Comptes et fichiers : Supabase, Inc., données
             conservées à Londres, au Royaume-Uni.
           </p>
