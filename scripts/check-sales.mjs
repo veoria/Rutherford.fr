@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { xriteEmail } from "../crm-ui/xrite-email.mjs";
 import { xriteCountries, countryCsv, countryTable } from '../crm-ui/xrite-countries.mjs';
 import { salesRequest, salesReport } from '../lib/crm/sales.ts';
 import { assignSales, filterSales, salesGroups, salesTotal, soldSystems, NO_COUNTRY, NO_PARTNER } from '../crm-ui/sales.mjs';
@@ -163,3 +164,23 @@ const china = xriteCountries(['Chine','China','Chine continentale','Mainland Chi
 assert.deepEqual(china,[{code:'CN',count:5}]);
 assert.deepEqual(countryTable(china,'en').rows,[['China',5]]);
 assert.deepEqual(countryTable(china,'fr').rows,[['Chine',5]]);
+
+const mailOptions = {groups:byCountry,period:'2009',asOf:'2009-12-01',language:'en'};
+const mail = xriteEmail(mailOptions);
+assert.match(mail.html,/4 systems/);
+assert.match(mail.html,/in 3 countries/);
+assert.match(mail.html,/Through December 1, 2009/);
+assert.match(mail.plain,/Spain   2/);
+assert.match(mail.plain,/Total   4/);
+assert.doesNotMatch(JSON.stringify(mail),/€|12345|FA123456|Partenaire|<script|admin\/crm/);
+const frMail = xriteEmail({...mailOptions,language:'fr',filtered:true,groups:china});
+assert.match(frMail.html,/5 systèmes/);
+assert.match(frMail.html,/dans 1 pays/);
+assert.match(frMail.html,/Sélection/);
+assert.match(frMail.html,/Chine/);
+assert.match(frMail.html,/Au 1 décembre 2009/);
+assert.doesNotMatch(xriteEmail({...mailOptions,groups:uncertain}).html,/in 1 country/);
+assert.throws(()=>xriteEmail({...mailOptions,period:'<img>'}));
+assert.match(xriteEmail({...mailOptions,period:'2008 – 2009'}).html,/2008 – 2009/);
+assert.doesNotMatch(xriteEmail({...mailOptions,period:'2008'}).html,/2009/);
+console.log('HTML email amounts excluded, totals, dates, selection and languages OK');
