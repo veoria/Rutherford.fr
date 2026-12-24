@@ -10,7 +10,13 @@ for (const {code, name} of [...COUNTRIES, {code:'RE',name:'Réunion'}]) {
   const fr = french.of(code) || name;
   for (const label of [fr, name, code]) labels.set(key(label), code);
 }
-for (const [label,code] of Object.entries({USA:'US', UK:'GB', UAE:'AE', EAU:'AE', 'Réunion':'RE'}))
+// Safari and the server can use different region labels for the same code.
+const aliases = {
+  USA:'US', UK:'GB', UAE:'AE', EAU:'AE', 'Réunion':'RE',
+  Chine:'CN', 'Chine continentale':'CN', 'Mainland China':'CN', 'China mainland':'CN',
+  'Hong Kong':'HK', 'Macao':'MO', 'Taïwan':'TW',
+};
+for (const [label,code] of Object.entries(aliases))
   labels.set(key(label),code);
 
 export function xriteCountries(rows, deals) {
@@ -29,9 +35,13 @@ export function xriteCountries(rows, deals) {
 export function countryTable(groups, language) {
   const en = language === 'en';
   const display = en ? new Intl.DisplayNames('en', {type:'region'}) : french;
-  const rows = groups.map(({code,count}) => [
-    code ? display.of(code) : en ? 'Unassigned' : 'Non attribué', count,
-  ]).sort(([a,x],[b,y]) => y-x || a.localeCompare(b, language));
+  function countryName(code) {
+    if (!code) return en ? 'Unassigned' : 'Non attribué';
+    if (code === 'CN') return en ? 'China' : 'Chine';
+    return display.of(code);
+  }
+  const rows = groups.map(({code,count}) => [countryName(code),count])
+    .sort(([a,x],[b,y]) => y-x || a.localeCompare(b, language));
   return { headers:en ? ['Country','Systems'] : ['Pays','Nombre de systèmes'], rows };
 }
 
