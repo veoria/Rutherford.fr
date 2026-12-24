@@ -1,3 +1,4 @@
+import { countryFromDealTitle } from './deal-country';
 import { publicProfiles, type Social } from './organisation-social';
 export const companies = ['R', 'V'] as const;
 export type Company = (typeof companies)[number];
@@ -6,6 +7,7 @@ export type Deal = {
   b: Company;
   o: number | null;
   t: string;
+  titleCountry?: string;
   s: 'won' | 'lost' | 'open';
   g: number;
   c: string;
@@ -23,6 +25,7 @@ export type Deal = {
   notes: number;
   todo: number;
   items: number;
+  products?: string[];
   mail: number;
 };
 export type Org = { id: number; name: string; country: string; city: string; social?: Social };
@@ -57,6 +60,8 @@ export function clean(x: unknown, max = 120) {
 }
 export function enrich(d: Deal, v?: Activity) {
   const p = v?.press;
+  // Older snapshots predate the derived field stored by refresh().
+  const titleCountry = d.titleCountry || countryFromDealTitle(d.t);
   const n = Number(d.n);
   const units =
     p?.configuration === 'conflict'
@@ -72,13 +77,15 @@ export function enrich(d: Deal, v?: Activity) {
   const hasPress = p || v?.machine || d.pr || d.n || d.y || d.k;
   return {
     ...d,
+    titleCountry,
+    ...(titleCountry || v?.validated ? { country: titleCountry || clean(v?.country) } : {}),
     ...(v?.validated
       ? {
           val: v.validated,
           elig: v.eligibility || 'review',
           src: clean(v.source),
           company: clean(v.company),
-          country: clean(v.country),
+          validationCountry: clean(v.country),
         }
       : {}),
     press: hasPress

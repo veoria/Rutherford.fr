@@ -32,9 +32,9 @@ begin
   insert into rutherford_crm.snapshots(company,as_of,deals,orgs) values
     ('R',now(),'[
       {"id":35,"o":10,"b":"R","g":5,"s":"open","v":524987,"a":"2026-01-03","u":"2026-03-21","po":"HIDDEN","t":"HIDDEN"},
-      {"id":36,"o":10,"b":"R","g":13,"s":"won","v":524987,"a":"2025-03-01","u":"2026-03-18","w":"2026-03-17","po":"PO-35-A"},
+      {"id":36,"o":10,"b":"R","g":13,"s":"won","v":524987,"a":"2025-03-01","u":"2026-03-18","w":"2026-03-17","po":"PO-35-A","t":"Spain - HIDDEN","titleCountry":"Espagne"},
       {"id":37,"o":10,"b":"V","g":15,"s":"won","po":"FOREIGN"},
-      {"id":38,"o":null,"b":"R","g":2,"s":"lost","t":"HIDDEN"}
+      {"id":38,"o":null,"b":"R","g":2,"s":"lost","t":"Italy - HIDDEN","titleCountry":"Italie"}
     ]','[{"id":10,"name":"Imprimerie Delta","country":"France","email":"HIDDEN@example.org"}]'),
     ('V',now(),'[{"id":43,"o":10,"b":"V","g":15,"s":"won","w":"2026-03-05","po":"VEORIA_ONLY"}]',
       '[{"id":10,"name":"VEORIA_ONLY","country":"Italy"}]');
@@ -105,10 +105,10 @@ begin
     if area='sales' then
       assert result->'rows'->0='{"id":35,"o":10,"name":"Imprimerie Delta","country":"France",
         "g":5,"s":"open","a":"2026-01-03","u":"2026-03-21"}'::jsonb;
-      assert result->'rows'->2 @> '{"id":38,"o":null,"name":"","s":"lost","a":""}';
+      assert result->'rows'->2 @> '{"id":38,"o":null,"name":"","s":"lost","a":"","country":"Italie","orgCountry":""}';
       assert result::text not like '%PO-35-A%';
     elsif area='orders' then
-      assert result->'rows'->0='{"id":36,"o":10,"name":"Imprimerie Delta","country":"France",
+      assert result->'rows'->0='{"id":36,"o":10,"name":"Imprimerie Delta","country":"Espagne","orgCountry":"France",
         "po":"PO-35-A","w":"2026-03-17"}'::jsonb;
       assert public.team_crm_workspace(who,sid,cmd||'{"brand":"V"}')->'rows'=
         '[{"id":43,"o":10,"name":"VEORIA_ONLY","country":"Italy","po":"VEORIA_ONLY","w":"2026-03-05"}]'::jsonb;

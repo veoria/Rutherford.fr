@@ -52,7 +52,7 @@ export function companyData(b, source, { norm, fr, stages, status }) {
     }))
     .sort(dated('a'));
   for (const d of ds) {
-    link(d.o, d.name, d.country, 'deals', d, d.u || d.a);
+    link(d.o, d.name, fr(d.orgCountry ?? d.country), 'deals', d, d.u || d.a);
     byId.set(d.id, d);
   }
   const orders = (source.orders || [])
@@ -63,7 +63,7 @@ export function companyData(b, source, { norm, fr, stages, status }) {
     }))
     .sort(dated('w'));
   for (const row of orders) {
-    link(row.o, row.name, row.country, 'orders', row, row.w);
+    link(row.o, row.name, fr(row.orgCountry ?? row.country), 'orders', row, row.w);
     orderById.set(row.id, row);
   }
   const contacts = (source.contacts || [])

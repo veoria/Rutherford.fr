@@ -85,7 +85,7 @@ export const teamRequest = z.discriminatedUnion('action', [
 const field = z.string().max(360);
 export const day = z.union([z.literal(''), z.iso.date()]);
 const id = z.number().int().positive();
-const deal = { id, o: id.nullable(), name: field, country: field };
+const deal = { id, o: id.nullable(), name: field, country: field, orgCountry: field.optional() };
 const workspaceRows = {
   sales: z.strictObject({
     ...deal,
