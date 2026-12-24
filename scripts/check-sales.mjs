@@ -158,3 +158,8 @@ assert.equal(countryCsv(uncertain,'en'),'\uFEFF"Country","Systems"\r\n"Unassigne
 assert.deepEqual(xriteCountries(billed,[]),[{code:'ES',count:3}]);
 assert.deepEqual(xriteCountries([],[]),[]);
 console.log('X-Rite country totals and bilingual two-column CSV OK');
+const china = xriteCountries(['Chine','China','Chine continentale','Mainland China','CN']
+  .map((country,i) => ({...sale('CN'+i,[i+1],1),country})),[]);
+assert.deepEqual(china,[{code:'CN',count:5}]);
+assert.deepEqual(countryTable(china,'en').rows,[['China',5]]);
+assert.deepEqual(countryTable(china,'fr').rows,[['Chine',5]]);
