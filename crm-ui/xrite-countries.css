@@ -26,3 +26,6 @@ body:has(.xr-summary[open]){overflow:hidden}
   .xr-paper{padding:0}.xr-paper header{margin:0 0 12px}.xr-paper tr{break-inside:avoid}
   .xr-paper td,.xr-paper th{padding:6px 12px}.xr-paper tfoot{display:table-row-group}
 }
+.xr-mail h1{font-size:15px;letter-spacing:normal;margin:24px 0 0;line-height:1.45}
+.xr-mail [role=status]{font-size:13px;color:#2547c4;line-height:1.5;margin:6px 0}
+.xr-preview{border-radius:12px;overflow:hidden}

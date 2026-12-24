@@ -173,7 +173,7 @@ function Analysis({ report, reviews, links, deals, open, tools, showReseller }) 
           <b className="sa-xrite-action">{channel==='billed'?'Retirer le filtre':'Isoler ces ventes'} <I n="right" z={14}/></b>
         </button>
         <button type="button" className="xr-open" aria-haspopup="dialog" onClick={()=>setShowCountries(true)}>
-          X-Rite par pays<small>Vue et CSV sans montants</small>
+          X-Rite par pays<small>Vue, CSV et e-mail sans montants</small>
         </button>
         {(possible.systems !== 0 || possible.unknown || possible.ht !== 0 || channel==='pending') ?
           <button type="button" className="sa-xrite-pending" aria-pressed={channel==='pending'} onClick={() => chooseChannel(channel==='pending'?'':'pending')}>
@@ -182,7 +182,7 @@ function Analysis({ report, reviews, links, deals, open, tools, showReseller }) 
           </button> : null}
       </div>}
       {showCountries && <XriteCountries groups={xriteCountries(billedRows, deals)}
-        period={yearsLabel} filtered={!!(country || partner || focus || q.trim() || filters.products.length || filters.kinds.length)}
+        period={yearsLabel} asOf={report.asOf} filtered={!!(country || partner || focus || q.trim() || filters.products.length || filters.kinds.length)}
         close={()=>setShowCountries(false)} />}
       <div className="sa-plot" role="group" aria-label="Résultats par exercice">
         {series.map((r) => {
