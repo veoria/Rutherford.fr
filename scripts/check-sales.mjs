@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { xriteCountries, countryCsv, countryTable } from '../crm-ui/xrite-countries.mjs';
 import { salesRequest, salesReport } from '../lib/crm/sales.ts';
 import { assignSales, filterSales, salesGroups, salesTotal, soldSystems, NO_COUNTRY, NO_PARTNER } from '../crm-ui/sales.mjs';
 
@@ -141,3 +142,19 @@ assert.equal(filterSales(indexed,{channel:'billed',products:['Beta']}).length,0)
 assert.equal(filterSales(indexed,{products:['Beta'],country:'Espagne',year:'2009',kinds:['Système']}).length,2);
 assert.equal(salesTotal(filterSales(indexed,{products:['Beta']})).ht,10045);
 console.log('Product selection, mixed invoices, line types and combined criteria OK');
+
+const byCountry = xriteCountries(fixture, [
+  {b:'R',id:2,titleCountry:'Thailand'}, {b:'V',id:1,titleCountry:'France'},
+]);
+assert.deepEqual(countryTable(byCountry,'fr').rows,[['Espagne',2],['Italie',1],['Thaïlande',1]]);
+assert.equal(countryCsv(byCountry,'en'), '\uFEFF"Country","Systems"\r\n"Spain",2\r\n"Italy",1\r\n"Thailand",1\r\n');
+assert.equal(countryCsv(byCountry,'fr'), '\uFEFF"Pays";"Nombre de systèmes"\r\n"Espagne";2\r\n"Italie";1\r\n"Thaïlande";1\r\n');
+const uncertain = xriteCountries([
+  sale('A',[2581],1), {...sale('B',[2581],1),country:'Italie'},
+  {...sale('FA123456',[2582],1),country:'=12345+12345'},
+],[]);
+assert.deepEqual(uncertain,[{code:'',count:2}]);
+assert.equal(countryCsv(uncertain,'en'),'\uFEFF"Country","Systems"\r\n"Unassigned",2\r\n');
+assert.deepEqual(xriteCountries(billed,[]),[{code:'ES',count:3}]);
+assert.deepEqual(xriteCountries([],[]),[]);
+console.log('X-Rite country totals and bilingual two-column CSV OK');
