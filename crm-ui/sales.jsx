@@ -4,6 +4,8 @@ import { assignSales, filterSales, salesGroups, salesTotal, soldSystems, salesCh
 import { ResellerPage } from './reseller-profile';
 import { SalesFilters } from './sales-filters';
 import './sales.css';
+import { xriteCountries } from './xrite-countries.mjs';
+import { XriteCountries } from './xrite-countries';
 
 const money = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
 const euros = (v) => money.format(v / 100);
@@ -64,6 +66,7 @@ export function SalesHistory({ archiveSignal, reviews, links, deals, open, tools
 function Analysis({ report, reviews, links, deals, open, tools, showReseller }) {
   const { Select, Pager, Field, I } = tools;
   const [filters, set] = useState(overall);
+  const [showCountries, setShowCountries] = useState(false);
   const [mode, view] = useState('country');
   const [metric, sort] = useState('ht');
   const [page, turn] = useState(0);
@@ -169,12 +172,18 @@ function Analysis({ report, reviews, links, deals, open, tools, showReseller }) 
             {!!validated.systems && ' · Hors total, '+fmt(validated.systems)+' via X-Rite'}</small>
           <b className="sa-xrite-action">{channel==='billed'?'Retirer le filtre':'Isoler ces ventes'} <I n="right" z={14}/></b>
         </button>
+        <button type="button" className="xr-open" aria-haspopup="dialog" onClick={()=>setShowCountries(true)}>
+          X-Rite par pays<small>Vue et CSV sans montants</small>
+        </button>
         {(possible.systems !== 0 || possible.unknown || possible.ht !== 0 || channel==='pending') ?
           <button type="button" className="sa-xrite-pending" aria-pressed={channel==='pending'} onClick={() => chooseChannel(channel==='pending'?'':'pending')}>
             <span><strong>{fmt(possible.systems)}</strong> à confirmer</span>
             <small>{channel==='pending'?'Retirer le filtre':'Hors décompte · Voir les pistes'}</small>
           </button> : null}
       </div>}
+      {showCountries && <XriteCountries groups={xriteCountries(billedRows, deals)}
+        period={yearsLabel} filtered={!!(country || partner || focus || q.trim() || filters.products.length || filters.kinds.length)}
+        close={()=>setShowCountries(false)} />}
       <div className="sa-plot" role="group" aria-label="Résultats par exercice">
         {series.map((r) => {
           const label = r.year + ' · ' + euros(r.ht) + ' · ' + r.systems + ' systèmes · ' + r.idCount + ' ID distincts';

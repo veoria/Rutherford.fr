@@ -1,0 +1,28 @@
+.sa-xrite .xr-open{display:grid;align-content:center;gap:2px;background:#fff;color:#2547c4;font-weight:650;flex:0 1 auto}
+.sa-xrite .xr-open small{font-weight:500}
+.sa-xrite .xr-open:hover{background:#eef2ff}
+dialog.xr-summary{inset:0;width:100%;height:100dvh;margin:0;background:#f6f7fa;animation:none;box-shadow:none}
+.xr-summary::backdrop{background:#fff;backdrop-filter:none}
+body:has(.xr-summary[open]){overflow:hidden}
+.xr-paper{max-width:740px;margin:0 auto;padding:24px 18px 56px;font-variant-numeric:tabular-nums}
+.xr-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;font-size:13px;font-weight:600}
+.xr-actions button{padding:10px 12px;border-radius:9px;color:#2948bf;background:#fff;border:1px solid #dfe5f5}
+.xr-actions button:first-child{margin-right:auto;border-color:transparent;background:none;padding-left:0}
+.xr-actions button:last-child{background:#2547c4;color:white;border-color:#2547c4}
+.xr-paper header{margin:32px 0 20px}
+.xr-paper header p{font-size:14px;color:#2948bf;font-weight:650}
+.xr-paper h1{font-size:clamp(24px,4vw,32px);letter-spacing:-.04em;margin-top:3px}
+.xr-paper table{width:100%;border-spacing:0;border:1px solid #dee4ee;border-radius:15px;overflow:hidden;background:white;text-align:left}
+.xr-paper th,.xr-paper td{padding:12px clamp(12px,3vw,22px);border-bottom:1px solid #e8ebf3;font-weight:500}
+.xr-paper thead th{background:#eff3fc;font-size:13px;color:#455475;font-weight:600}
+.xr-paper tr>:last-child{text-align:right;font-weight:650}
+.xr-paper tfoot tr>*{font-size:16px;background:#eff3fc;border:0;color:#203eaa;font-weight:700}
+@media(max-width:570px){.sa-xrite .xr-open{width:100%;display:flex}.xr-actions button{font-size:12px;padding:9px}}
+@media print{
+  body:has(.xr-summary[open])>*:not(.xr-summary){display:none!important}
+  body:has(.xr-summary[open]),dialog.xr-summary[open]{background:white;height:auto;overflow:visible}
+  dialog.xr-summary[open]{position:static;max-height:none}
+  .xr-summary::backdrop,.xr-actions{display:none}
+  .xr-paper{padding:0}.xr-paper header{margin:0 0 12px}.xr-paper tr{break-inside:avoid}
+  .xr-paper td,.xr-paper th{padding:6px 12px}.xr-paper tfoot{display:table-row-group}
+}
