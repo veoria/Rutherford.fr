@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { assignSales, filterSales, salesGroups, salesTotal, NO_COUNTRY, NO_PARTNER, overall } from './sales.mjs';
+import { assignSales, filterSales, salesGroups, salesTotal, soldSystems, salesChannels, NO_COUNTRY, NO_PARTNER, overall } from './sales.mjs';
 import { ResellerPage } from './reseller-profile';
+import { SalesFilters } from './sales-filters';
 import './sales.css';
 
 const money = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
@@ -68,7 +69,7 @@ function Analysis({ report, reviews, links, deals, open, tools, showReseller }) 
   const [page, turn] = useState(0);
   const anchor = useRef(null);
   const sales = useMemo(() => report && reviews.items && links.index
-    ? assignSales(report, reviews.items, links.index) : null, [report, reviews.items, links.index]);
+    ? assignSales(report, reviews.items, links.index, deals) : null, [report, reviews.items, links.index, deals]);
   if (!sales) return <p role="status">Lecture des ventes historiques…</p>;
   const map = new Map(deals.filter((d) => d.b === 'R').map((d) => [d.id,d]));
   const partners = options(sales.map((x) => x.partner));
@@ -79,28 +80,35 @@ function Analysis({ report, reviews, links, deals, open, tools, showReseller }) 
   const base = filterSales(sales, { ...filters, partner, year: '' });
   const selected = year ? base.filter((r) => String(r.year) === year) : base;
   const total = salesTotal(selected);
+  const systems = soldSystems(selected);
+  const idView = mode === 'ids';
+  const details = mode === 'documents';
+  const metricLabel = { ht: 'CA HT', systems: 'Systèmes nets', idCount: 'ID distincts' }[metric];
   const scope = channel ? filterSales(sales,{ ...filters,partner,channel:'' }) : selected;
-  const billed = salesTotal(scope.filter(r => r.xrite === 'Facturé'));
+  const billedRows = scope.filter(r => r.xrite === 'Facturé');
+  const billed = salesTotal(billedRows);
+  const billedIds = soldSystems(billedRows).items.length;
   const validated = salesTotal(scope.filter(r => r.xrite === 'Circuit'));
   const possible = salesTotal(scope.filter(r => r.xrite === 'Proposition'));
-  const known = billed.systems + validated.systems;
   function chooseChannel(next) {
-    update({channel:channel === next ? '' : next});
-    sort('systems');
+    update({channel:next});
+    sort(next === 'pending' ? 'systems' : 'idCount');
   }
   const years = report.annual.map((_, i) => String(2008 + i));
-  const series = years.map((y) => ({ year: y, ...salesTotal(base.filter((r) => r.year === +y)) }));
+  const series = years.map((y) => {
+    const rows = base.filter(r => r.year === +y);
+    return { year:y, ...salesTotal(rows), idCount:soldSystems(rows).items.length };
+  });
   const peak = Math.max(1,...series.map((r) => Math.abs(r[metric])));
-  const groups = mode === 'documents' ? [] : salesGroups(selected, mode, metric);
+  const groups = details || idView ? [] : salesGroups(selected, mode, metric);
   const maximum = Math.max(1,...groups.filter((x) => !x.other).map((x) => Math.abs(x[metric])));
-  const details = mode === 'documents';
-  const lines = details ? selected.slice().sort((a,b) => b.year-a.year || Number(!!a.gap)-Number(!!b.gap)
+  const lines = idView ? systems.items : details ? selected.slice().sort((a,b) => b.year-a.year || Number(!!a.gap)-Number(!!b.gap)
     || b.doc.localeCompare(a.doc,'fr',{numeric:true})) : groups;
   const current = Math.min(page, Math.max(0, Math.ceil(lines.length / pageSize)-1));
   const visible = lines.slice(current * pageSize, (current+1) * pageSize);
   const unlinked = salesTotal(selected.filter((r) => r.partner === NO_PARTNER));
   const unknown = salesTotal(selected.filter((r) => r.country === NO_COUNTRY));
-  const reset = () => { set(overall); view('country'); turn(0); };
+  const reset = () => { set(overall); view('country'); sort('ht'); turn(0); };
   const nav = (n) => { turn(n); anchor.current?.scrollIntoView({block:'start'}); };
   function update(patch, tab = mode) {
     set({ ...filters, partner, ...patch });
@@ -114,28 +122,37 @@ function Analysis({ report, reviews, links, deals, open, tools, showReseller }) 
         items={[['',years[0]+' – '+years[years.length-1]],...years.slice().reverse().map((y) => [y,y])]} />
       <Select cls="sa-country" v={country} set={(v) => update({country:v})} label="Pays de vente" items={[['','Tous les pays'],...countries]} />
       <Select cls="sa-partner" v={partner} set={(v) => update({partner:v})} label="Revendeur des ventes" items={[['','Tous les revendeurs'],...partners]} />
+      <Select cls="sa-channel" v={channel} set={chooseChannel} label="Circuit de vente X-Rite" items={salesChannels} />
       <Select v={focus} set={(v) => update({focus:v})} label="Niveau de vérification"
         items={[['','Toutes les ventes'],['site','Site renseigné'],['identified','Revendeur identifié'],['approved','Revendeur validé'],
           ['proposal','Revendeur proposé'],['leads','Partenaire à qualifier'],['uncertain','Quantité à vérifier'],['missing','HT à rapprocher']]} />
       <button type="button" className="all" onClick={reset}>Réinitialiser</button>
     </div>
+    <SalesFilters sales={sales} filters={filters} update={update}
+      ready={deals.some(d=>d.b==='R' && Array.isArray(d.products))} />
     {report.profiles?.filter((p) => p.partner === partner).map((p) =>
       <button key={p.org} type="button" className="rp-link" onClick={() => showReseller(p.org)}>
         <b>Fiche revendeur · {p.partner}</b><I n="right" />
       </button>)}
     <div className="panel sa-report">
       <div className="sa-top">
-        <h2>{channel==='known'?'Ventes X-Rite':channel==='pending'?'X-Rite à confirmer':'Ventes cumulées'} <span>{yearsLabel}</span></h2>
+        <h2>{channel ? salesChannels.find(([key]) => key === channel)[1] : 'Ventes cumulées'} <span>{yearsLabel}</span></h2>
         <small>PLF DAVID et Rutherford au {dates(report.asOf)}</small>
       </div>
       <div className="sa-kpis" aria-live="polite">
         <button type="button" aria-pressed={metric==='ht'} onClick={() => sort('ht')}>
-          <span>CA HT estimé</span><strong className="sa-ca">{euros(total.ht)}</strong>
+          <span>{filters.products.length ? "CA HT des deals" : "CA HT estimé"}</span><strong className="sa-ca">{euros(total.ht)}</strong>
           <small>Prestations comprises</small>
         </button>
         <button type="button" aria-pressed={metric==='systems'} onClick={() => sort('systems')}>
           <span>Systèmes nets</span><strong className="sa-units">{fmt(total.systems)}</strong>
           <small>Avoirs déduits</small>
+        </button>
+        <button type="button" aria-pressed={metric==='idCount'} onClick={() => {
+          sort('idCount'); update({}, 'ids');
+        }}>
+          <span>ID distincts vendus</span><strong>{fmt(systems.items.length)}</strong>
+          <small>{quantity(systems.unresolved,'ligne à rapprocher','lignes à rapprocher') || 'Voir les ID et les pièces'}</small>
         </button>
         <button type="button" className="sa-warning" disabled={!total.unknown && focus!=='uncertain'}
           aria-pressed={focus==='uncertain'} onClick={() => update({focus:focus==='uncertain' ? '' : 'uncertain'},'documents')}>
@@ -144,22 +161,23 @@ function Analysis({ report, reviews, links, deals, open, tools, showReseller }) 
         </button>
       </div>
       {sales.some(r => r.xrite) && <div className="sa-xrite" role="group" aria-label="Distribution X-Rite">
-        <button type="button" className="sa-xrite-known" aria-pressed={channel==='known'} onClick={() => chooseChannel('known')}>
-          <span><b>X-Rite</b><small>Distribution · {yearsLabel}</small></span>
-          <span><strong>{fmt(known)}</strong> {Math.abs(known)===1?'système net':'systèmes nets'}</span>
-          <small>{fmt(billed.systems)} facturés à X-Rite{validated.systems !== 0 && ' + '+fmt(validated.systems)+' via un circuit validé'}
-            {!!(billed.unknown+validated.unknown) && ' · '+quantity(billed.unknown+validated.unknown,'ligne à vérifier','lignes à vérifier')}</small>
-          <b className="sa-xrite-action">{channel==='known'?'Retirer le filtre':'Isoler ces ventes'} <I n="right" z={14}/></b>
+        <button type="button" className="sa-xrite-known" aria-pressed={channel==='billed'} onClick={() => chooseChannel(channel==='billed'?'':'billed')}>
+          <span><b>Facturé à X-Rite</b><small>{yearsLabel}</small></span>
+          <span><strong>{fmt(billedIds)}</strong> {billedIds===1?'ID distinct':'ID distincts'}</span>
+          <small>{fmt(billed.systems)} systèmes nets
+            {!!billed.unknown && ' · '+quantity(billed.unknown,'ligne à vérifier','lignes à vérifier')}
+            {!!validated.systems && ' · Hors total, '+fmt(validated.systems)+' via X-Rite'}</small>
+          <b className="sa-xrite-action">{channel==='billed'?'Retirer le filtre':'Isoler ces ventes'} <I n="right" z={14}/></b>
         </button>
         {(possible.systems !== 0 || possible.unknown || possible.ht !== 0 || channel==='pending') ?
-          <button type="button" className="sa-xrite-pending" aria-pressed={channel==='pending'} onClick={() => chooseChannel('pending')}>
+          <button type="button" className="sa-xrite-pending" aria-pressed={channel==='pending'} onClick={() => chooseChannel(channel==='pending'?'':'pending')}>
             <span><strong>{fmt(possible.systems)}</strong> à confirmer</span>
             <small>{channel==='pending'?'Retirer le filtre':'Hors décompte · Voir les pistes'}</small>
           </button> : null}
       </div>}
       <div className="sa-plot" role="group" aria-label="Résultats par exercice">
         {series.map((r) => {
-          const label = r.year + ' · ' + euros(r.ht) + ' · ' + r.systems + ' systèmes';
+          const label = r.year + ' · ' + euros(r.ht) + ' · ' + r.systems + ' systèmes · ' + r.idCount + ' ID distincts';
           return <button key={r.year} type="button" title={label} aria-label={label}
             aria-pressed={r.year===year} onClick={() => update({year:year===r.year?'':r.year})}>
             <i style={{height: Math.max(2, 88*Math.abs(r[metric])/peak)+'px'}} className={r[metric] < 0 ? 'negative' : ''} />
@@ -168,7 +186,7 @@ function Analysis({ report, reviews, links, deals, open, tools, showReseller }) 
         })}
       </div>
       <div className="sa-caption">
-        <span>{metric==='ht'?'CA HT':'Systèmes nets'} par exercice. Sélectionne une barre pour isoler une année.</span>
+        <span>{metricLabel} par exercice. Sélectionne une barre pour isoler une année.</span>
         {year && <button className="all" onClick={() => update({year:''})}>Tout le cumul</button>}
       </div>
       <div className="sa-coverage">
@@ -186,7 +204,7 @@ function Analysis({ report, reviews, links, deals, open, tools, showReseller }) 
     </div>
     <div className="sa-bar" ref={anchor}>
       <div className="sa-tabs">
-        {[['country','Pays'],['partner','Revendeurs'],['documents','Pièces']].map(([key,title]) =>
+        {[['country','Pays'],['partner','Revendeurs'],['ids','ID'],['documents','Pièces']].map(([key,title]) =>
           <button type="button" className={'sa-'+key+'-tab'+(key==='documents'?' sa-documents':'')} key={key}
             aria-pressed={mode===key} onClick={() => update({}, key)}>{title}</button>)}
       </div>
@@ -194,11 +212,17 @@ function Analysis({ report, reviews, links, deals, open, tools, showReseller }) 
     </div>
     <div className="panel sa-list">
       <div className="sa-top">
-        <h2>{details?'Détail des ventes':mode==='partner'?'Par revendeur':'Par pays et territoire'}</h2>
-        {!details && <Select label="Classement" v={metric} set={(v) => { sort(v); turn(0); }}
-          items={[['ht','CA HT'],['systems','Systèmes']]} />}
+        <h2>{idView?'ID distincts vendus · '+fmt(lines.length):details?'Détail des ventes':mode==='partner'?'Par revendeur':'Par pays et territoire'}</h2>
+        {!details && !idView && <Select label="Classement" v={metric} set={(v) => { sort(v); turn(0); }}
+          items={[['ht','CA HT'],['systems','Systèmes'],['idCount','ID distincts']]} />}
       </div>
-      {details ?
+      {idView ? visible.map(({id, docs, countries}) =>
+        <article className="sa-system" key={id}>
+          {map.has(id) ? <button className="sa-deal" type="button" onClick={() => open(map.get(id))}>#{id}</button>
+            : <b>#{id}</b>}
+          <span className="sa-name"><b>{map.get(id)?.t || [...countries].join(' · ')}</b>
+            <small>{[...docs].join(' / ')}</small></span>
+        </article>) : details ?
         visible.map((r,i) => <article className="sa-doc" key={i}>
           <div className="sa-doc-title"><b>{r.doc}</b><small>{r.issuer} {r.year} · {r.kind}</small></div>
           <div className="sa-data">
@@ -208,6 +232,7 @@ function Analysis({ report, reviews, links, deals, open, tools, showReseller }) 
                 r.xrite==='Facturé'?'Facturé à X-Rite':r.xrite==='Circuit'?'Distribution X-Rite validée':r.xrite==='Proposition'?'X-Rite à confirmer':'',
                 r.status==='X-Rite sans revendeur'?'Revendeur inconnu':r.status,
                 r.hint && 'Piste à confirmer — '+r.hint].filter(Boolean).join(' · ')}</small>
+            {!!r.dealProducts?.flat().length && <small>Produits des deals · {[...new Set(r.dealProducts.flat())].join(' · ')}</small>}
             {!!r.ids.length && <div className="sa-ids">{r.ids.map((id) => map.has(id)
               ? <button className="sa-deal" type="button" key={id} onClick={() => open(map.get(id))}>#{id}</button>
               : <small key={id}>#{id} indisponible</small>)}</div>}
@@ -224,25 +249,30 @@ function Analysis({ report, reviews, links, deals, open, tools, showReseller }) 
                 quantity(g.unknown,'quantité à vérifier','quantités à vérifier'),
                 quantity(g.missing,'montant à rapprocher','montants à rapprocher')].filter(Boolean).join(' · ')}</small></span>
             <span className="sa-track"><i style={{width:Math.min(100,Math.abs(g[metric])*100/maximum)+'%'}} /></span>
-            <span className="sa-value"><b>{euros(g.ht)}</b><small>{fmt(g.systems)} système{Math.abs(g.systems)===1?'':'s'}</small></span>
+            <span className="sa-value"><b>{metric==='idCount' ? fmt(g.idCount)+' ID' : metric==='systems' ? fmt(g.systems)+' syst.' : euros(g.ht)}</b>
+              <small>{metric==='ht' ? fmt(g.systems)+' syst. · '+fmt(g.idCount)+' ID' : euros(g.ht)}</small></span>
             <I n="right" z={15} />
           </button>)}
-      {!lines.length && <p className="empty">{year==='2008'?'Aucune vente constatée en 2008.':'Aucune vente pour ces filtres.'}</p>}
+      {!lines.length && <p className="empty">{idView?'Aucun ID vendu identifiable pour ces filtres.':year==='2008'?'Aucune vente constatée en 2008.':'Aucune vente pour ces filtres.'}</p>}
       <Pager n={current} set={nav} total={lines.length} size={pageSize} />
     </div>
     <details className="sa-explain panel">
       <summary>Comment lire ces chiffres ?</summary>
       <p>Les montants HT incluent produits et prestations, hors opérations internes et PPWR identifiés.
         Les montants non affectés restent dans le cumul général. Les vues pays et revendeurs couvrent les mêmes ventes.</p>
-      <p>Le pays désigne le site ou, à défaut, un indice commercial ou une destination de livraison.
+      <p>Le pays vient du titre du deal. Pour une vente groupée, tous les titres doivent indiquer le même pays.
+        Sinon, la vente conserve le pays du dossier historique.
         La facturation seule ne suffit pas. Le filtre « Site renseigné » écarte les pays déduits.</p>
       <p>Les revendeurs proposés restent à valider. Digital View est retenu pour l’Afrique du Sud.
         Le distributeur X-Rite et le revendeur sont distincts. Une vente liée à plusieurs affaires est comptée une seule fois.
         Si leurs décisions divergent, elle reste à répartir.</p>
-      <p>Le total X-Rite regroupe les systèmes facturés à ses entités et les ventes à d’autres acheteurs
-        avec X-Rite comme distributeur validé sur toutes les affaires de la ligne. Les propositions restent séparées.
-        Un système distribué par X-Rite et vendu par un revendeur compte une seule fois dans le total général.
-        Le filtre X-Rite agit sur le graphique et les listes. Les deux boutons gardent le périmètre des autres filtres.</p>
+      <p>« Facturé à X-Rite » retient uniquement les factures et avoirs au nom de X-Rite.
+        « Via X-Rite uniquement » retient les autres acheteurs avec X-Rite comme distributeur validé.
+        « X-Rite · ensemble » réunit ces deux circuits. Les propositions restent séparées.</p>
+      <p>Chaque ID compte une fois si sa quantité nette est positive dans la sélection.
+        Les pièces sans ID et les répartitions incertaines restent hors du décompte des ID.
+        Un avoir partiel impossible à attribuer écarte les ID concernés par précaution.
+        Le cumul déduplique les ID sur toute la période.</p>
       <p>Les systèmes identifiés sont nets des avoirs. Les accessoires, services, locations et mises à jour seuls sont exclus.
         Les quantités incertaines restent hors du décompte, avec leur CA conservé si disponible.</p>
       <p>Exercices clos en septembre jusqu’en 2013, puis 15 mois en 2014. Le report de 2012 a été neutralisé,

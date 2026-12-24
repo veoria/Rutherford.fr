@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { salesRequest, salesReport } from '../lib/crm/sales.ts';
-import { assignSales, filterSales, salesGroups, salesTotal, NO_COUNTRY, NO_PARTNER } from '../crm-ui/sales.mjs';
+import { assignSales, filterSales, salesGroups, salesTotal, soldSystems, NO_COUNTRY, NO_PARTNER } from '../crm-ui/sales.mjs';
 
 const line = {
   year: 2009, issuer: 'PLF DAVID', doc: 'FA123456', ht: 12345, systems: 2,
@@ -24,6 +24,18 @@ assert.equal(salesReport.safeParse({ ...report, annual: [0] }).success, false);
 assert.equal(salesReport.safeParse({ ...report, notes: [] }).success, false);
 
 const links = new Map([['R-42', {revision: 1, parties: [{role:'reseller', entity:'org', name:'Atelier'}]}]]);
+const byTitle = (a, b) => assignSales(report, [], links, [
+  { b: 'R', id: 42, titleCountry: a }, { b: 'R', id: 44, titleCountry: b },
+  { b: 'V', id: 42, titleCountry: 'France' },
+]);
+const bySite = byTitle('Suisse', 'Suisse');
+assert.equal(bySite[0].country, 'Suisse');
+assert.equal(bySite[0].basis, 'Titre du deal');
+assert.equal(bySite[1].country, 'Suisse');
+assert.equal(salesTotal(bySite).ht, 11000);
+assert.equal(byTitle('Suisse', 'Italie')[0].country, 'Espagne');
+assert.equal(byTitle('Suisse', undefined)[0].country, 'Espagne');
+assert.equal(bySite[2].country, NO_COUNTRY);
 const review = (deal, name) => ({ deal, status: 'approved', revision: deal === 42 ? 1 : 0,
   labels: name ? [{role:'reseller', name}] : [] });
 const assign = (...reviews) => assignSales(report, reviews, links);
@@ -91,3 +103,41 @@ assert.deepEqual(counts(validation(42),validation(44)),[4,0]);
 assert.deepEqual(counts(validation(42),{...validation(44),status:'dismissed'}),[1,0]);
 assert.deepEqual(counts(review(42),review(44)),[1,0]);
 console.log('X-Rite billing, credits, unknown quantities, shared orders and proposal filters OK');
+
+// A shared invoice can repeat the first ID on its second system line.
+const sale = (doc, ids, systems, xrite='Facturé') => ({ ...line, doc, ids, systems, xrite });
+const fixture = [
+  sale('A', [1], 1), sale('A', [1,2], 1), sale('A', [1,2,3], 0),
+  sale('B', [4,5], 2), sale('C', [4], -1), sale('D', [4], null),
+  sale('E', [6], 1, 'Circuit'), sale('F', [7], 1, 'Proposition'),
+  {...sale('G', [5], 1), year:2010}, {...sale('H', [8], 1), country:'Italie'},
+];
+const billed = filterSales(fixture, {channel:'billed',year:'2009',country:'Espagne'});
+assert.equal(salesTotal(billed).systems,3);
+assert.equal(salesTotal(billed).unknown,1);
+const ids = rows => soldSystems(rows).items.map(x=>x.id);
+assert.deepEqual(ids(billed), [5,2,1]);
+assert.deepEqual(ids(billed.slice().reverse()), [5,2,1]);
+assert.deepEqual(ids(filterSales(fixture,{channel:'circuit'})), [6]);
+assert.deepEqual(ids(filterSales(fixture,{channel:'pending'})), [7]);
+assert.deepEqual(ids(filterSales(fixture,{channel:'known'})), [8,6,5,2,1]);
+assert.deepEqual(ids(filterSales(fixture,{channel:'billed',partner:'Autre'})), []);
+assert.equal(salesGroups(billed,'country','idCount')[0].idCount,3);
+assert.deepEqual(ids([sale('A',[5],1),sale('B',[5],1),sale('C',[5],-1)]),[5]);
+assert.deepEqual(ids([sale('A',[5,6],2),sale('B',[5,6],-1)]),[]);
+assert.equal(soldSystems([sale('A',[],1),sale('B',[1,2],1)]).unresolved,2);
+assert.deepEqual(ids([sale('A',[5],-1),sale('B',[4],null),sale('C',[2],0)]),[]);
+console.log('Distinct X-Rite IDs, buyer vs distributor, credits, shared invoices and filters OK');
+const indexed = assignSales(report, [], links, [
+  { b:'R', id:42, products:['Alpha','Beta'] }, { b:'R', id:44, products:['Beta'] },
+  { b:'V', id:42, products:['Gamma'] },
+]);
+assert.deepEqual(filterSales(indexed,{products:['Alpha']}).map(r=>r.doc),['AV123457']);
+assert.equal(filterSales(indexed,{products:['Alpha','Beta']}).length,2);
+assert.equal(filterSales(indexed,{products:['Gamma']}).length,0);
+assert.equal(filterSales(indexed,{kinds:['Système']}).length,3);
+assert.equal(filterSales(indexed,{kinds:['Transport'],products:['Alpha']}).length,0);
+assert.equal(filterSales(indexed,{channel:'billed',products:['Beta']}).length,0);
+assert.equal(filterSales(indexed,{products:['Beta'],country:'Espagne',year:'2009',kinds:['Système']}).length,2);
+assert.equal(salesTotal(filterSales(indexed,{products:['Beta']})).ht,10045);
+console.log('Product selection, mixed invoices, line types and combined criteria OK');

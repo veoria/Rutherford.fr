@@ -38,7 +38,7 @@ begin
   insert into rutherford_crm.snapshots(company,as_of,deals,orgs) values
     ('R',now(),'[
       {"id":35,"o":10,"b":"R","g":5,"s":"open","v":524987,"u":"2026-03-21","po":"PRIVATE-OPEN","t":"PRIVATE notes"},
-      {"id":36,"o":10,"b":"R","g":13,"s":"won","v":524987,"u":"2026-03-18","w":"2026-03-17","po":"PO-35-A"},
+      {"id":36,"o":10,"b":"R","g":13,"s":"won","v":524987,"u":"2026-03-18","w":"2026-03-17","po":"PO-35-A","t":"Spain - PRIVATE","titleCountry":"Espagne"},
       {"id":37,"o":10,"b":"V","g":15,"s":"won","po":"FOREIGN"}
     ]','[{"id":10,"name":"Imprimerie Delta","country":"France","email":"PRIVATE@example.org"}]'),
     ('V',now(),'[{"id":43,"o":10,"b":"V","g":15,"s":"won","u":"2026-03-05","po":"VEORIA_ONLY"}]',
@@ -91,6 +91,9 @@ begin
     assert public.team_crm_web(who,sid,cmd||'{"query":"VEORIA_ONLY"}')->>'total'='0', area;
     if area<>'marketing' then
       assert public.team_crm_web(who,sid,search_v||jsonb_build_object('module',area)) is null, area;
+    end if;
+    if area in ('sales','orders') then
+      assert public.team_crm_web(who,sid,cmd||'{"query":"Espagne"}')->'rows' @> '[{"subtitle":"Espagne · #36"}]';
     end if;
     if area='sales' then
       assert result->'rows'->0 @> '{"title":"Imprimerie Delta","detail":"Négociation","state":"Ouverte","date":"2026-03-21"}';

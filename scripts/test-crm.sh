@@ -56,6 +56,7 @@ alter table public.console_validations add column company text, add column count
 \i supabase/migrations/20261221021000_crm_prospect_agents.sql
 \i supabase/migrations/20261221022000_crm_mail_automation.sql
 \i supabase/migrations/20261221023000_crm_mail_consent.sql
+\i supabase/migrations/20261224120000_crm_deal_country.sql
 \i scripts/test-crm-prospect-agents.sql
 \i scripts/test-crm-mail-automation.sql
 \i scripts/test-crm-mail-consent.sql

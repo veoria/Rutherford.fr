@@ -3,13 +3,17 @@
 .sa-filter,.sa-bar,.sa-top,.sa-caption,.sa-ids{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .sa-filter .select,.sa-bar .field{flex:1 1 152px;min-width:0;max-width:100%}
 .sa-filter .select span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sa-filter .sa-partner{flex-grow:1.35}
+.sa-filter .sa-partner,.sa-filter .sa-channel{flex-grow:1.35}
+.sa-filter .sa-channel:has(option:checked:not([value=""])){border-color:#b6c4fd;background:#f1f5ff;color:#2441bf}
+.sa-system{display:flex;align-items:center;gap:14px;padding:13px 20px;font-size:14px;border-top:1px solid #e8ebf3;overflow-wrap:anywhere}
+.sa-system>.sa-deal,.sa-system>b{flex:none}
+@media(min-width:761px) and (max-width:1250px){.sa-report .sa-kpis{grid-template-columns:1fr 1fr}}
 .sa-bar,.sa-top,.sa-caption{justify-content:space-between}
 .sa-top h2{font-size:17px;margin:0;letter-spacing:-.4px}
 .sa-top h2 span{color:#53617b;font-size:14px;font-weight:500;white-space:nowrap}
 .sa-report{padding:22px;position:relative;overflow:hidden}
 .sa-report::before{content:'';position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(to right,#151922 14.28%,#04bcea 14.28% 28.57%,#ee198c 28.57% 42.85%,#ffda00 42.85% 57.14%,#f08200 57.14% 71.43%,#0b9e58 71.43% 85.71%,#653cca 85.71%)}
-.sa-kpis,.sa-coverage{display:grid;gap:10px;margin-top:18px;grid-template-columns:1.35fr 1fr 1fr}
+.sa-kpis,.sa-coverage{display:grid;gap:10px;margin-top:18px;grid-template-columns:1.35fr 1fr 1fr 1fr}
 .sa-kpis button,.sa-coverage>div{border:1px solid #e3e7f2;border-radius:13px;text-align:left;padding:14px;min-width:0;display:grid;gap:5px;align-content:start;color:var(--ink);font-size:13px;transition:background .16s,border-color .16s}
 .sa-kpis button[aria-pressed=true]{border-color:#b6c4fd;background:#f1f5ff;color:#2441bf}
 .sa-kpis strong{font-size:clamp(22px,2.1vw,30px);letter-spacing:-.04em;line-height:1.23}
@@ -54,8 +58,7 @@
 @media(max-width:1100px){.sa-plot button:nth-child(2n) span{visibility:hidden}}
 @media(max-width:760px){
 .sa-report{padding:16px}.sa-kpis{grid-template-columns:1fr 1fr;gap:7px}
-.sa-kpis .sa-ca{font-size:clamp(22px,5.7vw,28px)}
-.sa-kpis button:first-child{grid-column:1/-1}
+.sa-kpis .sa-ca{font-size:clamp(16px,4.6vw,23px)}
 .sa-kpis button,.sa-coverage>div{padding:10px;font-size:12px}
 .sa-coverage>div{padding:0}.sa-top small,.sa-kpis small,.sa-coverage small{font-size:11px}
 .sa-plot button span{font-size:10px}
@@ -90,3 +93,23 @@
 .sa-xrite button[aria-pressed=true]{border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor}
 @media (hover:hover){.sa-xrite-known:hover{background:#e8efff}.sa-xrite-pending:hover{background:#fff3dc}}
 @container xr (max-width:570px){.sa-xrite button{padding:10px;font-size:12px;gap:6px 12px;justify-content:space-between}.sa-xrite strong{font-size:20px}.sa-xrite-known>small{min-width:100%}.sa-xrite-pending>small{text-align:right}.sa-xrite small{font-size:11px}}
+.sa-presets{min-width:0;display:grid;gap:8px;font-size:13px}
+.sa-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sa-tools button,.sa-choices label{font-size:13px;overflow-wrap:anywhere;line-height:1.35;color:#243452}
+.sa-tools .sa-toggle,.sa-tools .sa-chip,.sa-tools input{padding:10px 14px;background:white;border:1px solid #dfe4ee;border-radius:10px;min-height:40px}
+.sa-tools .sa-toggle{font-weight:600}
+.sa-tools .sa-save,.sa-saved button:last-child{margin-left:auto}
+.sa-tools .sa-chip,.sa-tools .sa-toggle[aria-expanded=true],.sa-tools .sa-toggle:hover{color:#2441bf;background:#eef2ff;border-color:#c3d0ff}
+.sa-tools input{min-width:0;flex:1 1 190px;font:inherit;color:inherit}
+.sa-tools button:disabled{opacity:.55}
+.sa-box{background:white;border:1px solid #dfe4ee;border-radius:14px;padding:15px;display:grid;gap:10px;min-width:0}
+.sa-choices{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sa-choices fieldset{margin:0;min-width:0;padding:8px 0;border:none;max-height:230px;overflow:auto}
+.sa-choices legend{font-weight:650}
+.sa-choices label{display:flex;align-items:center;gap:9px;padding:7px;border-radius:7px;cursor:pointer}
+.sa-choices input{accent-color:#3953de;flex:none;width:16px;height:16px}
+.sa-choices label:hover{background:#f5f7fc}
+.sa-saved{border-top:1px solid #e8ebf3;padding-top:8px}
+.sa-saved .all{color:#2441bf}
+.sa-saved button:last-child{color:#8e3546}
+@media(max-width:620px){.sa-choices{grid-template-columns:minmax(0,1fr)}.sa-choices fieldset{max-height:175px}.sa-tools input{flex-basis:100%}.sa-box{padding:10px}}

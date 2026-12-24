@@ -46,6 +46,13 @@ const helpers = {
   status: { open: 'Ouverte' },
 };
 const row = { id: 50, o: 63, name: 'Demo', country: 'FR', g: 1, s: 'open', a: '2026-03-10', u: '2026-11-02' };
+const separate = companyData('R', {
+  sales: [{ ...row, country: 'Italie', orgCountry: 'France' }],
+  orders: [{ ...row, country: 'Suisse', orgCountry: 'France', w: '2026-03-11' }],
+}, helpers);
+assert.equal(separate.orgs[63].country, 'France');
+assert.equal(separate.ds[0].country, 'Italie');
+assert.equal(separate.orders[0].country, 'Suisse');
 const facts = [
   row,
   { ...row, id: 51, s: 'won', a: '2025-01-03', w: '2026-05-03', v: 112, c: 'EUR' },

@@ -36,7 +36,7 @@ export function ProfileLink({ org, signal, show }) {
 
 export function ResellerPage({ report, reviews, links, deals, open, tools, reseller, openOrg, showReseller, refresh }) {
   const assigned = useMemo(() => report && reviews.items && links.index ?
-    assignSales(report,reviews.items,links.index) : null,[report,reviews.items,links.index]);
+    assignSales(report,reviews.items,links.index,deals) : null,[report,reviews.items,links.index,deals]);
   const [include, setInclude] = useState(true);
   const [year, setYear] = useState('');
   const directory = useMemo(() => assigned ? networkActivity(report,reviews.items,links.index) : [],

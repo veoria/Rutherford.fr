@@ -1,3 +1,4 @@
+import { countryFromDealTitle } from './deal-country';
 import { socialReader } from './organisation-social';
 import { expectedCloseDate } from './expected-close-date';
 import { type Snapshot, type Deal, type Company, type Org, clean } from './model';
@@ -23,6 +24,7 @@ export function pipedriveReader(token: string, controller: AbortSignal, call = f
   return async function list(
     endpoint:
       | 'deals'
+      | 'deals/products'
       | 'pipelines'
       | 'dealFields'
       | 'organizations'
@@ -49,7 +51,7 @@ export function pipedriveReader(token: string, controller: AbortSignal, call = f
         result.success !== true ||
         !Array.isArray(result.data) ||
         (!result.additional_data &&
-          ['deals', 'persons', 'organizations'].includes(endpoint) &&
+          ['deals', 'deals/products', 'persons', 'organizations'].includes(endpoint) &&
           !query.ids &&
           result.data.length >= Number(query.limit || 500))
       )
@@ -116,11 +118,13 @@ export async function refresh(parts: (Snapshot | Baseline)[], token: string, cal
         throw Error('Inconsistent Pipedrive row');
       seen.add(dealId);
       const field = (n: string) => parseValue(record(x.custom_fields)[keys[n]]) || undefined;
+      const title = clean(x.title, 165);
       deals.push({
         id: dealId,
         b: part.company,
         o: positive(x.org_id),
-        t: clean(x.title, 165),
+        t: title,
+        titleCountry: countryFromDealTitle(title),
         s: x.status as Deal['s'],
         g,
         c: clean(x.currency, 8),
@@ -169,6 +173,31 @@ export async function refresh(parts: (Snapshot | Baseline)[], token: string, cal
       if (pending.size) throw Error('Missing organizations');
     }
     payload.push({ company: part.company, previous: part.as_of, deals, orgs });
+  }
+  // The optional product index is atomic and bounded. A catalog outage must
+  // not prevent the sales, country and organisation refresh from completing.
+  const sales = payload.find(p => p.company === 'R');
+  if (sales) {
+    const products = new Map<number, Set<string>>();
+    const ids = sales.deals.filter(d => d.items > 0).map(d => d.id);
+    const read = pipedriveReader(token, AbortSignal.any([controller, AbortSignal.timeout(15000)]), call);
+    try {
+      for (let i = 0; i < ids.length; i += 100) {
+        const batch = ids.slice(i, i + 100);
+        for (const row of await read('deals/products', {deal_ids: batch.join(',')})) {
+          const id = positive(row.deal_id);
+          if (!id || !batch.includes(id)) throw Error('Product scope mismatch');
+          if (row.is_enabled !== true) continue;
+          const name = clean(row.name, 140).replace(/\s+/g,' ');
+          if (!name) continue;
+          if (!products.has(id)) products.set(id, new Set());
+          products.get(id)!.add(name);
+        }
+      }
+      for (const d of sales.deals) d.products = [...(products.get(d.id) || [])];
+    } catch {
+      console.warn('CRM deal products unavailable');
+    }
   }
   return payload;
 }

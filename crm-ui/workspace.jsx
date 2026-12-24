@@ -743,7 +743,7 @@ function createViews({
                     ? fr(d.country) || 'Pays inconnu'
                     : restricted
                       ? status[d.s]
-                      : orgs[d.o]?.country ||
+                      : fr(d.country) || orgs[d.o]?.country ||
                         (!d.o ? 'À rattacher' : d.press?.model || d.t.replace(/\s*-\s*ID\d+$/i, ''))}
                 </small>
               </span>

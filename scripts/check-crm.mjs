@@ -2,6 +2,21 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { project } from '../lib/crm/model.ts';
 import { refresh } from '../lib/crm/refresh.ts';
+import { countryFromDealTitle } from '../lib/crm/deal-country.ts';
+
+for (const [title, expected] of [
+  ['Switzerland - Example', 'Suisse'], ['  Affaire France – Exemple', 'France'],
+  ['Usa - Sample', 'États-Unis'], ['United States — Sample', 'États-Unis'],
+  ['États-Unis-Exemple', 'États-Unis'], ['Pays-Bas - Exemple', 'Pays-Bas'],
+  ['Netherland - Example', 'Pays-Bas'], ['Korea South - Sample', 'Corée du Sud'],
+  ['UK Print Upgrade', 'Royaume-Uni'], ['UAE- Sample', 'Émirats arabes unis'],
+  ['South Africa   Print', 'Afrique du Sud'], ['algerie - Exemple', 'Algérie'],
+  ['Spain/PT - Group', undefined], ['USA or South America? - Sample', undefined],
+  ['Spain / Portugal - Sample', undefined], ['France & UK - Group', undefined],
+  ['Company France - Press', undefined], ['Indiana - Customer', undefined],
+  ['PRIVATE - Name', undefined], ['', undefined], [undefined, undefined],
+]) assert.equal(countryFromDealTitle(title), expected, title);
+
 const org = { id: 1, name: 'Shared' };
 const r = { company: 'R', as_of: '2026-03-01', deals: [{ id: 1, b: 'R', o: 1 }], orgs: [org] };
 const v = { company: 'V', as_of: '2026-03-01', deals: [{ id: 2, b: 'V', o: 1 }], orgs: [org] };
@@ -15,6 +30,12 @@ assert.equal(Object.keys(project(['R', 'V'], [r, v], h).orgs).length, 1);
 assert.throws(() => project(['R'], [r, v], h));
 assert.throws(() => project(['V'], [{ ...v, deals: r.deals }], h));
 assert.throws(() => project(['R'], [{ ...r, orgs: [{ id: 3 }] }], h));
+const sites = project(['R'], [{ ...r, orgs: [{...org, country: 'France'}],
+  deals: [{...r.deals[0], t: 'Spain - Example'}, {...r.deals[0], id: 2, t: 'Italy - Example'}],
+}], new Map([[1, {validated: '2025-01-02', country: 'Belgium'}]]));
+assert.deepEqual(sites.ds.map(d => d.country), ['Espagne', 'Italie']);
+assert.equal(sites.ds[0].validationCountry, 'Belgium');
+assert.equal(sites.orgs[1].country, 'France');
 let n = 0;
 async function fake(url, options) {
   assert.equal(url.origin, 'https://api.pipedrive.com');
@@ -24,19 +45,27 @@ async function fake(url, options) {
   const second = url.searchParams.has('cursor');
   const row = {
     id: second ? 9 : 8,
+    title: second ? 'Company only' : 'Switzerland - Company',
     org_id: 1,
     pipeline_id: 1,
     stage_id: 2,
     status: 'open',
     add_time: '2025-03-04',
     person_id: 123,
+    products_count: second ? 0 : 2,
     custom_fields: { Press: [{ label: 'Test' }] },
   };
   if (route === 'deals') {
     assert.equal(url.searchParams.get('pipeline_id'), '1');
     n++;
   }
+  if (route === 'products') assert.equal(url.searchParams.get('deal_ids'), '8');
   const data = {
+    products: [
+      {deal_id:8, name:'Example A', is_enabled:true, comments:'PRIVATE'},
+      {deal_id:8, name:'Example A', is_enabled:true},
+      {deal_id:8, name:'Disabled', is_enabled:false},
+    ],
     deals: [row],
     organizations: [org],
     pipelines: [{ id: 1, name: 'Rutherford' }],
@@ -54,6 +83,10 @@ const [page] = await refresh([r], 'example', fake);
 assert.equal(n, 2);
 assert.equal(page.deals.length, 2);
 assert.equal(page.deals[0].pr, 'Test');
+assert.deepEqual(page.deals.map(d=>d.products), [['Example A'], []]);
+assert.ok(!JSON.stringify(page).includes('PRIVATE'));
+assert.equal(page.deals[0].titleCountry, 'Suisse');
+assert.equal(page.deals[1].titleCountry, undefined);
 assert.ok(!JSON.stringify(page).includes('person_id'));
 await assert.rejects(refresh([v], 'example', fake));
 await assert.rejects(refresh([r], 'example', async () => new Response(null, { status: 429 })));

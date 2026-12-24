@@ -166,7 +166,10 @@ function render(DATA) {
   for (let d of ds)
     d.key = norm(
       [
-        orgs[d.o]?.key,
+        orgs[d.o]?.name,
+        d.o,
+        orgs[d.o]?.city,
+        fr(d.country) || orgs[d.o]?.country,
         d.id,
         d.t,
         d.company,
@@ -652,6 +655,8 @@ function render(DATA) {
         </div>
         <h1>{d.company || proper(d)}</h1>
         <p>{d.t}</p>
+        {(d.country || o?.country) && <p>Pays de l’affaire · {fr(d.country) || o.country}
+          {d.titleCountry ? ' (titre)' : d.country ? ' (validation)' : ' (organisation)'}</p>}
         <div className="dealstats">
           <strong>{money(d.v, d.c, 2)}</strong>
           <small>Créée le {date(d.a)}</small>
@@ -703,7 +708,7 @@ function render(DATA) {
               <h2>Console Validation</h2>
               <Badge d={d} elig />
             </div>
-            <p>{[date(d.val), fr(d.country), d.src].filter(Boolean).join(' · ')}</p>
+            <p>{[date(d.val), fr(d.validationCountry), d.src].filter(Boolean).join(' · ')}</p>
           </>
         )}
         {p && (
